@@ -5,26 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TechVR0890 — Official App & Website</title>
 <meta name="description" content="TechVR0890 official app: watch videos and Shorts, join the fan community and voice channels, and shop trading cards.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b12">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TechVR0890">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0b0b12; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
   .card { max-width: 520px; width: 100%; text-align: center; background: #151522; border: 1px solid #2a2a3d; border-radius: 24px; padding: 40px 28px; }
+  img.logo { width: 110px; height: 110px; border-radius: 24px; margin-bottom: 16px; }
   h1 { font-size: 2.4rem; letter-spacing: .5px; }
   h1 span { color: #ff3b3b; }
   p { color: #b9b9c9; margin: 14px 0 26px; line-height: 1.5; }
-  a.btn { display: block; margin: 12px 0; padding: 16px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 1.05rem; }
+  a.btn, button.btn { display: block; width: 100%; margin: 12px 0; padding: 16px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 1.05rem; border: none; cursor: pointer; font-family: inherit; }
   .primary { background: #ff3b3b; color: #fff; }
-  .secondary { background: #23233a; color: #fff; border: 1px solid #34344f; }
-  .small { font-size: .85rem; color: #7d7d90; margin-top: 22px; }
+  .install { background: #1f9d55; color: #fff; display: none; }
+  .secondary { background: #23233a; color: #fff; border: 1px solid #34344f !important; }
+  .small { font-size: .85rem; color: #7d7d90; margin-top: 22px; line-height: 1.6; }
 </style>
 </head>
 <body>
   <div class="card">
+    <img class="logo" src="icon-512.png" alt="TechVR0890 logo">
     <h1>Tech<span>VR</span>0890</h1>
     <p>Watch my videos and Shorts, join the fan community and voice channels, call me during open hours, and shop trading cards for $2.50 each.</p>
     <a class="btn primary" href="https://muse.ai/s/techvr0890-ig6xkxwxpxgrwxtq/AkC-OctiUWEiXaq16jR_uyOUKG_fjIqbOHp8fsh7Kto">📱 Open the TechVR0890 App</a>
+    <button class="btn install" id="installBtn">⬇️ Install App to Home Screen</button>
     <a class="btn secondary" href="https://www.youtube.com/@techvr0890">▶️ Watch on YouTube</a>
-    <p class="small">Call hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago)</p>
+    <p class="small">
+      <b>Android:</b> tap Install above, or Chrome menu ⋮ → Add to Home screen.<br>
+      <b>iPhone:</b> tap Share ⬆️ → Add to Home Screen. It installs like a real app.<br><br>
+      Call hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago)
+    </p>
   </div>
+<script>
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn').style.display = 'block';
+  });
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBtn').style.display = 'none';
+  });
+</script>
 </body>
 </html>
