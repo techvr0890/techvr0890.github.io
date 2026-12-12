@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TechVR0890 — Official App & Website</title>
-<meta name="description" content="TechVR0890 official app: watch videos and Shorts, join the fan community and voice channels, and shop trading cards.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TechVR0890 — Official Fan App</title>
+<meta name="description" content="TechVR0890 official fan app: watch videos and Shorts, join the fan community and voice channels, call Arya during open hours, and shop trading cards for $2.50 each.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0b12">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -12,49 +12,815 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TechVR0890">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0b0b12; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-  .card { max-width: 520px; width: 100%; text-align: center; background: #151522; border: 1px solid #2a2a3d; border-radius: 24px; padding: 40px 28px; }
-  img.logo { width: 110px; height: 110px; border-radius: 24px; margin-bottom: 16px; }
-  h1 { font-size: 2.4rem; letter-spacing: .5px; }
-  h1 span { color: #ff3b3b; }
-  p { color: #b9b9c9; margin: 14px 0 26px; line-height: 1.5; }
-  a.btn, button.btn { display: block; width: 100%; margin: 12px 0; padding: 16px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 1.05rem; border: none; cursor: pointer; font-family: inherit; }
-  .primary { background: #ff3b3b; color: #fff; }
-  .install { background: #1f9d55; color: #fff; display: none; }
-  .secondary { background: #23233a; color: #fff; border: 1px solid #34344f !important; }
-  .small { font-size: .85rem; color: #7d7d90; margin-top: 22px; line-height: 1.6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0b0b12; --card: #151522; --card2: #1c1c2e; --border: #2a2a3d;
+    --text: #ffffff; --muted: #b9b9c9; --dim: #7d7d90; --red: #ff3b3b;
+    --green: #1f9d55; --gold: #f5b301;
+  }
+  html, body { background: var(--bg); color: var(--text); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh; max-width: 560px; margin: 0 auto;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky; top: 0; z-index: 20; background: rgba(11,11,18,.94);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  header img { width: 44px; height: 44px; border-radius: 12px; }
+  header .titles { flex: 1; min-width: 0; }
+  header h1 { font-size: 1.25rem; letter-spacing: .4px; line-height: 1.1; }
+  header h1 span { color: var(--red); }
+  header .sub { color: var(--muted); font-size: .8rem; }
+  #installBtn {
+    display: none; background: var(--green); color: #fff; border: none;
+    font-weight: 700; font-size: .85rem; padding: 10px 14px; border-radius: 12px;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  main { padding: 16px; }
+  section.tab { display: none; }
+  section.tab.active { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 1.1rem; margin-bottom: 8px; }
+  .card h3 { font-size: 1rem; margin-bottom: 6px; }
+  .muted { color: var(--muted); line-height: 1.5; font-size: .95rem; }
+  .small { color: var(--dim); font-size: .83rem; line-height: 1.55; }
+  .btn {
+    display: block; width: 100%; text-align: center; margin: 10px 0 0;
+    padding: 14px; border-radius: 14px; text-decoration: none; border: none;
+    font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit;
+  }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.green { background: var(--green); color: #fff; }
+  .btn.dark { background: var(--card2); color: #fff; border: 1px solid var(--border); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .channel { text-align: center; padding: 26px 18px; }
+  .channel img { width: 96px; height: 96px; border-radius: 24px; margin-bottom: 12px; }
+  .channel h2 { font-size: 1.7rem; }
+  .channel h2 span { color: var(--red); }
+  .stats { display: flex; justify-content: center; gap: 26px; margin: 14px 0 4px; }
+  .stats div b { display: block; font-size: 1.15rem; }
+  .stats div span { color: var(--dim); font-size: .78rem; }
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
+  .filters button {
+    flex: 1; padding: 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-weight: 700; font-size: .92rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .filters button.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .linkcard { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text); }
+  .linkcard .thumb {
+    width: 64px; height: 64px; flex: 0 0 64px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.7rem;
+    background: linear-gradient(135deg, #2a0e14, #3d1020); border: 1px solid var(--border);
+  }
+  .linkcard .thumb.shorts { background: linear-gradient(135deg, #101a3d, #1c2a66); }
+  .linkcard h3 { margin-bottom: 3px; }
+  .linkcard .go { margin-left: auto; color: var(--red); font-weight: 800; font-size: 1.2rem; }
+  .post .when { color: var(--dim); font-size: .8rem; margin-bottom: 6px; }
+  .like {
+    margin-top: 12px; background: var(--card2); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px;
+    font-weight: 700; cursor: pointer; font-family: inherit; font-size: .9rem;
+  }
+  .like.liked { background: var(--red); border-color: var(--red); color: #fff; }
+  .poll-opt {
+    position: relative; width: 100%; text-align: left; margin-top: 10px;
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 13px 14px; font-size: .98rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; overflow: hidden;
+  }
+  .poll-opt .fill {
+    position: absolute; inset: 0; width: 0; background: rgba(255,59,59,.28);
+    transition: width .5s ease;
+  }
+  .poll-opt .lbl { position: relative; display: flex; justify-content: space-between; }
+  .poll-opt.mine { border-color: var(--red); }
+  .shopbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px 16px; margin-bottom: 14px; position: sticky; top: 76px; z-index: 10;
+  }
+  .shopbar b { font-size: 1.05rem; }
+  .shopbar button {
+    background: var(--red); color: #fff; border: none; border-radius: 12px;
+    padding: 10px 16px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tcard {
+    border-radius: 16px; padding: 14px; border: 1px solid var(--border);
+    background: var(--card); display: flex; flex-direction: column;
+  }
+  .tcard .art {
+    aspect-ratio: 3/4; border-radius: 12px; margin-bottom: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; text-align: center; padding: 10px; border: 2px solid rgba(255,255,255,.14);
+  }
+  .tcard .art .emoji { font-size: 2.6rem; }
+  .tcard .art .aname { font-weight: 900; font-size: .95rem; letter-spacing: .4px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .tcard h3 { font-size: .98rem; }
+  .rarity { font-size: .74rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin: 3px 0 8px; }
+  .r-common { color: #9fb3c8; } .r-rare { color: #4da3ff; }
+  .r-epic { color: #b26bff; } .r-legendary { color: var(--gold); }
+  .price { font-weight: 800; font-size: 1.05rem; margin-top: auto; }
+  .buy {
+    margin-top: 8px; background: var(--red); color: #fff; border: none;
+    border-radius: 11px; padding: 11px; font-weight: 800; cursor: pointer;
+    font-family: inherit; width: 100%;
+  }
+  .cartline { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .cartline .nm { flex: 1; }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card2); color: #fff; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; padding-top: 14px; }
+  .note {
+    display: none; margin-top: 12px; background: rgba(245,179,1,.12);
+    border: 1px solid rgba(245,179,1,.45); color: #ffd968;
+    border-radius: 12px; padding: 12px 14px; font-size: .92rem; line-height: 1.5;
+  }
+  .perm { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .perm:last-of-type { border-bottom: none; }
+  .perm .ic { font-size: 1.5rem; width: 38px; text-align: center; }
+  .perm .tx { flex: 1; }
+  .perm .tx b { display: block; }
+  .perm button {
+    background: var(--card2); color: #fff; border: 1px solid var(--border);
+    border-radius: 11px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .perm button.done { background: var(--green); border-color: var(--green); }
+  #mediaPreview { display: none; max-width: 100%; border-radius: 12px; margin-top: 12px; }
+  .chan { display: flex; align-items: center; gap: 12px; }
+  .chan .hash { font-size: 1.4rem; color: var(--dim); font-weight: 900; }
+  .chan .tx { flex: 1; }
+  .chan button {
+    background: var(--green); color: #fff; border: none; border-radius: 11px;
+    padding: 11px 18px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .chan button.leave { background: var(--red); }
+  .chan button:disabled { background: var(--card2); color: var(--dim); cursor: not-allowed; }
+  .meterwrap { display: none; margin-top: 14px; }
+  .meter { height: 14px; background: var(--card2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .meter > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition: width .06s linear; }
+  .status { display: inline-block; padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: .82rem; }
+  .status.open { background: rgba(31,157,85,.18); color: #3ddc84; border: 1px solid var(--green); }
+  .status.closed { background: rgba(255,59,59,.14); color: #ff7b7b; border: 1px solid var(--red); }
+  nav {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 30;
+    width: 100%; max-width: 560px; background: rgba(15,15,24,.97);
+    border-top: 1px solid var(--border); display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex: 1; background: none; border: none; color: var(--dim); cursor: pointer;
+    padding: 9px 2px 7px; font-family: inherit; font-size: .7rem; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
+  }
+  nav button .ic { font-size: 1.35rem; line-height: 1; }
+  nav button.on { color: var(--red); }
+  nav .badge {
+    position: absolute; top: 4px; right: calc(50% - 22px); background: var(--red);
+    color: #fff; font-size: .65rem; font-weight: 800; min-width: 18px; height: 18px;
+    border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 5px;
+  }
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+    bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 40;
+    background: #23233a; border: 1px solid var(--border); color: #fff;
+    padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: .92rem;
+    opacity: 0; pointer-events: none; transition: all .25s ease; max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  ul.plain { list-style: none; }
+  ul.plain li { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+  ul.plain li:last-child { border-bottom: none; }
+  .soon { color: var(--gold); font-weight: 800; font-size: .82rem; white-space: nowrap; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <img class="logo" src="icon-512.png" alt="TechVR0890 logo">
+
+<header>
+  <img src="icon-512.png" alt="TechVR0890 logo">
+  <div class="titles">
     <h1>Tech<span>VR</span>0890</h1>
-    <p>Watch my videos and Shorts, join the fan community and voice channels, call me during open hours, and shop trading cards for $2.50 each.</p>
-    <a class="btn primary" href="https://muse.ai/s/techvr0890-ig6xkxwxpxgrwxtq/AkC-OctiUWEiXaq16jR_uyOUKG_fjIqbOHp8fsh7Kto">📱 Open the TechVR0890 App</a>
-    <button class="btn install" id="installBtn">⬇️ Install App to Home Screen</button>
-    <a class="btn secondary" href="https://www.youtube.com/@techvr0890">▶️ Watch on YouTube</a>
-    <p class="small">
-      <b>Android:</b> tap Install above, or Chrome menu ⋮ → Add to Home screen.<br>
-      <b>iPhone:</b> tap Share ⬆️ → Add to Home Screen. It installs like a real app.<br><br>
-      Call hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago)
-    </p>
+    <div class="sub">Tech vr · @techvr0890 · Official fan app</div>
   </div>
+  <button id="installBtn">⬇️ Install</button>
+</header>
+
+<main>
+
+  <!-- ============ WATCH ============ -->
+  <section class="tab active" id="tab-watch">
+    <div class="card channel">
+      <img src="icon-512.png" alt="TechVR0890 channel logo">
+      <h2>Tech<span>VR</span>0890</h2>
+      <p class="muted">Tech vr · @techvr0890</p>
+      <div class="stats">
+        <div><b>106</b><span>Subscribers</span></div>
+        <div><b>153</b><span>Videos</span></div>
+        <div><b>54</b><span>Shorts</span></div>
+      </div>
+      <a class="btn red" href="https://www.youtube.com/@techvr0890?sub_confirmation=1" target="_blank" rel="noopener">🔔 Subscribe on YouTube</a>
+      <a class="btn dark" href="https://www.youtube.com/@techvr0890" target="_blank" rel="noopener">▶️ Open the Channel</a>
+    </div>
+
+    <div class="filters" role="tablist" aria-label="Watch filter">
+      <button data-filter="all" class="on">All</button>
+      <button data-filter="videos">Videos</button>
+      <button data-filter="shorts">Shorts</button>
+    </div>
+
+    <a class="card linkcard" data-kind="videos" href="https://www.youtube.com/@techvr0890/videos" target="_blank" rel="noopener">
+      <div class="thumb">🎬</div>
+      <div><h3>Latest Videos</h3><p class="muted">Gaming, VR and more — full videos</p></div>
+      <div class="go">›</div>
+    </a>
+    <a class="card linkcard" data-kind="shorts" href="https://www.youtube.com/@techvr0890/shorts" target="_blank" rel="noopener">
+      <div class="thumb shorts">⚡</div>
+      <div><h3>Shorts</h3><p class="muted">Quick clips, edits and funny moments</p></div>
+      <div class="go">›</div>
+    </a>
+    <a class="card linkcard" data-kind="videos" href="https://www.youtube.com/@techvr0890" target="_blank" rel="noopener">
+      <div class="thumb">🏠</div>
+      <div><h3>Channel Home</h3><p class="muted">Everything TechVR0890 in one place</p></div>
+      <div class="go">›</div>
+    </a>
+    <p class="small" style="text-align:center">Videos open in YouTube. Install this app to your home screen for one-tap access — see the Install tab.</p>
+  </section>
+
+  <!-- ============ COMMUNITY ============ -->
+  <section class="tab" id="tab-community">
+    <div class="card post">
+      <div class="when">📌 Pinned · Welcome</div>
+      <h3>Welcome to the TechVR0890 fan community! 🎉</h3>
+      <p class="muted">This is the official home for fans — updates, polls, voice channels and the trading card shop, all in one app. Thanks for being here, twin!</p>
+      <button class="like" data-like="welcome">❤️ <span>Like</span></button>
+    </div>
+
+    <div class="card post">
+      <div class="when">🎵 Music update</div>
+      <h3>New song: “Christmas - Bandari” 🎄</h3>
+      <p class="muted">My Persian Bandari Christmas song is submitted and in review on Radio Javan, and heading to Spotify too. Stay tuned — I'll post the link here when it's live!</p>
+      <button class="like" data-like="bandari">❤️ <span>Like</span></button>
+    </div>
+
+    <div class="card post">
+      <div class="when">📱 App launch</div>
+      <h3>The TechVR0890 app is LIVE! 🔥</h3>
+      <p class="muted">You're using it right now. Add it to your home screen from the Install tab, join a voice channel, and grab a trading card from the shop for $2.50.</p>
+      <button class="like" data-like="launch">❤️ <span>Like</span></button>
+    </div>
+
+    <div class="card">
+      <h2>🗳️ Fan Poll</h2>
+      <p class="muted">What should my next video be?</p>
+      <div id="poll"></div>
+      <p class="small" id="pollNote" style="margin-top:10px">Tap an option to vote.</p>
+    </div>
+  </section>
+
+  <!-- ============ SHOP ============ -->
+  <section class="tab" id="tab-shop">
+    <div class="shopbar">
+      <div><b>🃏 Trading Cards</b><div class="small">$2.50 each</div></div>
+      <button id="cartBtn">🛒 Cart (<span id="cartCount">0</span>) · $<span id="cartTotalBar">0.00</span></button>
+    </div>
+    <div class="grid" id="cardGrid"></div>
+
+    <div class="card" id="cartCard" style="margin-top:14px; display:none">
+      <h2>🛒 Your Cart</h2>
+      <div id="cartLines"></div>
+      <div class="total"><span>Total</span><span>$<span id="cartTotal">0.00</span></span></div>
+      <button class="btn red" id="checkoutBtn">Checkout</button>
+      <div class="note" id="checkoutNote">Checkout is coming soon! 💳 We're setting up payments so you can really buy your cards. Your cart is saved on this device.</div>
+    </div>
+    <p class="small" style="text-align:center">Every card is $2.50. Collect them all!</p>
+  </section>
+
+  <!-- ============ VOICE ============ -->
+  <section class="tab" id="tab-voice">
+    <div class="card">
+      <h2>🔐 Permissions</h2>
+      <p class="muted">Allow all three to join voice channels and talk with other fans and me.</p>
+      <div class="perm">
+        <div class="ic">🔔</div>
+        <div class="tx"><b>Notifications</b><span class="small">Get updates when I post or go live</span></div>
+        <button id="permNotif">Allow</button>
+      </div>
+      <div class="perm">
+        <div class="ic">🖼️</div>
+        <div class="tx"><b>Media &amp; Gallery</b><span class="small">Share photos and videos</span></div>
+        <button id="permMedia">Allow</button>
+      </div>
+      <input type="file" id="mediaInput" accept="image/*,video/*" hidden>
+      <img id="mediaPreview" alt="Your selected media preview">
+      <div class="perm">
+        <div class="ic">🎤</div>
+        <div class="tx"><b>Microphone</b><span class="small">Talk in voice channels</span></div>
+        <button id="permMic">Allow</button>
+      </div>
+      <p class="small" id="permNote" style="margin-top:10px">Voice channels unlock when all three are allowed.</p>
+    </div>
+
+    <div class="card">
+      <h2>🎙️ Voice Channels</h2>
+      <div id="channels"></div>
+      <div class="meterwrap" id="meterWrap">
+        <p class="small" style="margin-bottom:6px">🎤 Your mic level — say something!</p>
+        <div class="meter"><div id="meterBar"></div></div>
+      </div>
+      <p class="small" style="margin-top:12px">Live fan-to-fan audio is rolling out — joining turns your mic on and shows your level here.</p>
+    </div>
+
+    <div class="card" id="callCard">
+      <h2>📞 Call Arya</h2>
+      <p style="margin:8px 0"><span class="status closed" id="callStatus">Checking hours…</span></p>
+      <p class="muted" id="callInfo">Call hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago)</p>
+      <button class="btn green" id="callBtn" disabled>📞 Call Arya</button>
+      <p class="small" style="margin-top:10px">In-app voice call only — my real number stays private.</p>
+    </div>
+  </section>
+
+  <!-- ============ INSTALL ============ -->
+  <section class="tab" id="tab-install">
+    <div class="card" style="text-align:center">
+      <img src="icon-512.png" alt="TechVR0890 app icon" style="width:96px;height:96px;border-radius:24px;margin-bottom:12px">
+      <h2>Get the TechVR0890 App 📲</h2>
+      <p class="muted">This website IS the app. Install it to your home screen and it opens full-screen like a real app — free forever.</p>
+      <button class="btn green" id="installBtn2">⬇️ Install App</button>
+      <p class="small" id="installHint" style="margin-top:10px">If the install button doesn't pop up, use the steps below.</p>
+    </div>
+
+    <div class="card">
+      <h3>🤖 Android (Chrome)</h3>
+      <p class="muted">1. Tap the <b>Install App</b> button above, or<br>
+      2. Tap the Chrome menu <b>⋮</b> → <b>Add to Home screen</b> / <b>Install app</b>, then tap <b>Install</b>.</p>
+    </div>
+    <div class="card">
+      <h3>🍎 iPhone (Safari)</h3>
+      <p class="muted">1. Tap the <b>Share</b> button ⬆️ at the bottom of Safari.<br>
+      2. Scroll down and tap <b>Add to Home Screen</b>.<br>
+      3. Tap <b>Add</b> — the TechVR0890 app is now on your home screen.</p>
+    </div>
+
+    <div class="card">
+      <h2>🏪 Coming to the Stores</h2>
+      <p class="muted">The app is launching free on these stores soon:</p>
+      <ul class="plain">
+        <li><span>📦 Amazon Appstore</span><span class="soon">COMING SOON</span></li>
+        <li><span>🌌 Samsung Galaxy Store</span><span class="soon">COMING SOON</span></li>
+        <li><span>🌺 Huawei AppGallery</span><span class="soon">COMING SOON</span></li>
+        <li><span>🪟 Microsoft Store</span><span class="soon">COMING SOON</span></li>
+      </ul>
+      <p class="small" style="margin-top:10px">Until then, the home-screen install above is the fastest way in.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav aria-label="App tabs">
+  <button data-tab="watch" class="on"><span class="ic">🎬</span>Watch</button>
+  <button data-tab="community"><span class="ic">👥</span>Community</button>
+  <button data-tab="shop"><span class="ic">🃏</span>Shop<span class="badge" id="navBadge">0</span></button>
+  <button data-tab="voice"><span class="ic">🎙️</span>Voice</button>
+  <button data-tab="install"><span class="ic">📲</span>Install</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
 <script>
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
-  let deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', e => {
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('techvr0890:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('techvr0890:' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- service worker + install ---------- */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
-    document.getElementById('installBtn').style.display = 'block';
+    $('#installBtn').style.display = 'block';
   });
-  document.getElementById('installBtn').addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+  window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
-    document.getElementById('installBtn').style.display = 'none';
+    $('#installBtn').style.display = 'none';
+    toast('🎉 TechVR0890 installed! Check your home screen.');
   });
+  function doInstall() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function (choice) {
+        if (choice && choice.outcome === 'accepted') toast('⬇️ Installing TechVR0890…');
+        deferredPrompt = null;
+        $('#installBtn').style.display = 'none';
+      });
+    } else {
+      toast('Use the steps below: browser menu → Add to Home Screen 📲');
+      switchTab('install');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+  $('#installBtn').addEventListener('click', doInstall);
+  $('#installBtn2').addEventListener('click', doInstall);
+
+  /* ---------- tabs ---------- */
+  function switchTab(name) {
+    $$('section.tab').forEach(function (s) { s.classList.toggle('active', s.id === 'tab-' + name); });
+    $$('nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+  }
+  $$('nav button').forEach(function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); window.scrollTo(0, 0); });
+  });
+
+  /* ---------- watch filters ---------- */
+  $$('.filters button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('.filters button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      var f = b.getAttribute('data-filter');
+      $$('.linkcard').forEach(function (c) {
+        c.style.display = (f === 'all' || c.getAttribute('data-kind') === f) ? 'flex' : 'none';
+      });
+    });
+  });
+
+  /* ---------- community likes ---------- */
+  var likes = store.get('likes', {});
+  $$('[data-like]').forEach(function (btn) {
+    var id = btn.getAttribute('data-like');
+    function paint() {
+      var on = !!likes[id];
+      btn.classList.toggle('liked', on);
+      btn.querySelector('span').textContent = on ? 'Liked!' : 'Like';
+    }
+    paint();
+    btn.addEventListener('click', function () {
+      likes[id] = !likes[id];
+      store.set('likes', likes);
+      paint();
+      if (likes[id]) toast('❤️ Thanks for the love!');
+    });
+  });
+
+  /* ---------- poll ---------- */
+  var POLL = [
+    { id: 'vr', label: '🥽 VR gameplay', base: 42 },
+    { id: 'mc', label: '⛏️ Minecraft', base: 35 },
+    { id: 'rb', label: '🧱 Roblox', base: 28 },
+    { id: 'cards', label: '🃏 Trading card opening', base: 19 }
+  ];
+  var myVote = store.get('pollVote', null);
+  function renderPoll() {
+    var wrap = $('#poll');
+    wrap.innerHTML = '';
+    var total = POLL.reduce(function (a, o) { return a + o.base + (myVote === o.id ? 1 : 0); }, 0);
+    POLL.forEach(function (o) {
+      var votes = o.base + (myVote === o.id ? 1 : 0);
+      var pct = myVote ? Math.round(votes / total * 100) : 0;
+      var btn = document.createElement('button');
+      btn.className = 'poll-opt' + (myVote === o.id ? ' mine' : '');
+      btn.innerHTML = '<span class="fill" style="width:' + pct + '%"></span>' +
+        '<span class="lbl"><span>' + o.label + (myVote === o.id ? ' ✓' : '') + '</span>' +
+        (myVote ? '<span>' + pct + '%</span>' : '') + '</span>';
+      btn.addEventListener('click', function () {
+        myVote = o.id;
+        store.set('pollVote', myVote);
+        renderPoll();
+        toast('🗳️ Vote counted!');
+      });
+      wrap.appendChild(btn);
+    });
+    $('#pollNote').textContent = myVote
+      ? 'You voted! Tap another option to change your vote.'
+      : 'Tap an option to vote.';
+  }
+  renderPoll();
+
+  /* ---------- shop ---------- */
+  var PRICE = 2.50;
+  var CARDS = [
+    { id: 'vr-hero', name: 'VR Hero Arya', rarity: 'Legendary', rclass: 'r-legendary', emoji: '🥽', bg: 'linear-gradient(150deg,#3d2b00,#8a6200 55%,#f5b301)' },
+    { id: 'gorilla', name: 'Gorilla Tag King', rarity: 'Epic', rclass: 'r-epic', emoji: '🦍', bg: 'linear-gradient(150deg,#241040,#5b2ea6 60%,#b26bff)' },
+    { id: 'minecraft', name: 'Minecraft Miner', rarity: 'Rare', rclass: 'r-rare', emoji: '⛏️', bg: 'linear-gradient(150deg,#0a2a12,#1f7a3d 60%,#3ddc84)' },
+    { id: 'roblox', name: 'Roblox Racer', rarity: 'Rare', rclass: 'r-rare', emoji: '🏎️', bg: 'linear-gradient(150deg,#0a1c3d,#1c4fa0 60%,#4da3ff)' },
+    { id: 'bandari', name: 'Bandari Beat', rarity: 'Epic', rclass: 'r-epic', emoji: '🎵', bg: 'linear-gradient(150deg,#3d0a24,#a01c5c 60%,#ff5ca8)' },
+    { id: 'hotline', name: 'Music Hotline', rarity: 'Common', rclass: 'r-common', emoji: '📞', bg: 'linear-gradient(150deg,#14202e,#2c4a66 60%,#6fa8c9)' },
+    { id: 'bike', name: 'Night Ride', rarity: 'Common', rclass: 'r-common', emoji: '🏍️', bg: 'linear-gradient(150deg,#101018,#33334d 60%,#7d7d90)' },
+    { id: 'champion', name: 'Champion 0890', rarity: 'Legendary', rclass: 'r-legendary', emoji: '🏆', bg: 'linear-gradient(150deg,#3d0a0a,#a01c1c 60%,#ff3b3b)' }
+  ];
+  var cart = store.get('cart', {});
+  var grid = $('#cardGrid');
+  CARDS.forEach(function (c) {
+    var el = document.createElement('div');
+    el.className = 'tcard';
+    el.innerHTML =
+      '<div class="art" style="background:' + c.bg + '">' +
+        '<div class="emoji">' + c.emoji + '</div>' +
+        '<div class="aname">' + c.name.toUpperCase() + '</div>' +
+        '<div style="font-size:.72rem;font-weight:800;letter-spacing:1px">TechVR0890</div>' +
+      '</div>' +
+      '<h3>' + c.name + '</h3>' +
+      '<div class="rarity ' + c.rclass + '">★ ' + c.rarity + '</div>' +
+      '<div class="price">$2.50</div>' +
+      '<button class="buy">Buy — $2.50</button>';
+    el.querySelector('.buy').addEventListener('click', function () {
+      cart[c.id] = (cart[c.id] || 0) + 1;
+      store.set('cart', cart);
+      renderCart();
+      toast('🃏 ' + c.name + ' added — $2.50');
+    });
+    grid.appendChild(el);
+  });
+  function cartCount() {
+    return Object.keys(cart).reduce(function (a, k) { return a + cart[k]; }, 0);
+  }
+  function renderCart() {
+    var n = cartCount();
+    var total = (n * PRICE).toFixed(2);
+    $('#cartCount').textContent = n;
+    $('#cartTotalBar').textContent = total;
+    $('#cartTotal').textContent = total;
+    var badge = $('#navBadge');
+    badge.textContent = n;
+    badge.style.display = n > 0 ? 'flex' : 'none';
+    var lines = $('#cartLines');
+    lines.innerHTML = '';
+    if (n === 0) {
+      lines.innerHTML = '<p class="muted">Your cart is empty. Grab a card above!</p>';
+      return;
+    }
+    CARDS.forEach(function (c) {
+      var q = cart[c.id] || 0;
+      if (!q) return;
+      var row = document.createElement('div');
+      row.className = 'cartline';
+      row.innerHTML =
+        '<div class="nm"><b>' + c.emoji + ' ' + c.name + '</b><div class="small">$2.50 each</div></div>' +
+        '<div class="qty"><button data-d="-1" aria-label="Remove one">−</button><b>' + q + '</b><button data-d="1" aria-label="Add one">+</button></div>' +
+        '<b>$' + (q * PRICE).toFixed(2) + '</b>';
+      $$('.qty button', row).forEach(function (b) {
+        b.addEventListener('click', function () {
+          cart[c.id] = Math.max(0, (cart[c.id] || 0) + parseInt(b.getAttribute('data-d'), 10));
+          if (!cart[c.id]) delete cart[c.id];
+          store.set('cart', cart);
+          renderCart();
+        });
+      });
+      lines.appendChild(row);
+    });
+  }
+  renderCart();
+  $('#cartBtn').addEventListener('click', function () {
+    var card = $('#cartCard');
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth' });
+  });
+  $('#checkoutBtn').addEventListener('click', function () {
+    $('#checkoutNote').style.display = 'block';
+    toast('💳 Checkout coming soon!');
+  });
+
+  /* ---------- voice permissions ---------- */
+  var perms = { notif: false, media: false, mic: false };
+  var micStream = null;
+  function paintPerm(btn, done) {
+    btn.classList.toggle('done', done);
+    btn.textContent = done ? '✓ Allowed' : 'Allow';
+  }
+  function refreshGate() {
+    var all = perms.notif && perms.media && perms.mic;
+    $$('#channels button').forEach(function (b) {
+      if (!b.classList.contains('leave')) b.disabled = !all;
+    });
+    $('#permNote').textContent = all
+      ? '✅ All permissions allowed — pick a voice channel below!'
+      : 'Voice channels unlock when all three are allowed.';
+  }
+  if ('Notification' in window && Notification.permission === 'granted') {
+    perms.notif = true;
+    paintPerm($('#permNotif'), true);
+  }
+  $('#permNotif').addEventListener('click', function () {
+    if (!('Notification' in window)) { toast('Notifications are not supported in this browser.'); return; }
+    Notification.requestPermission().then(function (res) {
+      perms.notif = res === 'granted';
+      paintPerm($('#permNotif'), perms.notif);
+      if (perms.notif) {
+        toast('🔔 Notifications on!');
+        try { new Notification('TechVR0890', { body: 'Notifications are on — welcome to the community! 🎉', icon: 'icon-192.png' }); } catch (e) {}
+      } else {
+        toast('Notifications were not allowed. Check your browser settings.');
+      }
+      refreshGate();
+    });
+  });
+  $('#permMedia').addEventListener('click', function () { $('#mediaInput').click(); });
+  $('#mediaInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    perms.media = true;
+    paintPerm($('#permMedia'), true);
+    if (file.type.indexOf('image/') === 0) {
+      var img = $('#mediaPreview');
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'block';
+    }
+    toast('🖼️ Media access allowed!');
+    refreshGate();
+  });
+  $('#permMic').addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('Microphone is not supported in this browser.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      micStream = stream;
+      perms.mic = true;
+      paintPerm($('#permMic'), true);
+      toast('🎤 Microphone allowed!');
+      refreshGate();
+    }).catch(function () {
+      toast('Microphone was not allowed. Check your browser settings.');
+    });
+  });
+
+  /* ---------- voice channels + mic meter ---------- */
+  var CHANNELS = [
+    { id: 'general', name: '#general', desc: 'Hang out and talk about anything' },
+    { id: 'vr-squad', name: '#vr-squad', desc: 'VR games and Gorilla Tag crew' },
+    { id: 'minecraft', name: '#minecraft', desc: 'Minecraft builds and servers' },
+    { id: 'trading-cards', name: '#trading-cards', desc: 'Show off your card collection' }
+  ];
+  var joinedId = null;
+  var audioCtx = null, analyser = null, meterRAF = null;
+  var chanWrap = $('#channels');
+  CHANNELS.forEach(function (ch) {
+    var row = document.createElement('div');
+    row.className = 'chan';
+    row.style.padding = '12px 0';
+    row.style.borderBottom = '1px solid var(--border)';
+    row.innerHTML =
+      '<div class="hash">#</div>' +
+      '<div class="tx"><b>' + ch.name.slice(1) + '</b><div class="small">' + ch.desc + '</div></div>' +
+      '<button disabled>Join</button>';
+    var btn = row.querySelector('button');
+    btn.addEventListener('click', function () {
+      if (joinedId === ch.id) leaveChannel();
+      else joinChannel(ch.id);
+    });
+    row.setAttribute('data-chan', ch.id);
+    chanWrap.appendChild(row);
+  });
+  function paintChannels() {
+    $$('#channels .chan').forEach(function (row) {
+      var btn = row.querySelector('button');
+      var isJoined = row.getAttribute('data-chan') === joinedId;
+      btn.textContent = isJoined ? 'Leave' : 'Join';
+      btn.classList.toggle('leave', isJoined);
+      btn.disabled = !isJoined && !(perms.notif && perms.media && perms.mic);
+    });
+  }
+  function startMeter() {
+    if (!micStream) return;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var src = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      var data = new Uint8Array(analyser.frequencyBinCount);
+      $('#meterWrap').style.display = 'block';
+      (function tick() {
+        analyser.getByteTimeDomainData(data);
+        var sum = 0;
+        for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+        var level = Math.min(100, Math.sqrt(sum / data.length) * 320);
+        $('#meterBar').style.width = level + '%';
+        meterRAF = requestAnimationFrame(tick);
+      })();
+    } catch (e) { /* meter is best-effort */ }
+  }
+  function stopMeter() {
+    if (meterRAF) cancelAnimationFrame(meterRAF);
+    meterRAF = null;
+    $('#meterWrap').style.display = 'none';
+    $('#meterBar').style.width = '0%';
+    if (audioCtx) { audioCtx.close().catch(function () {}); audioCtx = null; }
+  }
+  function joinChannel(id) {
+    joinedId = id;
+    paintChannels();
+    startMeter();
+    toast('🎙️ Joined #' + id + ' — your mic is on!');
+  }
+  function leaveChannel() {
+    var was = joinedId;
+    joinedId = null;
+    paintChannels();
+    stopMeter();
+    toast('👋 Left #' + was);
+  }
+  refreshGate();
+  paintChannels();
+
+  /* ---------- Call Arya hours (America/Chicago) ---------- */
+  // Open: Mon-Fri 15:55-20:00; Sat 02:30 -> Sun 08:00; Sun 02:30 -> Mon 08:00.
+  function chicagoNow() {
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Chicago', weekday: 'short',
+      hour: 'numeric', minute: 'numeric', hour12: false
+    }).formatToParts(new Date());
+    var day = '', hour = 0, minute = 0;
+    parts.forEach(function (p) {
+      if (p.type === 'weekday') day = p.value;
+      if (p.type === 'hour') hour = parseInt(p.value, 10) % 24;
+      if (p.type === 'minute') minute = parseInt(p.value, 10);
+    });
+    var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return { day: days[day], mins: hour * 60 + minute };
+  }
+  function callState() {
+    var now = chicagoNow();
+    var WEEK = 7 * 24 * 60;
+    var nowAbs = now.day * 1440 + now.mins;
+    var windows = [];
+    for (var wk = -1; wk <= 1; wk++) {
+      var base = wk * WEEK;
+      for (var wd = 1; wd <= 5; wd++) windows.push([base + wd * 1440 + 955, base + wd * 1440 + 1200]);
+      windows.push([base + 6 * 1440 + 150, base + 7 * 1440 + 480]);
+      windows.push([base + 0 * 1440 + 150, base + 1 * 1440 + 480]);
+    }
+    for (var i = 0; i < windows.length; i++) {
+      if (nowAbs >= windows[i][0] && nowAbs < windows[i][1]) return { open: true, until: windows[i][1] - nowAbs };
+    }
+    var next = Infinity;
+    windows.forEach(function (w) { if (w[0] > nowAbs && w[0] < next) next = w[0]; });
+    return { open: false, inMins: next - nowAbs, nextAbs: next };
+  }
+  var DAYNAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function fmtClock(absMins) {
+    var m = ((absMins % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mm = m % 60;
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ampm;
+  }
+  function paintCall() {
+    var st = callState();
+    var status = $('#callStatus'), info = $('#callInfo'), btn = $('#callBtn');
+    if (st.open) {
+      status.className = 'status open';
+      status.textContent = '🟢 Open now';
+      info.textContent = 'Arya is taking calls right now! Closes in ' +
+        (st.until >= 60 ? Math.floor(st.until / 60) + 'h ' + (st.until % 60) + 'm' : st.until + ' minutes') + '.';
+      btn.disabled = false;
+    } else {
+      status.className = 'status closed';
+      status.textContent = '🔴 Closed';
+      var nextDay = DAYNAMES[Math.floor(st.nextAbs / 1440) % 7];
+      info.textContent = 'Next opening: ' + nextDay + ' at ' + fmtClock(st.nextAbs) +
+        ' (Chicago). Hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM.';
+      btn.disabled = true;
+    }
+  }
+  paintCall();
+  setInterval(paintCall, 30000);
+  $('#callBtn').addEventListener('click', function () {
+    if (!(perms.notif && perms.media && perms.mic)) {
+      toast('Allow notifications, media and microphone above first 🎤');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    joinChannel('general');
+    toast('📞 Calling Arya… joining the voice room!');
+  });
+})();
 </script>
 </body>
 </html>
