@@ -96,11 +96,13 @@
     </div>
     <p id="menuStatus"></p>
     <div class="controls">
-      🥽 <b>VR (Quest):</b> tap the VR button. <b>Gorilla Tag locomotion</b> — swing/push your hands down against the ground to launch yourself; push both hands down to jump. Thumbstick also moves, right stick snap-turns. Trigger clicks keycards/keypad.<br>
+      🥽 <b>VR (Quest):</b> tap the VR button. <b>Hand-swing locomotion</b> — swing/push your hands down against the ground to launch yourself; push both hands down to jump. Thumbstick also moves, right stick snap-turns. Trigger clicks keycards/keypad.<br>
       💻 <b>Desktop:</b> WASD move, mouse-drag look, Space jump, E interact, K keypad.<br>
       📱 <b>Mobile:</b> left joystick, drag to look, JUMP / USE buttons.
     </div>
     <button class="btn" id="resumeBtn" style="display:none">▶ RESUME</button>
+    <label style="display:block;margin:8px 0;font-size:14px"><input type="checkbox" id="hideNames"> 🙈 Hide other players' names</label>
+    <p style="font-size:13px">Be kind — no real names or personal info. <a href="lights-out-support.html" target="_blank" rel="noopener" style="color:#7dff8a">🚩 Report a player / get support</a> · <a href="lights-out-privacy.html" target="_blank" rel="noopener" style="color:#7dff8a">Privacy</a></p>
   </div>
 </div>
 
@@ -426,7 +428,7 @@ function makeAvatar(color,name,parent){
     material:'color:'+color+'; roughness:0.7'},g);
   const hl=el('a-sphere',{position:'-0.45 0.85 -0.15',radius:0.1,material:'color:#1a1a1a'},g);
   const hr=el('a-sphere',{position:'0.45 0.85 -0.15',radius:0.1,material:'color:#1a1a1a'},g);
-  if(name) textEl(name,0,2.15,0,3.4,'#ffffff',g,0);
+  if(name){ const nl=textEl(cleanName(name),0,2.15,0,3.4,'#ffffff',g,0); nl.classList.add('playerNameLabel'); if(typeof hideNames!=='undefined'&&hideNames) nl.setAttribute('visible','false'); }
   g.userData={head:head,handL:hl,handR:hr};
   return g;
 }
@@ -1003,6 +1005,20 @@ function interact(){
   toast('Nothing here… the dark hums back.');
 }
 
+/* ---------- UGC safety: name filter + hide names (Meta Content.3/.4) ---------- */
+const BAD_WORDS=['fuck','shit','bitch','nigger','nigga','faggot','retard','whore','slut','dick','pussy','cock','nazi','hitler','rape','kys'];
+function cleanName(n){
+  let t=String(n||'Player').replace(/[<>&"']/g,'').trim().slice(0,14)||'Player';
+  const norm=t.toLowerCase().replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/5/g,'s').replace(/[^a-z]/g,'');
+  if(BAD_WORDS.some(w=>norm.includes(w))) return 'Player';
+  return t;
+}
+let hideNames=false;
+try{ hideNames=localStorage.getItem('lightsOutHideNames')==='1'; }catch(e){}
+function applyHideNames(){
+  document.querySelectorAll('.playerNameLabel').forEach(e=>e.setAttribute('visible',hideNames?'false':'true'));
+}
+
 /* ---------- Multiplayer: PeerJS join codes ---------- */
 function broadcast(msg){
   S.conns.forEach(c=>{ if(c.open) try{c.send(msg);}catch(e){} });
@@ -1034,7 +1050,7 @@ function handleNet(conn,msg){
       (msg.cams||[]).forEach(i=>turnOnLight(i,false));
       if(typeof msg.lightColor==='number'){ lightColorIdx=msg.lightColor; applyLightColor(); }
     }
-    toast('👥 '+msg.name+' joined!');
+    toast('👥 '+cleanName(msg.name)+' joined!');
   }
   else if(msg.t==='state'){
     const r=ensureRemote(conn.peer,msg.name,msg.color,msg.equipped);
@@ -1056,8 +1072,8 @@ function handleNet(conn,msg){
 }
 function ensureRemote(id,name,color,equipped){
   if(S.remotes[id]) return S.remotes[id];
-  const avatar=makeAvatar(color||'#ffffff',name||'Player',$('remoteRoot'));
-  const r={el:avatar,name:name||'Player',color:color||'#ffffff',equipped:equipped||{},
+  name=cleanName(name); const avatar=makeAvatar(color||'#ffffff',name,$('remoteRoot'));
+  const r={el:avatar,name:name,color:color||'#ffffff',equipped:equipped||{},
     handL:avatar.userData.handL,handR:avatar.userData.handR};
   S.remotes[id]=r; setHat(avatar,equipped&&equipped.hat);
   return r;
@@ -1074,7 +1090,7 @@ function makeCode(){
   return c;
 }
 function createRoom(){
-  initAudio(); S.name=$('nameInput').value.trim()||'Player';
+  initAudio(); S.name=cleanName($('nameInput').value);
   if(typeof Peer==='undefined'){ $('menuStatus').textContent='Multiplayer unavailable — play solo!'; return; }
   S.roomCode=makeCode(); S.isHost=true;
   $('menuStatus').textContent='Creating room…';
@@ -1094,7 +1110,7 @@ function createRoom(){
   }catch(e){ $('menuStatus').textContent='Multiplayer failed — play solo!'; }
 }
 function joinRoom(){
-  initAudio(); S.name=$('nameInput').value.trim()||'Player';
+  initAudio(); S.name=cleanName($('nameInput').value);
   const code=$('joinInput').value.trim().toUpperCase();
   if(code.length!==4){ $('menuStatus').textContent='Enter the 4-letter room code.'; return; }
   if(typeof Peer==='undefined'){ $('menuStatus').textContent='Multiplayer unavailable — play solo!'; return; }
@@ -1161,7 +1177,7 @@ function showMenu(pause){
 }
 function startGame(){
   initAudio();
-  S.name=$('nameInput').value.trim()||'Player';
+  S.name=cleanName($('nameInput').value);
   $('menu').style.display='none'; $('win').style.display='none';
   if(!S.playing){
     S.playing=true; S.startTime=performance.now(); S.elapsed=0;
@@ -1207,6 +1223,10 @@ function wireInput(){
     $('keypad').style.display=$('keypad').style.display==='flex'?'none':'flex'; };
   $('helpBtn').onclick=()=>showMenu(true);
   $('soloBtn').onclick=()=>{ S.roomCode=''; startGame(); };
+  const hn=$('hideNames'); if(hn){ hn.checked=hideNames;
+    hn.onchange=()=>{ hideNames=hn.checked;
+      try{ localStorage.setItem('lightsOutHideNames',hideNames?'1':'0'); }catch(e){}
+      applyHideNames(); }; }
   $('createBtn').onclick=createRoom;
   $('joinBtn').onclick=joinRoom;
   $('resumeBtn').onclick=()=>$('menu').style.display='none';
@@ -1233,6 +1253,9 @@ function wireInput(){
 
 /* ---------- Lightbucks real-money packs (Stripe links placeholder) ---------- */
 function buildLightbucksPacks(){
+  // Meta Horizon build: no external real-money checkout (platform billing
+  // required for digital goods). Earned Lightbucks shop still works.
+  if(navigator.userAgent.includes('LightsOutQuest')) return;
   const panel=document.querySelector('#shopOverlay .panel');
   if(!panel||$('packsBox')) return;
   const box=document.createElement('div'); box.id='packsBox';
@@ -1248,13 +1271,13 @@ function buildLightbucksPacks(){
     b.onclick=()=>{
       const link=LIGHTBUCKS_PAYMENT_LINKS[pk[2]];
       if(!link||link==='#'){
-        toast('💡 Real-money checkout coming soon — connect Stripe to activate.\nEarn Lightbucks free: keycards, lights, levels!');
+        toast('💡 Real-money checkout coming soon.\nEarn Lightbucks free: keycards, lights, levels!');
       } else { window.open(link,'_blank'); }
     };
     row.appendChild(b); box.appendChild(row);
   });
   const note=document.createElement('p');
-  note.textContent='Real-money checkout coming soon — connect Stripe to activate. Earned Lightbucks always work free.';
+  note.textContent='Real-money checkout coming soon. Earned Lightbucks always work free.';
   box.appendChild(note);
   panel.insertBefore(box,$('shopClose'));
 }
