@@ -1,1 +1,26 @@
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"io.github.techvr0890.twa","sha256_cert_fingerprints":["65:EE:4A:B8:A8:7B:F0:B6:A1:69:2E:03:F9:6E:61:0A:34:64:93:53:26:73:8D:50:BB:D6:A0:04:32:84:01:DF"]}}]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.techvr0890.twa",
+      "sha256_cert_fingerprints": [
+        "65:EE:4A:B8:A8:7B:F0:B6:A1:69:2E:03:F9:6E:61:0A:34:64:93:53:26:73:8D:50:BB:D6:A0:04:32:84:01:DF"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.techvr0890.lightsout",
+      "sha256_cert_fingerprints": [
+        "B1:54:ED:17:3B:FA:6B:01:F3:C5:54:30:51:AC:F0:96:9A:A3:59:CE:58:D3:34:3E:CE:84:A5:46:84:25:85:90"
+      ]
+    }
+  }
+]
