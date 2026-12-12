@@ -181,11 +181,66 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
   nav button {
-    flex: 1; background: none; border: none; color: var(--dim); cursor: pointer;
-    padding: 9px 2px 7px; font-family: inherit; font-size: .7rem; font-weight: 700;
+    flex: 1; min-width: 0; background: none; border: none; color: var(--dim); cursor: pointer;
+    padding: 8px 1px 6px; font-family: inherit; font-size: .6rem; font-weight: 700;
+    line-height: 1.15; overflow-wrap: break-word;
     display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
   }
-  nav button .ic { font-size: 1.35rem; line-height: 1; }
+  nav button .ic { font-size: 1.15rem; line-height: 1; }
+  .dev-lock { text-align: center; padding: 34px 22px; }
+  .dev-lock .lockic { font-size: 3rem; line-height: 1; margin-bottom: 12px; }
+  .dev-lock input {
+    width: 100%; max-width: 260px; margin: 16px auto 4px; display: block;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+    color: var(--text); font-family: inherit; font-size: 1.4rem; font-weight: 800;
+    letter-spacing: .35em; text-align: center; padding: 14px 10px; outline: none;
+  }
+  .dev-lock input:focus { border-color: var(--red); }
+  .dev-error { color: #ff7b7b; font-weight: 800; min-height: 1.4em; margin-top: 8px; }
+  .dev-lock .btn { max-width: 260px; margin-left: auto; margin-right: auto; }
+  .dev-grid { display: grid; gap: 12px; }
+  .dev-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dev-item .k { color: var(--dim); font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .dev-item .v { font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+  .dev-item a.v { color: var(--red); text-decoration: none; }
+  #announceBanner {
+    display: none; max-width: 560px; margin: 12px auto 0; width: calc(100% - 28px);
+    background: var(--red); color: #fff; font-weight: 800; text-align: center;
+    padding: 13px 18px; border-radius: 16px; line-height: 1.45; overflow-wrap: anywhere;
+  }
+  .text-status { font-weight: 800; margin: 10px 0 2px; }
+  .text-status.open { color: #3ddc84; }
+  .text-status.closed { color: #ff7b7b; }
+  .seg { display: flex; gap: 8px; margin-top: 12px; }
+  .seg button {
+    flex: 1; padding: 12px 4px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--muted); font-weight: 800; font-family: inherit;
+    font-size: .9rem; cursor: pointer;
+  }
+  .seg button.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .dev-field { margin-top: 16px; }
+  .dev-field label { display: block; font-weight: 800; margin-bottom: 8px; }
+  .dev-field input[type="text"], .dev-field input[type="number"] {
+    width: 100%; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text); font-family: inherit; font-size: 1rem;
+    padding: 13px 14px; outline: none;
+  }
+  .dev-field input:focus { border-color: var(--red); }
+  .dev-field input[type="color"] {
+    width: 100%; height: 52px; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 6px; cursor: pointer;
+  }
+  .dev-field textarea {
+    width: 100%; min-height: 96px; resize: vertical;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); font-family: inherit; font-size: 1rem; padding: 13px 14px; outline: none;
+  }
+  .dev-field textarea:focus { border-color: var(--red); }
+  #settingsCode {
+    width: 100%; min-height: 110px; margin-top: 12px; resize: vertical;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--muted); font-family: monospace; font-size: .82rem; padding: 12px; outline: none;
+  }
   nav button.on { color: var(--red); }
   nav .badge {
     position: absolute; top: 4px; right: calc(50% - 22px); background: var(--red);
@@ -216,6 +271,8 @@
   </div>
   <button id="installBtn">⬇️ Install</button>
 </header>
+
+<div id="announceBanner" role="status"></div>
 
 <main>
 
@@ -260,6 +317,7 @@
 
   <!-- ============ COMMUNITY ============ -->
   <section class="tab" id="tab-community">
+    <p class="text-status open" id="textStatusCommunity">💬 Texting: Open</p>
     <div class="card post">
       <div class="when">📌 Pinned · Welcome</div>
       <h3>Welcome to the TechVR0890 fan community! 🎉</h3>
@@ -277,7 +335,7 @@
     <div class="card post">
       <div class="when">📱 App launch</div>
       <h3>The TechVR0890 app is LIVE! 🔥</h3>
-      <p class="muted">You're using it right now. Add it to your home screen from the Install tab, join a voice channel, and grab a trading card from the shop for $2.50.</p>
+      <p class="muted">You're using it right now. Add it to your home screen from the Install tab, join a voice channel, and grab a trading card from the shop for <span id="priceLaunch">$2.50</span>.</p>
       <button class="like" data-like="launch">❤️ <span>Like</span></button>
     </div>
 
@@ -292,7 +350,7 @@
   <!-- ============ SHOP ============ -->
   <section class="tab" id="tab-shop">
     <div class="shopbar">
-      <div><b>🃏 Trading Cards</b><div class="small">$2.50 each</div></div>
+      <div><b>🃏 Trading Cards</b><div class="small" id="priceEachTop">$2.50 each</div></div>
       <button id="cartBtn">🛒 Cart (<span id="cartCount">0</span>) · $<span id="cartTotalBar">0.00</span></button>
     </div>
     <div class="grid" id="cardGrid"></div>
@@ -304,7 +362,7 @@
       <button class="btn red" id="checkoutBtn">Checkout</button>
       <div class="note" id="checkoutNote">Checkout is coming soon! 💳 We're setting up payments so you can really buy your cards. Your cart is saved on this device.</div>
     </div>
-    <p class="small" style="text-align:center">Every card is $2.50. Collect them all!</p>
+    <p class="small" style="text-align:center" id="priceEachBottom">Every card is $2.50. Collect them all!</p>
   </section>
 
   <!-- ============ VOICE ============ -->
@@ -346,6 +404,7 @@
       <h2>📞 Call Arya</h2>
       <p style="margin:8px 0"><span class="status closed" id="callStatus">Checking hours…</span></p>
       <p class="muted" id="callInfo">Call hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago)</p>
+      <p class="text-status open" id="textStatusVoice">💬 Texting: Open</p>
       <button class="btn green" id="callBtn" disabled>📞 Call Arya</button>
       <p class="small" style="margin-top:10px">In-app voice call only — my real number stays private.</p>
     </div>
@@ -387,6 +446,108 @@
     </div>
   </section>
 
+  <!-- ============ DEVELOPERS ONLY ============ -->
+  <section class="tab" id="tab-dev">
+    <div class="card dev-lock" id="devLock">
+      <div class="lockic">🔐</div>
+      <h2>Developers Only</h2>
+      <p class="muted">Enter password</p>
+      <input type="password" id="devPassword" inputmode="numeric" autocomplete="off"
+             aria-label="Developer password" placeholder="••••">
+      <p class="dev-error" id="devError" role="alert"></p>
+      <button class="btn red" id="devUnlock">Unlock</button>
+    </div>
+
+    <div id="devContent" style="display:none">
+      <div class="card" style="text-align:center">
+        <div class="lockic" style="font-size:2.4rem;line-height:1;margin-bottom:10px">🛠️</div>
+        <h2>Developer Section</h2>
+        <p class="muted">Welcome back, Arya</p>
+      </div>
+      <div class="card">
+        <h2>📞 Open to Call</h2>
+        <p class="muted">Auto follows your call hours. Open now / Closed overrides them on this device.</p>
+        <div class="seg" id="callModeSeg" role="group" aria-label="Open to call">
+          <button data-callmode="auto">Auto</button>
+          <button data-callmode="open">Open now</button>
+          <button data-callmode="closed">Closed</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💬 Open to Text</h2>
+        <p class="muted">Shows fans whether texting is open or closed on this device.</p>
+        <div class="seg" id="textOpenSeg" role="group" aria-label="Open to text">
+          <button data-textopen="true">On</button>
+          <button data-textopen="false">Off</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎨 Customize Website</h2>
+        <div class="dev-field">
+          <label for="devAnnouncement">Announcement banner</label>
+          <input type="text" id="devAnnouncement" maxlength="180" placeholder="Type an announcement… (blank = hidden)">
+        </div>
+        <div class="dev-field">
+          <label for="devAccent">Accent color</label>
+          <input type="color" id="devAccent" value="#ff3b3b">
+        </div>
+        <div class="dev-field">
+          <label for="devCardPrice">Trading card price ($)</label>
+          <input type="number" id="devCardPrice" min="0" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💾 Settings Code</h2>
+        <p class="muted">Settings save on this device. Copy the code and send it to Muse to publish them for all fans.</p>
+        <textarea id="settingsCode" readonly aria-label="Settings code"></textarea>
+        <button class="btn green" id="copySettingsBtn" style="margin-top:12px">📋 Copy settings code</button>
+        <button class="btn dark" id="resetSettingsBtn" style="margin-top:10px">↩️ Reset settings</button>
+      </div>
+
+      <div class="card">
+        <h2>▶️ Post to YouTube</h2>
+        <div class="dev-field">
+          <label for="ytTitle">Video title</label>
+          <input type="text" id="ytTitle" maxlength="100" placeholder="Type your video title…">
+        </div>
+        <div class="dev-field">
+          <label for="ytDescription">Description</label>
+          <textarea id="ytDescription" placeholder="Type your video description…"></textarea>
+        </div>
+        <button class="btn green" id="copyYtBtn" style="margin-top:14px">📋 Copy title + description</button>
+        <a class="btn red" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="https://www.youtube.com/upload" target="_blank" rel="noopener">⬆️ Upload video</a>
+        <a class="btn dark" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="https://studio.youtube.com" target="_blank" rel="noopener">🎬 YouTube Studio</a>
+        <p class="small" style="margin-top:12px">Tap Upload, pick your video, paste the title and description.</p>
+      </div>
+
+      <div class="dev-grid">
+        <div class="card dev-item">
+          <span class="k">Website</span>
+          <a class="v" href="https://techvr0890.github.io" target="_blank" rel="noopener">techvr0890.github.io</a>
+        </div>
+        <div class="card dev-item">
+          <span class="k">App package</span>
+          <span class="v">io.github.techvr0890.twa v1.0.0</span>
+        </div>
+        <div class="card dev-item">
+          <span class="k">Android APK</span>
+          <a class="v" href="TechVR0890.apk" download>Download TechVR0890.apk</a>
+        </div>
+        <div class="card dev-item">
+          <span class="k">YouTube</span>
+          <a class="v" href="https://www.youtube.com/@techvr0890" target="_blank" rel="noopener">@techvr0890</a>
+        </div>
+        <div class="card" style="text-align:center">
+          <p class="muted">Tell Muse what developer tools you want here.</p>
+        </div>
+        <button class="btn dark" id="devLockBtn">🔒 Lock</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <nav aria-label="App tabs">
@@ -395,6 +556,7 @@
   <button data-tab="shop"><span class="ic">🃏</span>Shop<span class="badge" id="navBadge">0</span></button>
   <button data-tab="voice"><span class="ic">🎙️</span>Voice</button>
   <button data-tab="install"><span class="ic">📲</span>Install</button>
+  <button data-tab="dev"><span class="ic">🔐</span>Developers Only</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -417,6 +579,35 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
+
+  /* ---------- developer settings (saved on this device) ---------- */
+  var DEV_DEFAULTS = { callMode: 'auto', textOpen: true, announcement: '', accent: '#ff3b3b', cardPrice: 2.50 };
+  function sanitizeSettings(raw) {
+    var out = {
+      callMode: DEV_DEFAULTS.callMode, textOpen: DEV_DEFAULTS.textOpen,
+      announcement: DEV_DEFAULTS.announcement, accent: DEV_DEFAULTS.accent,
+      cardPrice: DEV_DEFAULTS.cardPrice
+    };
+    if (raw && typeof raw === 'object') {
+      if (raw.callMode === 'auto' || raw.callMode === 'open' || raw.callMode === 'closed') out.callMode = raw.callMode;
+      if (typeof raw.textOpen === 'boolean') out.textOpen = raw.textOpen;
+      if (typeof raw.announcement === 'string') out.announcement = raw.announcement.slice(0, 180);
+      if (typeof raw.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.accent)) out.accent = raw.accent;
+      var pr = parseFloat(raw.cardPrice);
+      if (isFinite(pr) && pr >= 0 && pr <= 9999) out.cardPrice = Math.round(pr * 100) / 100;
+    }
+    return out;
+  }
+  var devSettings = sanitizeSettings(store.get('devSettings', null));
+  function saveDevSettings() { store.set('devSettings', devSettings); }
+  function applyLook() {
+    document.documentElement.style.setProperty('--red', devSettings.accent);
+    var banner = $('#announceBanner');
+    var text = (devSettings.announcement || '').trim();
+    banner.textContent = text;
+    banner.style.display = text ? 'block' : 'none';
+  }
+  applyLook();
 
   /* ---------- service worker + install ---------- */
   if ('serviceWorker' in navigator) {
@@ -524,7 +715,8 @@
   renderPoll();
 
   /* ---------- shop ---------- */
-  var PRICE = 2.50;
+  var PRICE = devSettings.cardPrice;
+  function fmtPrice() { return '$' + PRICE.toFixed(2); }
   var CARDS = [
     { id: 'vr-hero', name: 'VR Hero Arya', rarity: 'Legendary', rclass: 'r-legendary', emoji: '🥽', bg: 'linear-gradient(150deg,#3d2b00,#8a6200 55%,#f5b301)' },
     { id: 'gorilla', name: 'Gorilla Tag King', rarity: 'Epic', rclass: 'r-epic', emoji: '🦍', bg: 'linear-gradient(150deg,#241040,#5b2ea6 60%,#b26bff)' },
@@ -548,13 +740,13 @@
       '</div>' +
       '<h3>' + c.name + '</h3>' +
       '<div class="rarity ' + c.rclass + '">★ ' + c.rarity + '</div>' +
-      '<div class="price">$2.50</div>' +
-      '<button class="buy">Buy — $2.50</button>';
+      '<div class="price">' + fmtPrice() + '</div>' +
+      '<button class="buy">Buy — ' + fmtPrice() + '</button>';
     el.querySelector('.buy').addEventListener('click', function () {
       cart[c.id] = (cart[c.id] || 0) + 1;
       store.set('cart', cart);
       renderCart();
-      toast('🃏 ' + c.name + ' added — $2.50');
+      toast('🃏 ' + c.name + ' added — ' + fmtPrice());
     });
     grid.appendChild(el);
   });
@@ -582,7 +774,7 @@
       var row = document.createElement('div');
       row.className = 'cartline';
       row.innerHTML =
-        '<div class="nm"><b>' + c.emoji + ' ' + c.name + '</b><div class="small">$2.50 each</div></div>' +
+        '<div class="nm"><b>' + c.emoji + ' ' + c.name + '</b><div class="small">' + fmtPrice() + ' each</div></div>' +
         '<div class="qty"><button data-d="-1" aria-label="Remove one">−</button><b>' + q + '</b><button data-d="1" aria-label="Add one">+</button></div>' +
         '<b>$' + (q * PRICE).toFixed(2) + '</b>';
       $$('.qty button', row).forEach(function (b) {
@@ -595,6 +787,14 @@
       });
       lines.appendChild(row);
     });
+  }
+  function paintPrices() {
+    $$('#cardGrid .price').forEach(function (el) { el.textContent = fmtPrice(); });
+    $$('#cardGrid .buy').forEach(function (el) { el.textContent = 'Buy — ' + fmtPrice(); });
+    $('#priceEachTop').textContent = fmtPrice() + ' each';
+    $('#priceEachBottom').textContent = 'Every card is ' + fmtPrice() + '. Collect them all!';
+    $('#priceLaunch').textContent = fmtPrice();
+    renderCart();
   }
   renderCart();
   $('#cartBtn').addEventListener('click', function () {
@@ -795,7 +995,17 @@
   function paintCall() {
     var st = callState();
     var status = $('#callStatus'), info = $('#callInfo'), btn = $('#callBtn');
-    if (st.open) {
+    if (devSettings.callMode === 'open') {
+      status.className = 'status open';
+      status.textContent = '🟢 Open now';
+      info.textContent = 'Arya opened calls right now — tap below to call!';
+      btn.disabled = false;
+    } else if (devSettings.callMode === 'closed') {
+      status.className = 'status closed';
+      status.textContent = '🔴 Closed';
+      info.textContent = 'Arya closed calls right now. Hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago).';
+      btn.disabled = true;
+    } else if (st.open) {
       status.className = 'status open';
       status.textContent = '🟢 Open now';
       info.textContent = 'Arya is taking calls right now! Closes in ' +
@@ -821,6 +1031,164 @@
     joinChannel('general');
     toast('📞 Calling Arya… joining the voice room!');
   });
+  /* ---------- developers only (password gate) ---------- */
+  var DEV_HASH = '90dbca35cc682d5b4c2e53bd171e6cfba19168539c6f0799df31613fd5638a0f';
+  var DEV_SESSION_KEY = 'techvr0890:dev-unlocked';
+  function devUnlocked() {
+    try { return sessionStorage.getItem(DEV_SESSION_KEY) === '1'; } catch (e) { return false; }
+  }
+  function paintDev() {
+    var unlocked = devUnlocked();
+    $('#devLock').style.display = unlocked ? 'none' : 'block';
+    $('#devContent').style.display = unlocked ? 'block' : 'none';
+    if (!unlocked) { $('#devPassword').value = ''; }
+    if (unlocked) syncDevControls();
+  }
+  function tryDevUnlock() {
+    var entered = $('#devPassword').value;
+    var err = $('#devError');
+    if (!entered) { err.textContent = 'Wrong password'; return; }
+    if (!window.crypto || !crypto.subtle || !crypto.subtle.digest) {
+      err.textContent = 'Wrong password';
+      return;
+    }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(entered)).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+      if (hex === DEV_HASH) {
+        try { sessionStorage.setItem(DEV_SESSION_KEY, '1'); } catch (e) {}
+        err.textContent = '';
+        paintDev();
+        toast('🔓 Developer section unlocked');
+      } else {
+        err.textContent = 'Wrong password';
+        $('#devPassword').value = '';
+        $('#devPassword').focus();
+      }
+    }).catch(function () { err.textContent = 'Wrong password'; });
+  }
+  $('#devUnlock').addEventListener('click', tryDevUnlock);
+  $('#devPassword').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); tryDevUnlock(); }
+  });
+  $('#devLockBtn').addEventListener('click', function () {
+    try { sessionStorage.removeItem(DEV_SESSION_KEY); } catch (e) {}
+    $('#devError').textContent = '';
+    paintDev();
+    toast('🔒 Developer section locked');
+  });
+  /* ---------- developer controls ---------- */
+  function paintTextStatus() {
+    var label = devSettings.textOpen ? '💬 Texting: Open' : '💬 Texting: Closed';
+    ['#textStatusVoice', '#textStatusCommunity'].forEach(function (sel) {
+      var el = $(sel);
+      el.textContent = label;
+      el.className = 'text-status ' + (devSettings.textOpen ? 'open' : 'closed');
+    });
+  }
+  function settingsJSON() { return JSON.stringify(devSettings, null, 2); }
+  function syncDevControls() {
+    $$('#callModeSeg button').forEach(function (b) {
+      var on = b.getAttribute('data-callmode') === devSettings.callMode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#textOpenSeg button').forEach(function (b) {
+      var on = (b.getAttribute('data-textopen') === 'true') === devSettings.textOpen;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('#devAnnouncement').value = devSettings.announcement;
+    $('#devAccent').value = devSettings.accent;
+    $('#devCardPrice').value = devSettings.cardPrice.toFixed(2);
+    $('#settingsCode').value = settingsJSON();
+  }
+  function applyDevSettings() {
+    PRICE = devSettings.cardPrice;
+    applyLook();
+    paintPrices();
+    paintCall();
+    paintTextStatus();
+    $('#settingsCode').value = settingsJSON();
+  }
+  function updateDevSettings(patch, msg) {
+    Object.keys(patch).forEach(function (k) { devSettings[k] = patch[k]; });
+    devSettings = sanitizeSettings(devSettings);
+    saveDevSettings();
+    applyDevSettings();
+    syncDevControls();
+    if (msg) toast(msg);
+  }
+  $$('#callModeSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      updateDevSettings({ callMode: b.getAttribute('data-callmode') }, '📞 Call setting saved');
+    });
+  });
+  $$('#textOpenSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      updateDevSettings({ textOpen: b.getAttribute('data-textopen') === 'true' }, '💬 Texting setting saved');
+    });
+  });
+  $('#devAnnouncement').addEventListener('input', function () {
+    devSettings.announcement = this.value.slice(0, 180);
+    saveDevSettings();
+    applyLook();
+    $('#settingsCode').value = settingsJSON();
+  });
+  $('#devAccent').addEventListener('input', function () {
+    devSettings.accent = this.value;
+    saveDevSettings();
+    applyLook();
+    $('#settingsCode').value = settingsJSON();
+  });
+  $('#devCardPrice').addEventListener('change', function () {
+    var pr = parseFloat(this.value);
+    if (!isFinite(pr) || pr < 0) { syncDevControls(); return; }
+    updateDevSettings({ cardPrice: pr }, '🃏 Card price saved: $' + devSettings.cardPrice.toFixed(2));
+  });
+  $('#copySettingsBtn').addEventListener('click', function () {
+    var code = settingsJSON();
+    $('#settingsCode').value = code;
+    function fallback() {
+      var ta = $('#settingsCode');
+      ta.focus(); ta.select();
+      try { document.execCommand('copy'); toast('📋 Settings code copied — send it to Muse!'); }
+      catch (e) { toast('Select the settings code and copy it 📋'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () {
+        toast('📋 Settings code copied — send it to Muse!');
+      }).catch(fallback);
+    } else { fallback(); }
+  });
+  $('#resetSettingsBtn').addEventListener('click', function () {
+    devSettings = sanitizeSettings(null);
+    saveDevSettings();
+    applyDevSettings();
+    syncDevControls();
+    toast('↩️ Developer settings reset');
+  });
+  $('#copyYtBtn').addEventListener('click', function () {
+    var text = $('#ytTitle').value.trim() + '\n\n' + $('#ytDescription').value.trim();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try { document.execCommand('copy'); toast('📋 Title + description copied!'); }
+      catch (e) { toast('Copy failed — select the text and copy it 📋'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast('📋 Title + description copied!');
+      }).catch(fallback);
+    } else { fallback(); }
+  });
+  applyDevSettings();
+  paintDev();
 })();
 </script>
 </body>
