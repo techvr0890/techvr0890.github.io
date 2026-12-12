@@ -41,6 +41,8 @@
   #keypadBtn{position:fixed;top:56px;right:10px;z-index:26;padding:9px 13px;border-radius:9px;border:1px solid #c9b458;background:rgba(20,18,4,.75);color:#ffe97a;font-family:inherit;cursor:pointer}
   @media (pointer:coarse){#joy,.touchBtn{display:block}#objective{bottom:150px}}
 </style>
+<link rel="manifest" href="/manifest-lights-out.webmanifest">
+<meta name="theme-color" content="#111111">
 </head>
 <body>
 
@@ -1271,5 +1273,6 @@ resetDarkness();
 applyEquipped();
 updateCoinHUD();
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(e){});}</script>
 </body>
 </html>
