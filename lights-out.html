@@ -39,6 +39,12 @@
   #jumpBtn{bottom:104px}#interactBtn{bottom:18px}
   #helpBtn{position:fixed;top:10px;right:10px;z-index:26;padding:9px 13px;border-radius:9px;border:1px solid #c9b458;background:rgba(20,18,4,.75);color:#ffe97a;font-family:inherit;cursor:pointer}
   #keypadBtn{position:fixed;top:56px;right:10px;z-index:26;padding:9px 13px;border-radius:9px;border:1px solid #c9b458;background:rgba(20,18,4,.75);color:#ffe97a;font-family:inherit;cursor:pointer}
+  #vignette{position:fixed;inset:0;z-index:18;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.92) 100%);box-shadow:inset 0 0 90px rgba(255,0,40,.55),inset 0 0 140px rgba(0,220,255,.28)}
+  #monsterWarn{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:28;display:none;background:rgba(40,0,0,.82);border:2px solid #ff3040;border-radius:10px;padding:7px 16px;font-size:17px;font-weight:bold;color:#ffd7da;pointer-events:none;text-align:center}
+  #safeWarn{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:28;display:none;background:rgba(0,45,18,.85);border:2px solid #39ff6a;border-radius:10px;padding:7px 16px;font-size:17px;font-weight:bold;color:#d8ffe2;pointer-events:none;text-align:center}
+  #jumpscare{position:fixed;inset:0;z-index:39;display:none;pointer-events:none;background:radial-gradient(ellipse at center,rgba(120,0,0,.35),rgba(0,0,0,.97) 72%);align-items:center;justify-content:center;text-align:center}
+  #jumpscare .mouth{font-size:min(34vw,240px);line-height:1;text-shadow:0 0 45px #f00}
+  #jumpscare .ate{font-size:min(9vw,54px);font-weight:bold;color:#ffdf6a;letter-spacing:2px;text-shadow:0 0 24px #f00}
   @media (pointer:coarse){#joy,.touchBtn{display:block}#objective{bottom:150px}}
 </style>
 <link rel="manifest" href="/manifest-lights-out.webmanifest">
@@ -52,8 +58,12 @@
   ⏱ <span id="hudTime">0:00</span> &nbsp; <span id="hudRoom"></span><br>
   <span id="hudCodes"></span>
 </div>
-<div id="objective">The lights are OUT. Find keycards, enter codes, turn on every light. Escape.</div>
+<div id="objective">The lights are OUT. Find keycards, enter codes, turn on every light. Escape — and don't let IT eat you! 🟢 Green rings = SAFE ZONES.</div>
 <div id="toast"></div>
+<div id="vignette"></div>
+<div id="monsterWarn">⚠️ IT'S NEAR</div>
+<div id="safeWarn">🟢 SAFE ZONE — it can't get you here</div>
+<div id="jumpscare"><div><div class="mouth">👄</div><div class="ate">IT ATE YOU!</div></div></div>
 <div id="crosshair">+</div>
 <button id="helpBtn">❓ Help</button>
 <button id="keypadBtn">⌨️ Keypad</button>
@@ -74,7 +84,7 @@
 <div class="overlay" id="menu">
   <div class="panel">
     <h1>💡 LIGHTS OUT</h1>
-    <p>🟨 You noclipped into the Backrooms — and the <b>lights are OUT</b>. Find the <b>keycards</b> in the dark — each gives a <b>code</b> and a <b>riddle</b>. Enter codes at the terminal outside in the safe room to <b>turn on the lights</b> section by section. When every light is ON, the exit barrier opens. Survive all <b>5 levels</b>. Earn <b>💡 Lightbucks</b> and spend them in the shop!</p>
+    <p>🟨 You noclipped into the Backrooms — and the <b>lights are OUT</b>. Find the <b>keycards</b> in the dark — each gives a <b>code</b> and a <b>riddle</b>. Enter codes at the terminal outside in the safe room to <b>turn on the lights</b> section by section. When every light is ON, the exit barrier opens. Survive all <b>5 levels</b>. ⚠️ <b>Something tall hunts in the dark and can EAT you!</b> Turning lights on scares it away. <b>🟢 Glowing green SAFE ZONES</b> (and the safe room) protect you — it cannot enter or eat you there. Earn <b>💡 Lightbucks</b> and spend them in the shop!</p>
     <input id="nameInput" maxlength="14" placeholder="YOUR NAME" value="Player">
     <button class="btn" id="soloBtn">▶ PLAY SOLO</button>
     <h2>👥 MULTIPLAYER — JOIN CODES</h2>
@@ -280,6 +290,10 @@ function buildLevel(idx){
     const fix=box(x,3.36,z,2.2,0.08,0.7,'#fffbe8');
     fix.setAttribute('material','color:#fffbe8; emissive:#fff3b0; emissiveIntensity:1.4; shader:flat');
     fix.classList.add('lightFix');
+    const spr=el('a-entity',{position:x+' 3.25 '+z,visible:'false'},levelRoot);
+    spr.classList.add('lampGlow'); spr.dataset.x=x; spr.dataset.z=z;
+    el('a-sphere',{radius:0.55,material:'color:#fff3b0; transparent:true; opacity:0.28; emissive:#fff3b0; emissiveIntensity:1.6; shader:flat; depthWrite:false'},spr);
+    el('a-cone',{position:'0 -0.85 0',radius:1.15,height:1.9,material:'color:#fff3b0; transparent:true; opacity:0.10; emissive:#fff3b0; emissiveIntensity:0.8; shader:flat; depthWrite:false; side:double'},spr);
   }
 
   // exit barrier door on north wall
@@ -320,6 +334,7 @@ function buildLevel(idx){
   rig.setAttribute('rotation','0 0 0');
   cam.setAttribute('rotation','0 0 0');
   S.vel.set(0,0,0); S.vy=0;
+  buildMonsterAndZones(L,sz); buildDust(sz);
   updateHUD(); updateObjective(FIRST_RIDDLE);
   toast(L.name+'\nFind '+L.keycards.length+' keycards. Turn on '+L.cameras.length+' lights.');
 }
@@ -505,7 +520,7 @@ function updateObjective(riddle){
   let main;
   if(S.camsOn.size>=L.cameras.length) main='💡 ALL LIGHTS ON — run to the EXIT barrier!';
   else if(S.found.size<L.keycards.length)
-    main='🃏 Find keycard '+(S.found.size+1)+' of '+L.keycards.length+' in the dark.';
+    main='🃏 Find keycard '+(S.found.size+1)+' of '+L.keycards.length+' in the dark. 👁️ Watch for the monster — 🟢 green rings are safe!';
   else main='🔐 Enter your codes at the terminal to turn on the lights ('+S.camsOn.size+'/'+L.cameras.length+').';
   $('objective').innerHTML=main+(riddle?'<br><span class="riddle">“'+riddle+'”</span>':'');
 }
@@ -517,7 +532,7 @@ function pickupKeycard(i,local){
   const L=LEVELS[S.level], k=L.keycards[i];
   S.found.add(i); S.codesKnown.push({idx:i,code:k.code});
   if(keycardEls[i]) keycardEls[i].setAttribute('visible','false');
-  beep(990,0.14,'square',0.16); setTimeout(()=>beep(1320,0.18,'square',0.14),120);
+  sparkleBurst(k.x,1.25,k.z,'#ffd21f',20); beep(990,0.14,'square',0.16); setTimeout(()=>beep(1320,0.18,'square',0.14),120);
   awardCoins(50,'keycard found!');
   toast('🃏 KEYCARD FOUND!\nCode: '+k.code+'\nEnter it at the terminal to turn on the lights.');
   updateHUD(); updateObjective(k.riddle);
@@ -560,6 +575,9 @@ function turnOnLight(i,local){
       const p=f.getAttribute('position');
       if(Math.hypot(p.x-sl.x,p.z-sl.z)<9){ f.dataset.on='1'; }
     });
+    document.querySelectorAll('.lampGlow').forEach(g=>{
+      if(Math.hypot(+g.dataset.x-sl.x,+g.dataset.z-sl.z)<9) g.setAttribute('visible','true');
+    });
     applyLightColor();
   }
   // ambient rises as more lights come on
@@ -569,18 +587,19 @@ function turnOnLight(i,local){
       ? 'type: ambient; color: #fff2c0; intensity: '+(0.16+frac*0.75)
       : 'type: hemisphere; color: #fff6d8; groundColor: #4a3f14; intensity: '+(0.12+frac*0.6));
   });
-  chime(); awardCoins(100,'lights on!');
+  lightFlickerOn(i); monsterRepel(); chime(); awardCoins(100,'lights on!');
   toast('💡 LIGHTS ON! Section '+(i+1)+' lit ('+S.camsOn.size+'/'+L.cameras.length+')');
   if(S.camsOn.size>=L.cameras.length){
     unlockSound();
     if(exitDoor) exitDoor.setAttribute('material',
       'color:#18a038; emissive:#22ff66; emissiveIntensity:0.8; transparent:true; opacity:0.55');
-    toast('🔓 ALL LIGHTS ON — THE BARRIER IS OPEN!\nRun to the EXIT!',4600);
+    confettiBurst(0,2.4,-L.size+2); toast('🔓 ALL LIGHTS ON — THE BARRIER IS OPEN!\nRun to the EXIT!',4600);
   }
   updateHUD(); updateObjective();
   if(local) broadcast({t:'light',level:S.level,idx:i});
 }
 function nextLevel(){
+  const pp=rig.getAttribute('position'); confettiBurst(pp.x,2.2,pp.z);
   if(S.level>=4){ winGame(); return; }
   S.level++; buildLevel(S.level); resetDarkness();
   broadcast({t:'level',level:S.level});
@@ -594,6 +613,7 @@ function resetDarkness(){
       light:'type: point; color: #fff3b0; intensity: 0; distance: 17; decay: 1.2'});
     sectionLights.push({el:e,x:c.x*0.72,z:c.z*0.72,on:false});
   });
+  document.querySelectorAll('.lampGlow').forEach(g=>g.setAttribute('visible','false'));
   document.querySelectorAll('.lightFix').forEach(f=>{
     f.dataset.on='0';
     f.setAttribute('material','color:#4a4426; emissive:#22200f; emissiveIntensity:0.25; shader:flat');
@@ -613,7 +633,7 @@ function winGame(){
   S.playing=false;
   const t=Math.floor(S.elapsed);
   $('winTime').textContent='⏱ Your time: '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-  $('win').style.display='flex'; unlockSound();
+  $('win').style.display='flex'; unlockSound(); confettiBurst(0,2.4,0);
 }
 
 /* ---------- Shop: Lightbucks, skins, hats, flashlight, trails ---------- */
@@ -1032,6 +1052,7 @@ function handleNet(conn,msg){
   else if(msg.t==='equip'){ const r=S.remotes[conn.peer];
     if(r){ r.equipped=msg.equipped; if(msg.color)r.color=msg.color; recolorRemote(r); setHat(r.el,msg.equipped&&msg.equipped.hat); } }
   else if(msg.t==='lightColor'){ lightColorIdx=msg.idx; applyLightColor(); }
+  else if(msg.t==='monster' && !S.isHost && msg.level===S.level) applyMonsterSync(msg);
 }
 function ensureRemote(id,name,color,equipped){
   if(S.remotes[id]) return S.remotes[id];
@@ -1102,6 +1123,8 @@ function netTick(dt){
   const rel=v=>({x:v.x-p.x,y:v.y,z:v.z-p.z});
   broadcast({t:'state',name:S.name,color:S.color,equipped:shop.equipped,level:S.level,
     pos:{x:p.x,y:p.y,z:p.z},rot:yaw,hl:rel(hl),hr:rel(hr)});
+  if(S.isHost && MON.el) broadcast({t:'monster',level:S.level,x:MON.pos.x,z:MON.pos.z,
+    ry:MON.ry,mode:MON.mode,mouth:MON.mouth});
 }
 
 /* ---------- Mirror update (reflected avatar) ---------- */
@@ -1236,6 +1259,379 @@ function buildLightbucksPacks(){
   panel.insertBefore(box,$('shopClose'));
 }
 
+
+/* ============================================================
+   MONSTER + SAFE ZONES + EFFECTS
+   Cartoon-horror: it can EAT you (no gore). Safe zones and
+   lit sections repel it. Host-authoritative in multiplayer.
+   ============================================================ */
+const MON={el:null,pos:new THREE.Vector3(0,0,-6),ry:0,mode:'patrol',mouth:0,
+  grace:8,immune:0,watchT:0,wanderT:0,target:null,screechCool:0,heartT:0,
+  whisperT:3,ambientT:5,shakeT:0,eatT:0,armL:null,armR:null,jaw:null,head:null,
+  eyeL:null,eyeR:null,smokeT:0,dist:99,safe:false,stuckT:0,lastPos:null};
+let safeZones=[];           // {x,z,r}
+let dustPts=null, dustVel=null;
+let fxParticles=[];         // {el,vel,life,grav}
+let flickerSeq=[];          // {el,t0}
+function playerInSafeZone(p){
+  if(p.z>safeZ) return true;                       // safe room + shop
+  return safeZones.some(z=>Math.hypot(p.x-z.x,p.z-z.z)<z.r);
+}
+function buildSafeZones(L,sz){
+  safeZones=[];
+  // 2-3 marked zones near keycard areas, pulled toward the middle so reachable
+  L.keycards.slice(0,3).forEach(k=>{
+    const x=clamp(k.x*0.72,-sz+2.4,sz-2.4), z=clamp(k.z*0.72,-sz+2.4,safeZ-2.6);
+    safeZones.push({x:x,z:z,r:2.2});
+  });
+  safeZones.forEach(z=>{
+    const g=el('a-entity',{position:z.x+' 0 '+z.z});
+    el('a-ring',{position:'0 0.04 0',rotation:'-90 0 0','radius-inner':z.r-0.28,'radius-outer':z.r,
+      material:'color:#39ff6a; emissive:#00ff44; emissiveIntensity:1.7; shader:flat; transparent:true; opacity:0.95'},g);
+    el('a-circle',{position:'0 0.03 0',rotation:'-90 0 0',radius:z.r-0.28,
+      material:'color:#39ff6a; transparent:true; opacity:0.13; emissive:#00aa33; emissiveIntensity:0.7; shader:flat; depthWrite:false'},g);
+    el('a-cylinder',{position:'0 1.7 0',radius:z.r-0.15,height:3.4,openEnded:'true',
+      material:'color:#39ff6a; transparent:true; opacity:0.07; emissive:#00ff44; emissiveIntensity:0.6; shader:flat; side:double; depthWrite:false'},g);
+    el('a-entity',{position:'0 2.6 0',light:'type: point; color: #39ff6a; intensity: 0.75; distance: 7; decay: 1.3'},g);
+    textEl('🟢 SAFE ZONE',0,3.05,0,4.4,'#39ff6a',g,0);
+    textEl('it can\'t get you here',0,2.68,0,3.0,'#b8ffd0',g,0);
+    g.setAttribute('animation','property: rotation; to: 0 360 0; loop: true; dur: 24000; easing: linear');
+  });
+}
+function buildMonster(L,sz){
+  const g=el('a-entity',{position:'0 0 '+(-sz+3)});
+  const dark='color:#0b0b12; roughness:0.95';
+  // tall shadow body (tapered), shoulders, head
+  el('a-cylinder',{position:'0 1.45 0','radius-top':0.34,'radius-bottom':0.62,height:2.9,material:dark},g);
+  el('a-sphere',{position:'0 2.78 0',radius:0.52,scale:'1.35 0.62 0.8',material:dark},g);
+  const head=el('a-entity',{position:'0 3.18 0'},g); MON.head=head;
+  el('a-sphere',{radius:0.4,scale:'0.92 1.18 0.98',material:dark},head);
+  // horns
+  [-1,1].forEach(sgn=>{
+    const horn=el('a-cone',{position:(sgn*0.3)+' 0.48 0',rotation:'0 0 '+(sgn*-32),
+      radius:0.09,height:0.62,material:'color:#2a2438; roughness:0.6'},head);
+  });
+  // glowing eyes
+  MON.eyeL=el('a-sphere',{position:'-0.15 0.14 -0.36',radius:0.062,
+    material:'color:#ff2038; emissive:#ff0022; emissiveIntensity:3; shader:flat'},head);
+  MON.eyeR=el('a-sphere',{position:'0.15 0.14 -0.36',radius:0.062,
+    material:'color:#ff2038; emissive:#ff0022; emissiveIntensity:3; shader:flat'},head);
+  // BIG MOUTH: upper teeth fixed, lower jaw group rotates open
+  el('a-sphere',{position:'0 -0.16 -0.3',radius:0.27,scale:'1.15 0.72 0.55',
+    material:'color:#1a0208; shader:flat'},head);
+  for(let i=0;i<7;i++){ const x=-0.24+i*0.08;
+    el('a-cone',{position:x+' -0.05 -0.42',rotation:'180 0 0',radius:0.032,height:0.15,
+      material:'color:#fff6d8; shader:flat'},head); }
+  const jaw=el('a-entity',{position:'0 -0.3 -0.08'},head); MON.jaw=jaw;
+  el('a-sphere',{position:'0 -0.05 -0.24',radius:0.26,scale:'1.12 0.5 0.8',material:dark},jaw);
+  for(let i=0;i<7;i++){ const x=-0.24+i*0.08;
+    el('a-cone',{position:x+' 0.06 -0.38',radius:0.03,height:0.14,
+      material:'color:#fff6d8; shader:flat'},jaw); }
+  // long arms with claws (pivot at shoulder for sway / lunge)
+  function arm(sgn){
+    const a=el('a-entity',{position:(sgn*0.62)+' 2.72 0',rotation:'0 0 '+(sgn*13)},g);
+    el('a-cylinder',{position:'0 -0.95 0',radius:0.11,height:1.95,material:dark},a);
+    el('a-sphere',{position:'0 -1.95 0',radius:0.17,material:dark},a);
+    for(let i=-1;i<=1;i++)
+      el('a-cone',{position:(i*0.11)+' -2.22 -0.04',rotation:'180 0 '+(i*14),
+        radius:0.035,height:0.34,material:'color:#d8d2c0; roughness:0.4'},a);
+    return a;
+  }
+  MON.armL=arm(-1); MON.armR=arm(1);
+  // smoky skirt + red eye-glow light
+  el('a-cone',{position:'0 0.4 0',radius:0.85,height:0.85,
+    material:'color:#0b0b12; transparent:true; opacity:0.55; shader:flat; depthWrite:false'},g);
+  el('a-entity',{position:'0 3.15 -0.5',light:'type: point; color: #ff2038; intensity: 0.55; distance: 5; decay: 1.4'},g);
+  MON.el=g; MON.pos.set((Math.random()<0.5?-1:1)*(sz-3),0,-sz+3);
+  MON.mode='patrol'; MON.grace=8; MON.immune=0; MON.eatT=0; MON.mouth=0.15;
+  MON.target=null; MON.wanderT=0; MON.watchT=0; MON.dist=99;
+  g.setAttribute('position',MON.pos.x+' 0 '+MON.pos.z);
+}
+function buildMonsterAndZones(L,sz){ buildSafeZones(L,sz); buildMonster(L,sz); }
+function buildDust(sz){
+  dustPts=null;
+  const N=240, pos=new Float32Array(N*3); dustVel=new Float32Array(N);
+  for(let i=0;i<N;i++){ pos[i*3]=(Math.random()*2-1)*sz; pos[i*3+1]=0.2+Math.random()*3;
+    pos[i*3+2]=(Math.random()*2-1)*sz; dustVel[i]=0.02+Math.random()*0.06; }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({color:0xffe9a8,size:0.035,transparent:true,opacity:0.55,depthWrite:false});
+  dustPts=new THREE.Points(geo,mat);
+  const holder=el('a-entity',{});
+  holder.addEventListener('loaded',()=>holder.object3D.add(dustPts));
+}
+/* ---- generated monster / ambience audio ---- */
+let noiseBuf=null;
+function noiseSrc(dur){
+  if(!AC) return null;
+  if(!noiseBuf){ noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+    const d=noiseBuf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  const s=AC.createBufferSource(); s.buffer=noiseBuf; s.loop=true; return s;
+}
+function screech(vol){
+  if(!AC) return; const t=AC.currentTime;
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type='sawtooth'; o.frequency.setValueAtTime(1400,t);
+  o.frequency.exponentialRampToValueAtTime(320,t+0.55);
+  g.gain.setValueAtTime(vol||0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.6);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t+0.62);
+  const n=noiseSrc(),nf=AC.createBiquadFilter(),ng=AC.createGain();
+  nf.type='bandpass'; nf.frequency.value=1800; nf.Q.value=2;
+  ng.gain.setValueAtTime((vol||0.16)*0.7,t); ng.gain.exponentialRampToValueAtTime(0.001,t+0.5);
+  n.connect(nf).connect(ng).connect(AC.destination); n.start(t); n.stop(t+0.55);
+}
+function chomp(big){
+  if(!AC) return; const t=AC.currentTime;
+  const n=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();
+  f.type='lowpass'; f.frequency.setValueAtTime(900,t);
+  f.frequency.exponentialRampToValueAtTime(120,t+0.16);
+  g.gain.setValueAtTime(big?0.5:0.32,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+  n.connect(f).connect(g).connect(AC.destination); n.start(t); n.stop(t+0.22);
+  beep(big?70:95,0.18,'sine',big?0.5:0.32);
+}
+function heartbeat(intensity){
+  if(!AC) return; beep(52,0.16,'sine',0.22*intensity);
+  setTimeout(()=>beep(46,0.14,'sine',0.16*intensity),170);
+}
+function whisperStatic(vol){
+  if(!AC) return; const t=AC.currentTime;
+  const n=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();
+  f.type='bandpass'; f.Q.value=6;
+  f.frequency.setValueAtTime(900,t);
+  f.frequency.linearRampToValueAtTime(2100,t+0.35);
+  f.frequency.linearRampToValueAtTime(700,t+0.8);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol||0.05,t+0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.85);
+  n.connect(f).connect(g).connect(AC.destination); n.start(t); n.stop(t+0.9);
+}
+function ambientCreak(){
+  if(!AC) return; const t=AC.currentTime;
+  if(Math.random()<0.5){ // drip
+    const o=AC.createOscillator(),g=AC.createGain(); o.type='sine';
+    o.frequency.setValueAtTime(1150,t); o.frequency.exponentialRampToValueAtTime(620,t+0.12);
+    g.gain.setValueAtTime(0.05,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t+0.18);
+  }else{ // creak
+    const o=AC.createOscillator(),g=AC.createGain(); o.type='triangle';
+    o.frequency.setValueAtTime(90+Math.random()*60,t);
+    o.frequency.linearRampToValueAtTime(60+Math.random()*40,t+0.7);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.045,t+0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.75);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t+0.8);
+  }
+}
+/* ---- particles / bursts ---- */
+function spawnFx(x,y,z,color,n,speed,life,grav,size){
+  for(let i=0;i<n && fxParticles.length<220;i++){
+    const a=Math.random()*Math.PI*2, up=Math.random()*0.9+0.2;
+    const e=el('a-sphere',{position:x+' '+y+' '+z,radius:size||0.05,
+      material:'color:'+color+'; emissive:'+color+'; emissiveIntensity:1.5; shader:flat; transparent:true; opacity:0.95'},$('scene'));
+    fxParticles.push({el:e,life:life*(0.6+Math.random()*0.7),grav:grav,
+      vel:new THREE.Vector3(Math.cos(a)*speed*Math.random(),up*speed,Math.sin(a)*speed*Math.random())});
+  }
+}
+function sparkleBurst(x,y,z,color,n){ spawnFx(x,y,z,color,n||18,1.6,0.8,-1.2,0.045); }
+function confettiBurst(x,y,z){
+  const cols=['#ff4040','#ffe93d','#39d353','#22c3ee','#ff4fd8','#ffb020'];
+  cols.forEach(c=>spawnFx(x,y,z,c,16,3.2,1.8,-3.4,0.06));
+  [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,0.16,'triangle',0.14),i*90));
+}
+function lightFlickerOn(i){
+  const sl=sectionLights[i]; if(!sl) return;
+  flickerSeq.push({el:sl.el,t0:performance.now()});
+  // fluorescent buzz while it flickers on
+  if(AC){ [0,90,190,330].forEach(d=>setTimeout(()=>beep(120,0.07,'sawtooth',0.05),d)); }
+}
+function monsterRepel(){
+  if(!MON.el) return;
+  MON.mode='repel'; MON.watchT=0;
+  const L=LEVELS[S.level];
+  MON.target={x:clamp(MON.pos.x*1.4,-L.size+2,L.size-2),z:-L.size+2.5};
+  screech(0.09);
+  toast('💡 The light scares it away… for now.');
+}
+/* ---- being eaten ---- */
+function monsterEat(){
+  if(MON.eatT>0 || MON.immune>0) return;
+  MON.eatT=1.7; MON.mode='eat'; MON.shakeT=1.1;
+  screech(0.24);
+  const js=$('jumpscare'); js.style.display='flex';
+  js.style.background='radial-gradient(ellipse at center,rgba(120,0,0,.5),rgba(0,0,0,.98) 70%)';
+  setTimeout(()=>{ chomp(true); },260);
+  setTimeout(()=>{ chomp(false);
+    js.style.background='radial-gradient(ellipse at center,#000 55%,#000 100%)'; },620);
+  setTimeout(()=>{ chomp(true); },980);
+  const lost=Math.min(25,shop.Lightbucks);
+  if(lost>0){ shop.Lightbucks-=lost; saveShop(); }
+  setTimeout(()=>{
+    js.style.display='none';
+    const sz=LEVELS[S.level].size;
+    rig.setAttribute('position','1.8 0 '+(sz-2)); S.vel.set(0,0,0); S.vy=0;
+    MON.immune=5; MON.grace=Math.max(MON.grace,4); MON.mode='patrol'; MON.target=null;
+    MON.pos.set(0,0,-sz+3);
+    toast('👄 IT ATE YOU!'+(lost>0?'\n💡 -'+lost+' Lightbucks':'')+
+      '\nYou wake up in the safe room. 🟢 Green rings keep you safe!',4200);
+    updateHUD();
+  },1650);
+}
+function applyMonsterSync(msg){
+  if(!MON.el) return;
+  MON.pos.x=msg.x; MON.pos.z=msg.z; MON.ry=msg.ry||0;
+  MON.mode=msg.mode||'patrol'; MON.mouth=(typeof msg.mouth==='number')?msg.mouth:0.15;
+}
+/* ---- monster AI tick ---- */
+function monsterTick(dt){
+  if(!MON.el || !S.playing) return;
+  const p=rig.getAttribute('position'), L=LEVELS[S.level], sz=L.size;
+  const guest = S.conns.length>0 && !S.isHost;   // host authoritative
+  MON.grace=Math.max(0,MON.grace-dt); MON.immune=Math.max(0,MON.immune-dt);
+  MON.screechCool-=dt; MON.eatT=Math.max(0,MON.eatT-dt);
+  MON.safe=playerInSafeZone(p);
+  const dist=Math.hypot(p.x-MON.pos.x,p.z-MON.pos.z); MON.dist=dist;
+  const litFrac=S.camsOn.size/L.cameras.length;
+  const nearLit=sectionLights.some(sl=>sl.on&&Math.hypot(MON.pos.x-sl.x,MON.pos.z-sl.z)<6.5);
+  let speed=1.1, wantMouth=0.15;
+  if(!guest && MON.eatT<=0){
+    if(MON.mode==='repel' || nearLit){
+      MON.mode='repel'; speed=3.1; wantMouth=0.5;
+      if(!MON.target) MON.target={x:0,z:-sz+2.5};
+      if(Math.hypot(MON.pos.x-MON.target.x,MON.pos.z-MON.target.z)<1.6 && !nearLit){
+        MON.mode='patrol'; MON.target=null; }
+    }else if(MON.safe){
+      // stops at the edge, watches, then loses interest and wanders off
+      MON.watchT+=dt; wantMouth=0.45;
+      if(MON.watchT>4){ MON.mode='patrol'; MON.watchT=0;
+        MON.target={x:(Math.random()*2-1)*(sz-3),z:-sz+3+Math.random()*(sz*0.7)};
+        MON.wanderT=6; }
+      else if(dist<7){ MON.mode='watch'; speed=0; }
+      else { MON.mode='patrol'; }
+    }else{
+      MON.watchT=0;
+      const detect=11-litFrac*3.5;
+      if(MON.grace>0){ MON.mode='patrol'; }
+      else if(dist<detect){ 
+        if(MON.mode!=='chase' && MON.screechCool<=0){ screech(0.17); MON.screechCool=7;
+          toast('👁️ IT SEES YOU — RUN! 🟢 Green ring = safe!'); }
+        MON.mode='chase'; speed=3.35+S.level*0.16; wantMouth=1;   // lvl5: 3.99 < player 4.3
+      }
+      else if(dist<detect+6){ MON.mode='stalk'; speed=1.9; wantMouth=0.4; }
+      else MON.mode='patrol';
+    }
+    // choose destination
+    let dest=null;
+    if(MON.mode==='chase'||MON.mode==='stalk') dest={x:p.x,z:p.z};
+    else if(MON.mode==='watch') dest=null;
+    else{
+      MON.wanderT-=dt;
+      if(!MON.target || MON.wanderT<=0 ||
+         Math.hypot(MON.pos.x-MON.target.x,MON.pos.z-MON.target.z)<1.4){
+        MON.target={x:(Math.random()*2-1)*(sz-2.5),z:-sz+2.5+Math.random()*(safeZ+sz-6)};
+        MON.wanderT=7+Math.random()*5;
+      }
+      dest=MON.target;
+    }
+    if(dest && speed>0){
+      const dx=dest.x-MON.pos.x, dz=dest.z-MON.pos.z, d=Math.hypot(dx,dz)||1;
+      MON.pos.x+=dx/d*speed*dt; MON.pos.z+=dz/d*speed*dt;
+      MON.ry=Math.atan2(dx,dz)*180/Math.PI+180;
+    }else if(MON.mode==='watch'||MON.mode==='chase'){
+      MON.ry=Math.atan2(p.x-MON.pos.x,p.z-MON.pos.z)*180/Math.PI+180;
+    }
+    // hard rules: never enter safe room / safe zones
+    MON.pos.z=Math.min(MON.pos.z,safeZ-1.15);
+    safeZones.forEach(z=>{
+      const dx=MON.pos.x-z.x,dz=MON.pos.z-z.z,d=Math.hypot(dx,dz),min=z.r+0.85;
+      if(d<min && d>0.001){ MON.pos.x=z.x+dx/d*min; MON.pos.z=z.z+dz/d*min; }
+    });
+    const cp={x:MON.pos.x,y:0,z:MON.pos.z}; collide(cp);
+    MON.pos.x=cp.x; MON.pos.z=Math.min(cp.z,safeZ-1.15);
+  }
+  // eat check (every client for itself; never inside safe zones)
+  if(MON.eatT<=0 && MON.immune<=0 && MON.grace<=0 && !MON.safe && dist<1.05) monsterEat();
+  // mouth opens wide on chase / lunge when eating
+  if(MON.eatT>0) wantMouth=1.6;
+  MON.mouth+=(wantMouth-MON.mouth)*Math.min(1,dt*6);
+  if(MON.jaw) MON.jaw.setAttribute('rotation',(MON.mouth*38)+' 0 0');
+  // body animation: bob, sway, arm swing, head tilt, smoke
+  const t=performance.now()/1000;
+  let bobY=Math.sin(t*2.1)*0.07;
+  if(MON.eatT>0) bobY-=Math.sin(Math.min(1,(1.7-MON.eatT)/0.45)*Math.PI)*1.05; // head dips, mouth over camera
+  let lunge=0;
+  if(MON.eatT>0) lunge=Math.sin(Math.min(1,(1.7-MON.eatT)/0.45)*Math.PI)*1.1;
+  const lx=MON.pos.x+Math.sin((MON.ry-180)*Math.PI/180)*lunge;
+  const lz=MON.pos.z+Math.cos((MON.ry-180)*Math.PI/180)*lunge;
+  MON.el.setAttribute('position',lx+' '+bobY+' '+lz);
+  MON.el.setAttribute('rotation','0 '+MON.ry+' '+(Math.sin(t*1.3)*2.2));
+  const swing=(MON.mode==='chase'?0.85:0.35);
+  if(MON.armL) MON.armL.setAttribute('rotation',(Math.sin(t*3.2)*38*swing)+' 0 -13');
+  if(MON.armR) MON.armR.setAttribute('rotation',(Math.sin(t*3.2+Math.PI)*38*swing)+' 0 13');
+  if(MON.head) MON.head.setAttribute('rotation','0 0 '+(Math.sin(t*0.9)*7));
+  const eyeS=dist<8?1.7:1;
+  if(MON.eyeL){ MON.eyeL.setAttribute('scale',eyeS+' '+eyeS+' '+eyeS);
+                MON.eyeR.setAttribute('scale',eyeS+' '+eyeS+' '+eyeS); }
+  MON.smokeT-=dt;
+  if(MON.smokeT<=0){ MON.smokeT=0.28;
+    spawnFx(MON.pos.x,0.35,MON.pos.z,'#23232e',2,0.5,1.1,0.55,0.13); }
+  /* proximity feedback: vignette, heartbeat, whisper, flashlight flicker */
+  const prox=clamp(1-dist/13,0,1);
+  const vg=$('vignette');
+  vg.style.opacity=MON.eatT>0?1:(prox*prox*(0.75+0.25*Math.sin(t*7))).toFixed(3);
+  const warn=$('monsterWarn'), safeEl=$('safeWarn');
+  if(MON.safe && dist<10){ safeEl.style.display='block'; warn.style.display='none'; }
+  else if(dist<6.5 && MON.grace<=0 && MON.eatT<=0){ warn.style.display='block';
+    warn.textContent=dist<3?'⚠️ IT\'S RIGHT THERE — RUN!':'⚠️ IT\'S NEAR'; safeEl.style.display='none'; }
+  else { warn.style.display='none'; safeEl.style.display=MON.safe?'block':'none'; }
+  if(dist<11 && MON.grace<=0){
+    MON.heartT-=dt;
+    if(MON.heartT<=0){ heartbeat(0.4+prox); MON.heartT=clamp(dist/9,0.42,1.25); }
+    MON.whisperT-=dt;
+    if(MON.whisperT<=0){ whisperStatic(0.02+prox*0.06); MON.whisperT=2.5+Math.random()*3.5; }
+  }
+  if(dist<8 && Math.random()<0.35){   // flashlight stutters near it
+    const fl=itemById(shop.equipped.flash);
+    flashlight.setAttribute('light','type: spot; color: '+(fl?fl.color:'#fff6d8')+
+      '; intensity: '+(Math.random()<0.4?0.25:1.5)+'; distance: 22; angle: 42; penumbra: 0.55; decay: 1.1');
+    MON.flashFlickered=true;
+  }else if(dist>=8 && MON.flashFlickered){ MON.flashFlickered=false; applyEquipped(); }
+  MON.ambientT-=dt;
+  if(MON.ambientT<=0){ ambientCreak(); MON.ambientT=4+Math.random()*7; }
+  // screen shake (jumpscare / eaten)
+  if(MON.shakeT>0){ MON.shakeT-=dt;
+    cam.setAttribute('position',((Math.random()-0.5)*0.09)+' '+(1.6+(Math.random()-0.5)*0.09)+' 0');
+    if(MON.shakeT<=0) cam.setAttribute('position','0 1.6 0');
+  }
+}
+/* ---- effects tick: dust, particles, light flicker-on ---- */
+function effectsTick(dt){
+  if(dustPts){
+    const a=dustPts.geometry.attributes.position;
+    for(let i=0;i<a.count;i++){
+      let y=a.getY(i)-dustVel[i]*dt; if(y<0.1)y=3.3;
+      a.setY(i,y); a.setX(i,a.getX(i)+Math.sin(performance.now()/2400+i)*0.0009);
+    }
+    a.needsUpdate=true;
+  }
+  for(let i=fxParticles.length-1;i>=0;i--){
+    const f=fxParticles[i]; f.life-=dt;
+    if(f.life<=0){ f.el.remove(); fxParticles.splice(i,1); continue; }
+    f.vel.y+=f.grav*dt;
+    const p=f.el.getAttribute('position');
+    f.el.setAttribute('position',(p.x+f.vel.x*dt)+' '+(p.y+f.vel.y*dt)+' '+(p.z+f.vel.z*dt));
+  }
+  const now=performance.now();
+  flickerSeq=flickerSeq.filter(f=>{
+    const e=(now-f.t0)/1000;
+    if(e>0.85){ f.el.setAttribute('light','type: point; color: '+
+      LIGHT_COLORS[lightColorIdx].hex+'; intensity: 1.15; distance: 17; decay: 1.2'); return false; }
+    const on=(e<0.08)||(e>0.16&&e<0.24)||(e>0.38&&e<0.5)||e>0.62;
+    f.el.setAttribute('light','type: point; color: '+LIGHT_COLORS[lightColorIdx].hex+
+      '; intensity: '+(on?1.25:0.06)+'; distance: 17; decay: 1.2');
+    return true;
+  });
+}
+
 /* ---------- Main loop component ---------- */
 AFRAME.registerComponent('game-loop',{
   tick:function(time,dtMs){
@@ -1259,6 +1655,7 @@ AFRAME.registerComponent('game-loop',{
     $('hudTime').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
     gorillaLocomotion(dt);
     movePlayer(dt);
+    monsterTick(dt); effectsTick(dt);
     mirrorTick();
     netTick(dt);
   }
