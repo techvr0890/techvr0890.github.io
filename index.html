@@ -61,6 +61,7 @@
   .btn.green { background: var(--green); color: #fff; }
   .btn.dark { background: var(--card2); color: #fff; border: 1px solid var(--border); }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.disabled-link { opacity: .45; cursor: not-allowed; pointer-events: none; }
   .channel { text-align: center; padding: 26px 18px; }
   .channel img { width: 96px; height: 96px; border-radius: 24px; margin-bottom: 12px; }
   .channel h2 { font-size: 1.7rem; }
@@ -405,8 +406,8 @@
       <p style="margin:8px 0"><span class="status closed" id="callStatus">Checking hours…</span></p>
       <p class="muted" id="callInfo">Call hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago)</p>
       <p class="text-status open" id="textStatusVoice">💬 Texting: Open</p>
-      <button class="btn green" id="callBtn" disabled>📞 Call Arya</button>
-      <p class="small" style="margin-top:10px">In-app voice call only — my real number stays private.</p>
+      <a class="btn green disabled-link" id="callBtn" href="tel:+17372324091" aria-disabled="true">📞 Call Arya</a>
+      <p class="small" style="margin-top:10px">Calls go to Arya's Kinieo line.</p>
     </div>
   </section>
 
@@ -992,6 +993,17 @@
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ampm;
   }
+  function setCallEnabled(btn, enabled) {
+    if (enabled) {
+      btn.setAttribute('href', 'tel:+17372324091');
+      btn.removeAttribute('aria-disabled');
+      btn.classList.remove('disabled-link');
+    } else {
+      btn.removeAttribute('href');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.classList.add('disabled-link');
+    }
+  }
   function paintCall() {
     var st = callState();
     var status = $('#callStatus'), info = $('#callInfo'), btn = $('#callBtn');
@@ -999,38 +1011,29 @@
       status.className = 'status open';
       status.textContent = '🟢 Open now';
       info.textContent = 'Arya opened calls right now — tap below to call!';
-      btn.disabled = false;
+      setCallEnabled(btn, true);
     } else if (devSettings.callMode === 'closed') {
       status.className = 'status closed';
       status.textContent = '🔴 Closed';
       info.textContent = 'Arya closed calls right now. Hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago).';
-      btn.disabled = true;
+      setCallEnabled(btn, false);
     } else if (st.open) {
       status.className = 'status open';
       status.textContent = '🟢 Open now';
       info.textContent = 'Arya is taking calls right now! Closes in ' +
         (st.until >= 60 ? Math.floor(st.until / 60) + 'h ' + (st.until % 60) + 'm' : st.until + ' minutes') + '.';
-      btn.disabled = false;
+      setCallEnabled(btn, true);
     } else {
       status.className = 'status closed';
       status.textContent = '🔴 Closed';
       var nextDay = DAYNAMES[Math.floor(st.nextAbs / 1440) % 7];
       info.textContent = 'Next opening: ' + nextDay + ' at ' + fmtClock(st.nextAbs) +
         ' (Chicago). Hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM.';
-      btn.disabled = true;
+      setCallEnabled(btn, false);
     }
   }
   paintCall();
   setInterval(paintCall, 30000);
-  $('#callBtn').addEventListener('click', function () {
-    if (!(perms.notif && perms.media && perms.mic)) {
-      toast('Allow notifications, media and microphone above first 🎤');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    joinChannel('general');
-    toast('📞 Calling Arya… joining the voice room!');
-  });
   /* ---------- developers only (password gate) ---------- */
   var DEV_HASH = '90dbca35cc682d5b4c2e53bd171e6cfba19168539c6f0799df31613fd5638a0f';
   var DEV_SESSION_KEY = 'techvr0890:dev-unlocked';
