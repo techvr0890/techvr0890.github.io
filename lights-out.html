@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>LIGHTS OUT</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0a0903;font-family:'Courier New',monospace;color:#f5eeda}
+  #hud{position:fixed;top:10px;left:10px;z-index:20;background:rgba(20,18,4,.72);border:1px solid #c9b458;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;pointer-events:none;max-width:78vw}
+  #hud b{color:#ffe97a}
+  #objective{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:20;background:rgba(20,18,4,.78);border:1px solid #c9b458;border-radius:10px;padding:8px 14px;font-size:14px;text-align:center;max-width:92vw;pointer-events:none}
+  #objective .riddle{color:#ffd76a;font-style:italic}
+  #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.85);border:2px solid #ffe97a;border-radius:12px;padding:14px 20px;font-size:17px;text-align:center;display:none;max-width:92vw;white-space:pre-line}
+  #crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;color:rgba(255,233,122,.8);font-size:20px;pointer-events:none}
+  .overlay{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at center,rgba(58,52,16,.96),rgba(5,4,0,.98));display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+  .panel{background:rgba(24,21,6,.95);border:2px solid #c9b458;border-radius:16px;padding:22px;max-width:560px;width:100%;text-align:center;box-shadow:0 0 60px rgba(255,220,80,.15)}
+  .panel h1{margin:0 0 4px;font-size:32px;letter-spacing:3px;color:#ffe97a;text-shadow:0 0 18px rgba(255,220,80,.6)}
+  .panel h2{margin:14px 0 6px;font-size:17px;color:#ffe97a}
+  .panel p{font-size:14px;line-height:1.55;color:#e8dfc0}
+  .panel input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #c9b458;background:#111;color:#ffe97a;font-family:inherit;font-size:16px;text-align:center;text-transform:uppercase}
+  .btn{display:block;width:100%;padding:13px;margin:8px 0;border:0;border-radius:10px;background:#c9a227;color:#191604;font-family:inherit;font-size:16px;font-weight:bold;cursor:pointer}
+  .btn:hover{background:#ffe97a}
+  .btn.alt{background:#3a3410;color:#ffe97a;border:1px solid #c9b458}
+  .row{display:flex;gap:8px}.row .btn{flex:1}
+  #roomCode{font-size:30px;letter-spacing:8px;color:#7dff8a;font-weight:bold;min-height:38px}
+  .controls{text-align:left;font-size:13px;line-height:1.7;background:rgba(0,0,0,.35);border-radius:10px;padding:10px 14px}
+  #keypad{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center}
+  #keypad .panel{max-width:320px}
+  #codeDisplay{font-size:34px;letter-spacing:10px;background:#021a05;color:#39ff6a;border-radius:8px;padding:10px;min-height:60px}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .keys button{padding:16px;font-size:20px;font-family:inherit;font-weight:bold;border-radius:10px;border:1px solid #c9b458;background:#2a250c;color:#ffe97a;cursor:pointer}
+  .keys button:active{background:#ffe97a;color:#191604}
+  #joy{position:fixed;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;background:rgba(255,233,122,.12);border:2px solid rgba(255,233,122,.5);z-index:25;display:none;touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(255,233,122,.55);transform:translate(-50%,-50%)}
+  .touchBtn{position:fixed;right:18px;z-index:25;width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,233,122,.6);background:rgba(20,18,4,.6);color:#ffe97a;font-family:inherit;font-weight:bold;display:none}
+  #jumpBtn{bottom:104px}#interactBtn{bottom:18px}
+  #helpBtn{position:fixed;top:10px;right:10px;z-index:26;padding:9px 13px;border-radius:9px;border:1px solid #c9b458;background:rgba(20,18,4,.75);color:#ffe97a;font-family:inherit;cursor:pointer}
+  #keypadBtn{position:fixed;top:56px;right:10px;z-index:26;padding:9px 13px;border-radius:9px;border:1px solid #c9b458;background:rgba(20,18,4,.75);color:#ffe97a;font-family:inherit;cursor:pointer}
+  @media (pointer:coarse){#joy,.touchBtn{display:block}#objective{bottom:150px}}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <b>💡 LIGHTS OUT</b><br>
+  Level <span id="hudLevel">1</span>/5 &nbsp; 🃏 <span id="hudCards">0/2</span> &nbsp; 💡 <span id="hudCams">0/2</span><br>
+  ⏱ <span id="hudTime">0:00</span> &nbsp; <span id="hudRoom"></span><br>
+  <span id="hudCodes"></span>
+</div>
+<div id="objective">The lights are OUT. Find keycards, enter codes, turn on every light. Escape.</div>
+<div id="toast"></div>
+<div id="crosshair">+</div>
+<button id="helpBtn">❓ Help</button>
+<button id="keypadBtn">⌨️ Keypad</button>
+<div id="joy"><div id="joyKnob"></div></div>
+<button class="touchBtn" id="jumpBtn">JUMP</button>
+<button class="touchBtn" id="interactBtn">✋ USE</button>
+
+<div id="keypad">
+  <div class="panel">
+    <h2>🔐 LIGHT TERMINAL</h2>
+    <p>Enter a keycard code to turn on its section lights. 🎨 changes light color.</p>
+    <div id="codeDisplay">____</div>
+    <div class="keys" id="keys"></div>
+    <button class="btn alt" id="keypadClose">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="panel">
+    <h1>💡 LIGHTS OUT</h1>
+    <p>🟨 You noclipped into the Backrooms — and the <b>lights are OUT</b>. Find the <b>keycards</b> in the dark — each gives a <b>code</b> and a <b>riddle</b>. Enter codes at the terminal outside in the safe room to <b>turn on the lights</b> section by section. When every light is ON, the exit barrier opens. Survive all <b>5 levels</b>. Earn <b>💡 Lightbucks</b> and spend them in the shop!</p>
+    <input id="nameInput" maxlength="14" placeholder="YOUR NAME" value="Player">
+    <button class="btn" id="soloBtn">▶ PLAY SOLO</button>
+    <h2>👥 MULTIPLAYER — JOIN CODES</h2>
+    <div id="roomCode"></div>
+    <button class="btn alt" id="createBtn">➕ CREATE ROOM (get a code)</button>
+    <div class="row">
+      <input id="joinInput" maxlength="4" placeholder="CODE" style="flex:1">
+      <button class="btn alt" id="joinBtn" style="flex:1">JOIN ROOM</button>
+    </div>
+    <p id="menuStatus"></p>
+    <div class="controls">
+      🥽 <b>VR (Quest):</b> tap the VR button. <b>Gorilla Tag locomotion</b> — swing/push your hands down against the ground to launch yourself; push both hands down to jump. Thumbstick also moves, right stick snap-turns. Trigger clicks keycards/keypad.<br>
+      💻 <b>Desktop:</b> WASD move, mouse-drag look, Space jump, E interact, K keypad.<br>
+      📱 <b>Mobile:</b> left joystick, drag to look, JUMP / USE buttons.
+    </div>
+    <button class="btn" id="resumeBtn" style="display:none">▶ RESUME</button>
+  </div>
+</div>
+
+<div class="overlay" id="win" style="display:none">
+  <div class="panel">
+    <h1>🏆 YOU ESCAPED<br>THE BARRIER</h1>
+    <p id="winTime"></p>
+    <p>The hum fades. The yellow walls are gone. You are out… probably.</p>
+    <button class="btn" id="restartBtn">↻ PLAY AGAIN</button>
+  </div>
+</div>
+
+<a-scene id="scene" background="color: #141104" fog="type: exponential; color: #2a2408; density: 0.045"
+  renderer="antialias: true; colorManagement: true" vr-mode-ui="enabled: true" loading-screen="enabled: false">
+  <a-entity id="mouseCursor" cursor="rayOrigin: mouse" raycaster="objects: .clickable; far: 30"></a-entity>
+  <a-entity light="type: ambient; color: #fff2c0; intensity: 0.85"></a-entity>
+  <a-entity light="type: hemisphere; color: #fff6d8; groundColor: #4a3f14; intensity: 0.7"></a-entity>
+
+  <a-entity id="levelRoot"></a-entity>
+  <a-entity id="remoteRoot"></a-entity>
+  <a-entity id="mirrorAvatar"></a-entity>
+
+  <a-entity id="rig" position="0 0 7">
+    <a-entity id="camera" camera="near: 0.05; far: 120" look-controls="pointerLockEnabled: false" position="0 1.6 0">
+      <a-entity id="fakeHandL" position="-0.28 -0.32 -0.55" geometry="primitive: sphere; radius: 0.07" material="color: #222; roughness: 0.6"></a-entity>
+      <a-entity id="fakeHandR" position="0.28 -0.32 -0.55" geometry="primitive: sphere; radius: 0.07" material="color: #222; roughness: 0.6"></a-entity>
+    </a-entity>
+    <a-entity id="handL" laser-controls="hand: left" raycaster="objects: .clickable; far: 12; lineColor: #ffe97a">
+      <a-entity geometry="primitive: sphere; radius: 0.09" material="color: #1a1a1a; roughness: 0.5"></a-entity>
+    </a-entity>
+    <a-entity id="handR" laser-controls="hand: right" raycaster="objects: .clickable; far: 12; lineColor: #ffe97a">
+      <a-entity geometry="primitive: sphere; radius: 0.09" material="color: #1a1a1a; roughness: 0.5"></a-entity>
+    </a-entity>
+  </a-entity>
+  <a-entity id="gameLoop" game-loop></a-entity>
+</a-scene>
+
+<script>
+'use strict';
+/* Real-money Lightbucks packs: paste Stripe Payment Links here to activate checkout. */
+const LIGHTBUCKS_PAYMENT_LINKS={pack500:'#',pack1200:'#',pack3000:'#',pack7000:'#'};
+/* ============================================================
+   LIGHTS OUT — backrooms VR, keycards, lights,
+   gorilla locomotion, mirror, PeerJS join-code multiplayer.
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const V3 = (x,y,z)=>new THREE.Vector3(x,y,z);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- Level data: 5 levels, keycards, codes, riddles ---------- */
+const LEVELS = [
+ { name:'Level 1 — The Lobby', size:10, tint:'#cbb45a',
+   walls:[[-5,-2,8,'z'],[5,-2,8,'z'],[0,-6,7,'x'],[-6,2,6,'x'],[6,2,6,'x']],
+   keycards:[{x:-8,z:-8,code:'1947',riddle:'I hum above the damp and stare at the corner where the yellow weeps.'},
+             {x:8,z:0,code:'0623',riddle:'Two eyes sleep in the safe room. Wake them with numbers, and the red wall blinks green.'}],
+   cameras:[{x:-9.4,z:-8,ry:90},{x:9.4,z:-4,ry:-90}] },
+ { name:'Level 2 — The Halls', size:12, tint:'#c2a84e',
+   walls:[[-6,-4,10,'z'],[6,-4,10,'z'],[0,-8,8,'x'],[-7,3,8,'x'],[7,3,8,'x'],[0,0,6,'z']],
+   keycards:[{x:-10,z:-10,code:'8812',riddle:'Where the carpet drinks the rain that never fell, a card sleeps in the corner.'},
+             {x:10,z:6,code:'3409',riddle:'Follow the buzz that stutters. It guards the second secret.'},
+             {x:0,z:-10,code:'7771',riddle:'The exit watches you. Feed the terminal, and its eyes open.'}],
+   cameras:[{x:-11.4,z:-10,ry:90},{x:11.4,z:2,ry:-90},{x:0,z:-11.4,ry:0}] },
+ { name:'Level 3 — The Deep Yellow', size:14, tint:'#b89c42',
+   walls:[[-7,-5,12,'z'],[7,-5,12,'z'],[-3,-9,9,'x'],[4,-2,9,'x'],[-8,4,9,'x'],[8,5,8,'x'],[0,1,7,'z']],
+   keycards:[{x:-12,z:-12,code:'2049',riddle:'Count the lights that flicker twice. Beneath them, paper waits.'},
+             {x:12,z:-6,code:'5560',riddle:'A wall that is not a wall hides the path to the watching eye.'},
+             {x:-12,z:6,code:'9134',riddle:'The mirror knows your face. The terminal knows your numbers.'}],
+   cameras:[{x:-13.4,z:-12,ry:90},{x:13.4,z:-6,ry:-90},{x:-13.4,z:6,ry:90}] },
+ { name:'Level 4 — Barrier Deep', size:16, tint:'#a98f38',
+   walls:[[-8,-6,14,'z'],[8,-6,14,'z'],[-4,-11,10,'x'],[5,-3,10,'x'],[-9,5,10,'x'],[9,6,9,'x'],[0,0,8,'z'],[-12,-12,7,'x']],
+   keycards:[{x:-14,z:-14,code:'6660',riddle:'In the farthest yellow, where the hum is loudest, the first card dreams.'},
+             {x:14,z:-10,code:'1212',riddle:'Twelve, twelve — the clock that never moves points at the wall.'},
+             {x:-14,z:8,code:'4004',riddle:'What opens without a key? An eye that finally sees.'},
+             {x:14,z:10,code:'8080',riddle:'The last code sleeps near the safe place, but never inside it.'}],
+   cameras:[{x:-15.4,z:-14,ry:90},{x:15.4,z:-10,ry:-90},{x:-15.4,z:8,ry:90},{x:15.4,z:10,ry:-90}] },
+ { name:'Level 5 — The Final Barrier', size:18, tint:'#9a7f30',
+   walls:[[-9,-7,16,'z'],[9,-7,16,'z'],[-5,-13,11,'x'],[6,-4,11,'x'],[-10,6,11,'x'],[10,7,10,'x'],[0,-1,9,'z'],[-13,-13,8,'x'],[13,-14,7,'x']],
+   keycards:[{x:-16,z:-16,code:'0001',riddle:'The first number is almost nothing. The corner holds everything.'},
+             {x:16,z:-12,code:'3141',riddle:'Circles inside circles — the pie that watches from the east wall.'},
+             {x:-16,z:10,code:'2718',riddle:'The west eye blinks in eighths. Wake it with the old constant.'},
+             {x:16,z:12,code:'9999',riddle:'Four nines to end the yellow. Enter them, and run.'}],
+   cameras:[{x:-17.4,z:-16,ry:90},{x:17.4,z:-12,ry:-90},{x:-17.4,z:10,ry:90},{x:17.4,z:12,ry:-90}] }
+];
+const FIRST_RIDDLE = 'A card hides where two yellow walls meet and the light forgets to shine.';
+
+/* ---------- State ---------- */
+const S = {
+  playing:false, level:0, startTime:0, elapsed:0,
+  found:new Set(), camsOn:new Set(), codesKnown:[],
+  vel:new THREE.Vector3(), vy:0, grounded:true,
+  keys:{}, joy:{x:0,y:0}, stickL:{x:0,y:0}, stickR:{x:0,y:0}, snapCool:0,
+  name:'Player', color:'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'),
+  peer:null, conns:[], isHost:false, roomCode:'', remotes:{},
+  codeEntry:'', mirror:{x:-3.5,z:0}, flicker:0
+};
+let colliders=[], keycardEls=[], cameraEls=[], monitorEls=[], exitDoor=null, exitZone=null, safeZ=0;
+const rig=$('rig'), cam=$('camera'), levelRoot=$('levelRoot');
+
+/* ---------- Procedural backrooms textures ---------- */
+function canvasTex(w,h,draw,rx,ry){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx||4,ry||2);
+  return t;
+}
+const wallpaperTex = canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle='#c9ae52'; g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=32){ g.fillStyle='rgba(160,130,40,.55)'; g.fillRect(x,0,10,h);
+    g.fillStyle='rgba(230,205,120,.5)'; g.fillRect(x+16,0,4,h); }
+  for(let i=0;i<500;i++){ g.fillStyle='rgba(90,70,20,'+(Math.random()*.18)+')';
+    g.fillRect(Math.random()*w,Math.random()*h,3,3); }
+  g.fillStyle='rgba(80,60,10,.35)'; g.fillRect(0,h-26,w,26);
+},6,1.4);
+const carpetTex = canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle='#8a742f'; g.fillRect(0,0,w,h);
+  for(let i=0;i<9000;i++){ g.fillStyle='rgba('+(90+Math.random()*70|0)+','+(70+Math.random()*50|0)+',25,.5)';
+    g.fillRect(Math.random()*w,Math.random()*h,2,2); }
+  for(let i=0;i<14;i++){ g.fillStyle='rgba(60,48,14,.28)';
+    g.beginPath(); g.ellipse(Math.random()*w,Math.random()*h,18+Math.random()*30,10+Math.random()*18,Math.random()*3,0,7); g.fill(); }
+},10,10);
+const ceilingTex = canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle='#d8d2b8'; g.fillRect(0,0,w,h);
+  g.strokeStyle='#8f8870'; g.lineWidth=4; g.strokeRect(0,0,w,h);
+  g.beginPath(); g.moveTo(w/2,0); g.lineTo(w/2,h); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
+  for(let i=0;i<900;i++){ g.fillStyle='rgba(120,110,80,.35)'; g.fillRect(Math.random()*w,Math.random()*h,2,2); }
+},10,10);
+const staticTex = canvasTex(128,128,(g,w,h)=>{
+  const d=g.createImageData(w,h);
+  for(let i=0;i<d.data.length;i+=4){ const v=Math.random()*255|0;
+    d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=255; }
+  g.putImageData(d,0,0);
+},1,1);
+
+/* ---------- Entity helpers ---------- */
+function el(tag,attrs,parent){
+  const e=document.createElement(tag);
+  if(attrs) for(const k in attrs) e.setAttribute(k,attrs[k]);
+  (parent||levelRoot).appendChild(e); return e;
+}
+function box(x,y,z,w,h,d,color,parent,extra){
+  const e=el('a-box',{position:x+' '+y+' '+z,width:w,height:h,depth:d,
+    material:'color: '+color+'; roughness: 0.92'},parent);
+  if(extra) for(const k in extra) e.setAttribute(k,extra[k]);
+  return e;
+}
+function textEl(str,x,y,z,size,color,parent,ry){
+  return el('a-text',{value:str,position:x+' '+y+' '+z,width:size||6,align:'center',
+    color:color||'#fff6d8',rotation:'0 '+(ry||0)+' 0',
+    material:'shader: flat'},parent);
+}
+function addCollider(x,z,w,d){ colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2}); }
+function wall(x,z,len,axis,tint){
+  const w = axis==='x'?len:0.35, d = axis==='x'?0.35:len;
+  const e=box(x,1.7,z,w,3.4,d,tint);
+  e.addEventListener('loaded',()=>{ if(e.getObject3D('mesh')) e.getObject3D('mesh').material.map=wallpaperTex; });
+  addCollider(x,z,w,d); return e;
+}
+
+/* ---------- Build a level ---------- */
+function buildLevel(idx){
+  const L=LEVELS[idx], sz=L.size;
+  levelRoot.innerHTML=''; colliders=[]; keycardEls=[]; cameraEls=[]; monitorEls=[];
+  S.found=new Set(); S.camsOn=new Set(); S.codesKnown=[];
+  safeZ = sz-4; S.mirror={x:-3.5, z:sz-0.55};
+
+  const floor=el('a-plane',{position:'0 0 0',rotation:'-90 0 0',width:sz*2,depth:sz*2,
+    material:'color:#9a8438; roughness:1'});
+  floor.addEventListener('loaded',()=>floor.getObject3D('mesh').material.map=carpetTex);
+  const ceil=el('a-plane',{position:'0 3.4 0',rotation:'90 0 0',width:sz*2,depth:sz*2,
+    material:'color:#cfc8a8; roughness:1'});
+  ceil.addEventListener('loaded',()=>ceil.getObject3D('mesh').material.map=ceilingTex);
+
+  // outer walls
+  wall(0,-sz,sz*2,'x',L.tint); wall(0,sz,sz*2,'x',L.tint);
+  wall(-sz,0,sz*2,'z',L.tint); wall(sz,0,sz*2,'z',L.tint);
+  // interior maze walls
+  L.walls.forEach(w=>wall(w[0],w[1],w[2],w[3],L.tint));
+  // safe-room partition with doorway gap at x=0
+  const pw=(sz*2-2.4)/2;
+  wall(-(1.2+pw/2),safeZ,pw,'x',L.tint); wall(1.2+pw/2,safeZ,pw,'x',L.tint);
+  textEl('SAFE ROOM',0,2.9,safeZ-0.25,7,'#7dff8a',levelRoot,180);
+
+  // fluorescent light fixtures (emissive, one flickers)
+  for(let x=-sz+3;x<sz;x+=6) for(let z=-sz+3;z<sz;z+=6){
+    const fix=box(x,3.36,z,2.2,0.08,0.7,'#fffbe8');
+    fix.setAttribute('material','color:#fffbe8; emissive:#fff3b0; emissiveIntensity:1.4; shader:flat');
+    fix.classList.add('lightFix');
+  }
+
+  // exit barrier door on north wall
+  exitDoor=box(0,1.6,-sz+0.45,2.4,3.2,0.25,'#7a1010');
+  exitDoor.setAttribute('material','color:#a01818; emissive:#ff2222; emissiveIntensity:0.55; transparent:true; opacity:0.92');
+  textEl('⛔ BARRIER — EXIT',0,3.05,-sz+0.75,7,'#ff6a6a',levelRoot,0);
+  exitZone={x:0,z:-sz+1.6};
+  addCollider(0,-sz+0.45,2.4,0.4);
+
+  // keycards
+  L.keycards.forEach((k,i)=>{
+    const g=el('a-entity',{position:k.x+' 1.15 '+k.z});
+    const card=box(0,0,0,0.55,0.36,0.05,'#ffd21f',g);
+    card.setAttribute('material','color:#ffd21f; emissive:#aa8800; emissiveIntensity:0.7');
+    card.classList.add('clickable'); card.dataset.type='keycard'; card.dataset.idx=i;
+    textEl('🃏 KEYCARD',0,0.45,0,3.2,'#ffe97a',g,0);
+    const glow=el('a-entity',{light:'type: point; color: #ffdd55; intensity: 0.55; distance: 4'},g);
+    g.setAttribute('animation','property: rotation; to: 0 360 0; loop: true; dur: 2600; easing: linear');
+    g.setAttribute('animation__bob','property: position; to: '+k.x+' 1.35 '+k.z+'; dir: alternate; loop: true; dur: 1100; easing: easeInOutSine');
+    card.addEventListener('click',()=>pickupKeycard(i,true));
+    keycardEls.push(g);
+  });
+
+  // wall cameras with red/green light
+  L.cameras.forEach((c,i)=>{
+    const g=el('a-entity',{position:c.x+' 2.75 '+c.z,rotation:'0 '+c.ry+' 0'});
+    box(0,0,0,0.34,0.24,0.6,'#2b2b2b',g);
+    const lens=el('a-cylinder',{position:'0 -0.02 0.36',rotation:'90 0 0',radius:0.09,height:0.14,
+      material:'color:#0a0a2a; emissive:#2233aa; emissiveIntensity:0.8'},g);
+    const lamp=el('a-sphere',{position:'0.13 0.16 0.28',radius:0.055,
+      material:'color:#ff2222; emissive:#ff0000; emissiveIntensity:2; shader:flat'},g);
+    textEl('CAM '+(i+1),0,-0.42,0.2,2.6,'#ffffff',g,0);
+    cameraEls.push({group:g,lamp:lamp});
+  });
+
+  buildSafeRoom(L,sz);
+  rig.setAttribute('position','1.8 0 '+(sz-2));
+  rig.setAttribute('rotation','0 0 0');
+  cam.setAttribute('rotation','0 0 0');
+  S.vel.set(0,0,0); S.vy=0;
+  updateHUD(); updateObjective(FIRST_RIDDLE);
+  toast(L.name+'\nFind '+L.keycards.length+' keycards. Turn on '+L.cameras.length+' lights.');
+}
+
+/* ---------- Safe room: terminal, monitors, mirror, computer ---------- */
+function buildSafeRoom(L,sz){
+  // camera monitors on south wall
+  L.cameras.forEach((c,i)=>{
+    const x=-1.2+i*1.55, y=2.25, z=sz-0.62;
+    box(x,y,z-0.06,1.35,0.95,0.1,'#151515');
+    const scr=el('a-plane',{position:x+' '+y+' '+z,width:1.2,height:0.8,
+      material:'color:#888; shader:flat'});
+    scr.addEventListener('loaded',()=>{ scr.getObject3D('mesh').material.map=staticTex; });
+    const label=textEl('CAM '+(i+1)+' — NO SIGNAL',x,y-0.62,z+0.02,2.7,'#ff5555',levelRoot,180);
+    scr.setAttribute('rotation','0 180 0'); label.setAttribute('rotation','0 180 0');
+    monitorEls.push({screen:scr,label:label});
+  });
+
+  // keypad terminal (outside desk) with clickable digit buttons
+  const tx=3.4, tz=sz-1.5;
+  box(tx,0.55,tz,1.5,1.1,0.7,'#3a3a3a'); addCollider(tx,tz,1.5,0.7);
+  const panel=box(tx,1.45,tz+0.18,1.25,1.0,0.12,'#101510');
+  panel.setAttribute('rotation','-18 180 0');
+  textEl('🔐 ENTER CODE',tx,2.12,tz+0.05,3.4,'#39ff6a',levelRoot,180);
+  const digits=['1','2','3','4','5','6','7','8','9','C','0','⏎','🎨'];
+  digits.forEach((d,i)=>{
+    const col=i%3, row=(i/3)|0;
+    const b=box(tx-0.38+col*0.38,1.72-row*0.27,tz-0.02,0.3,0.21,0.07,'#1d3a1d');
+    b.classList.add('clickable'); b.dataset.type='keypad'; b.dataset.digit=d;
+    textEl(d,tx-0.38+col*0.38,1.72-row*0.27,tz-0.07,1.5,'#39ff6a',levelRoot,180);
+    b.addEventListener('click',()=>pressDigit(d));
+  });
+
+  // mirror (fake reflective: mirrored avatar behind tinted glass)
+  const mx=S.mirror.x, mz=S.mirror.z;
+  box(mx,1.65,mz+0.08,2.0,2.9,0.12,'#6a5a20');
+  const glass=el('a-plane',{position:mx+' 1.65 '+mz,width:1.8,height:2.7,
+    material:'color:#bfe8ff; transparent:true; opacity:0.28; roughness:0.05; metalness:0.9; shader:flat'});
+  glass.setAttribute('rotation','0 180 0');
+  textEl('🪞 MIRROR',mx,3.25,mz-0.05,3,'#bfe8ff',levelRoot,180);
+  buildMirrorAvatar();
+
+  // COMPUTER — Gorilla Tag-style terminal: big monitor, stand, keyboard
+  const cx=-0.6, cz=sz-1.7;
+  box(cx,0.45,cz,2.3,0.9,0.95,'#4a3a28'); addCollider(cx,cz,2.3,0.95); // desk
+  box(cx,0.95,cz+0.28,0.28,0.35,0.18,'#222222'); // monitor stand neck
+  box(cx,0.82,cz+0.28,0.9,0.07,0.5,'#222222'); // stand foot
+  const monFrame=box(cx,1.85,cz+0.34,2.15,1.35,0.12,'#14141c');
+  const screen=el('a-plane',{position:cx+' 1.85 '+(cz+0.26),width:1.95,height:1.16,
+    material:'color:#062a18; emissive:#0a5a30; emissiveIntensity:0.85; shader:flat'});
+  screen.setAttribute('rotation','0 180 0');
+  const scrT=textEl('💻 COMPUTER\n─────────────\n> CREATE ROOM CODE\n> JOIN WITH CODE\n> CHANGE NAME\n> SKIN COLOR 🎨\n> SHOP 🛒\n\nClick / press E to use',
+    cx,1.88,cz+0.2,3.1,'#39ff6a',levelRoot,180);
+  scrT.id='computerText';
+  textEl('💻 COMPUTER',cx,2.78,cz+0.2,4.6,'#7ad0ff',levelRoot,180);
+  // keyboard prop with key grid
+  const kb=box(cx,0.96,cz-0.28,1.7,0.07,0.55,'#1c1c26');
+  kb.setAttribute('rotation','-8 0 0');
+  for(let r=0;r<3;r++) for(let cix=0;cix<10;cix++)
+    box(cx-0.72+cix*0.16,1.015-r*0.012,cz-0.44+r*0.16,0.125,0.035,0.125,
+      (r+cix)%5===0?'#39ff6a':'#3c3c4c');
+  box(cx,1.0,cz+0.02,0.8,0.035,0.13,'#3c3c4c'); // spacebar
+  // mouse prop
+  el('a-sphere',{position:(cx+1.05)+' 0.97 '+(cz-0.25),radius:0.09,scale:'1 0.55 1.5',
+    material:'color:#22222e'},levelRoot);
+  // glowing screen light
+  el('a-entity',{position:cx+' 1.85 '+(cz-0.5),
+    light:'type: point; color: #39ff6a; intensity: 0.5; distance: 4.5; decay: 1.4'});
+  const compBtn=box(cx,1.85,cz+0.18,2.15,1.35,0.05,'#062a18');
+  compBtn.setAttribute('material','transparent:true; opacity:0.01');
+  compBtn.classList.add('clickable'); compBtn.dataset.type='computer';
+  compBtn.addEventListener('click',()=>{ initAudio(); beep(880,0.09,'square',0.12); showMenu(true); });
+
+
+  // riddle sign
+  textEl('“The yellow hums.\nThe eyes sleep.\nNumbers wake them.”',1.2,1.9,sz-0.6,3.6,'#ffe97a',levelRoot,180);
+}
+
+/* ---------- Avatar (mirror clone + remote players) ---------- */
+function makeAvatar(color,name,parent){
+  const g=el('a-entity',{},parent||levelRoot);
+  const head=el('a-sphere',{position:'0 1.62 0',radius:0.24,
+    material:'color:'+color+'; roughness:0.5'},g);
+  el('a-sphere',{position:'-0.09 1.68 -0.2',radius:0.035,material:'color:#111; shader:flat'},g);
+  el('a-sphere',{position:'0.09 1.68 -0.2',radius:0.035,material:'color:#111; shader:flat'},g);
+  el('a-cylinder',{position:'0 0.95 0',radius:0.27,height:0.95,
+    material:'color:'+color+'; roughness:0.7'},g);
+  const hl=el('a-sphere',{position:'-0.45 0.85 -0.15',radius:0.1,material:'color:#1a1a1a'},g);
+  const hr=el('a-sphere',{position:'0.45 0.85 -0.15',radius:0.1,material:'color:#1a1a1a'},g);
+  if(name) textEl(name,0,2.15,0,3.4,'#ffffff',g,0);
+  g.userData={head:head,handL:hl,handR:hr};
+  return g;
+}
+let mirrorAv=null;
+function buildMirrorAvatar(){
+  const root=$('mirrorAvatar'); root.innerHTML='';
+  mirrorAv=makeAvatar(S.color,S.name,root);
+}
+function setAvatarColor(c){
+  S.color=c;
+  if(mirrorAv) mirrorAv.querySelectorAll('a-sphere,a-cylinder').forEach((e,i)=>{
+    if(i===0||e.tagName==='A-CYLINDER') e.setAttribute('material','color:'+c+'; roughness:0.6');
+  });
+  $('fakeHandL').setAttribute('material','color:'+c);
+  $('fakeHandR').setAttribute('material','color:'+c);
+  broadcast({t:'color',color:c});
+}
+const AVATAR_COLORS=['#ff4040','#ffb020','#ffe93d','#39d353','#22c3ee','#7a5cff','#ff4fd8','#ffffff'];
+let avatarColorIdx=0;
+function cycleAvatarColor(){
+  avatarColorIdx=(avatarColorIdx+1)%AVATAR_COLORS.length;
+  setAvatarColor(AVATAR_COLORS[avatarColorIdx]);
+  toast('🎨 Your color: '+AVATAR_COLORS[avatarColorIdx]);
+  beep(660,0.08,'sine',0.12);
+}
+/* Light color changing at terminal */
+const LIGHT_COLORS=[{name:'WHITE',hex:'#fff3b0'},{name:'RED',hex:'#ff4040'},
+  {name:'BLUE',hex:'#4488ff'},{name:'GREEN',hex:'#39ff6a'},{name:'PURPLE',hex:'#b45cff'}];
+let lightColorIdx=0;
+function cycleLightColor(){
+  lightColorIdx=(lightColorIdx+1)%LIGHT_COLORS.length;
+  applyLightColor();
+  toast('💡 Light color: '+LIGHT_COLORS[lightColorIdx].name);
+  beep(520,0.1,'sine',0.12);
+  broadcast({t:'lightColor',idx:lightColorIdx});
+}
+function applyLightColor(){
+  const hex=LIGHT_COLORS[lightColorIdx].hex;
+  document.querySelectorAll('.lightFix').forEach(f=>{
+    if(f.dataset.on==='1') f.setAttribute('material',
+      'color:'+hex+'; emissive:'+hex+'; emissiveIntensity:1.6; shader:flat');
+  });
+  sectionLights.forEach(l=>{ if(l.on) l.el.setAttribute('light',
+    'type: point; color: '+hex+'; intensity: 1.15; distance: 17; decay: 1.2'); });
+}
+
+/* ---------- Sound: generated hum, beeps, chimes ---------- */
+let AC=null, humNodes=null;
+function initAudio(){
+  if(AC) { if(AC.state==='suspended') AC.resume(); return; }
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    const osc=AC.createOscillator(), g=AC.createGain();
+    osc.type='sawtooth'; osc.frequency.value=120; g.gain.value=0.012;
+    const osc2=AC.createOscillator(), g2=AC.createGain();
+    osc2.type='sine'; osc2.frequency.value=60; g2.gain.value=0.02;
+    osc.connect(g).connect(AC.destination); osc2.connect(g2).connect(AC.destination);
+    osc.start(); osc2.start(); humNodes={osc,g,osc2,g2};
+  }catch(e){}
+}
+function beep(freq,dur,type,vol){
+  if(!AC) return;
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type||'square'; o.frequency.value=freq||880;
+  g.gain.setValueAtTime(vol||0.15,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+(dur||0.12));
+  o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+(dur||0.12));
+}
+function chime(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.22,'sine',0.16),i*110)); }
+function unlockSound(){ [262,392,523,784].forEach((f,i)=>setTimeout(()=>beep(f,0.3,'triangle',0.2),i*140)); }
+function buzz(){ beep(140,0.3,'sawtooth',0.18); }
+
+/* ---------- HUD / objective / toast ---------- */
+let toastTimer=null;
+function toast(msg,ms){
+  const t=$('toast'); t.textContent=msg; t.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.style.display='none',ms||3400);
+}
+function updateHUD(){
+  const L=LEVELS[S.level];
+  $('hudLevel').textContent=S.level+1;
+  $('hudCards').textContent=S.found.size+'/'+L.keycards.length;
+  $('hudCams').textContent=S.camsOn.size+'/'+L.cameras.length;
+  $('hudRoom').textContent=S.roomCode?('👥 Room '+S.roomCode):'';
+  $('hudCodes').textContent=S.codesKnown.length?
+    'Codes: '+S.codesKnown.map(c=>c.code+(S.camsOn.has(c.idx)?' ✓':'')).join('  '):'';
+}
+function updateObjective(riddle){
+  const L=LEVELS[S.level];
+  let main;
+  if(S.camsOn.size>=L.cameras.length) main='💡 ALL LIGHTS ON — run to the EXIT barrier!';
+  else if(S.found.size<L.keycards.length)
+    main='🃏 Find keycard '+(S.found.size+1)+' of '+L.keycards.length+' in the dark.';
+  else main='🔐 Enter your codes at the terminal to turn on the lights ('+S.camsOn.size+'/'+L.cameras.length+').';
+  $('objective').innerHTML=main+(riddle?'<br><span class="riddle">“'+riddle+'”</span>':'');
+}
+
+/* ---------- Keycards, codes, lights ---------- */
+let sectionLights=[];
+function pickupKeycard(i,local){
+  if(S.found.has(i)) return;
+  const L=LEVELS[S.level], k=L.keycards[i];
+  S.found.add(i); S.codesKnown.push({idx:i,code:k.code});
+  if(keycardEls[i]) keycardEls[i].setAttribute('visible','false');
+  beep(990,0.14,'square',0.16); setTimeout(()=>beep(1320,0.18,'square',0.14),120);
+  awardCoins(50,'keycard found!');
+  toast('🃏 KEYCARD FOUND!\nCode: '+k.code+'\nEnter it at the terminal to turn on the lights.');
+  updateHUD(); updateObjective(k.riddle);
+  if(local) broadcast({t:'keycard',level:S.level,idx:i});
+}
+function pressDigit(d){
+  initAudio();
+  if(d==='C'){ S.codeEntry=''; }
+  else if(d==='⏎'){ submitCode(); }
+  else if(d==='🎨'){ cycleLightColor(); return; }
+  else { if(S.codeEntry.length<4) S.codeEntry+=d; beep(740,0.06,'square',0.1);
+    if(S.codeEntry.length===4) submitCode(); }
+  $('codeDisplay').textContent=(S.codeEntry+'____').slice(0,4);
+}
+function submitCode(){
+  const L=LEVELS[S.level];
+  const hit=L.keycards.findIndex((k,i)=>k.code===S.codeEntry && S.found.has(i) && !S.camsOn.has(i));
+  if(hit>=0){ turnOnLight(hit,true); }
+  else { buzz(); toast('❌ Wrong code… the dark stays dark.'); }
+  S.codeEntry=''; $('codeDisplay').textContent='____';
+}
+function turnOnLight(i,local){
+  if(S.camsOn.has(i)) return;
+  S.camsOn.add(i);
+  const L=LEVELS[S.level];
+  // camera lamp green + monitor online
+  if(cameraEls[i]) cameraEls[i].lamp.setAttribute('material',
+    'color:#39ff6a; emissive:#00ff44; emissiveIntensity:2; shader:flat');
+  if(monitorEls[i]){
+    monitorEls[i].screen.setAttribute('material','color:#0a3316; shader:flat');
+    monitorEls[i].label.setAttribute('value','CAM '+(i+1)+' — ONLINE 💡');
+    monitorEls[i].label.setAttribute('color','#39ff6a');
+  }
+  // section light on + nearby fixtures glow
+  const sl=sectionLights[i];
+  if(sl){ sl.on=true;
+    sl.el.setAttribute('light','type: point; color: '+LIGHT_COLORS[lightColorIdx].hex+
+      '; intensity: 1.15; distance: 17; decay: 1.2');
+    document.querySelectorAll('.lightFix').forEach(f=>{
+      const p=f.getAttribute('position');
+      if(Math.hypot(p.x-sl.x,p.z-sl.z)<9){ f.dataset.on='1'; }
+    });
+    applyLightColor();
+  }
+  // ambient rises as more lights come on
+  const frac=S.camsOn.size/L.cameras.length;
+  document.querySelectorAll('a-scene > a-entity[light]').forEach((e,j)=>{
+    e.setAttribute('light', j===0
+      ? 'type: ambient; color: #fff2c0; intensity: '+(0.16+frac*0.75)
+      : 'type: hemisphere; color: #fff6d8; groundColor: #4a3f14; intensity: '+(0.12+frac*0.6));
+  });
+  chime(); awardCoins(100,'lights on!');
+  toast('💡 LIGHTS ON! Section '+(i+1)+' lit ('+S.camsOn.size+'/'+L.cameras.length+')');
+  if(S.camsOn.size>=L.cameras.length){
+    unlockSound();
+    if(exitDoor) exitDoor.setAttribute('material',
+      'color:#18a038; emissive:#22ff66; emissiveIntensity:0.8; transparent:true; opacity:0.55');
+    toast('🔓 ALL LIGHTS ON — THE BARRIER IS OPEN!\nRun to the EXIT!',4600);
+  }
+  updateHUD(); updateObjective();
+  if(local) broadcast({t:'light',level:S.level,idx:i});
+}
+function nextLevel(){
+  if(S.level>=4){ winGame(); return; }
+  S.level++; buildLevel(S.level); resetDarkness();
+  broadcast({t:'level',level:S.level});
+}
+function resetDarkness(){
+  // levels start dark: lights out
+  sectionLights=[];
+  const L=LEVELS[S.level];
+  L.cameras.forEach((c,i)=>{
+    const e=el('a-entity',{position:(c.x*0.72)+' 3.0 '+(c.z*0.72),
+      light:'type: point; color: #fff3b0; intensity: 0; distance: 17; decay: 1.2'});
+    sectionLights.push({el:e,x:c.x*0.72,z:c.z*0.72,on:false});
+  });
+  document.querySelectorAll('.lightFix').forEach(f=>{
+    f.dataset.on='0';
+    f.setAttribute('material','color:#4a4426; emissive:#22200f; emissiveIntensity:0.25; shader:flat');
+  });
+  document.querySelectorAll('a-scene > a-entity[light]').forEach((e,j)=>{
+    e.setAttribute('light', j===0
+      ? 'type: ambient; color: #fff2c0; intensity: 0.16'
+      : 'type: hemisphere; color: #fff6d8; groundColor: #4a3f14; intensity: 0.12');
+  });
+  // safe room stays dimly lit so terminal/mirror/computer are usable
+  const safe=el('a-entity',{position:'0 3.0 '+(L.size-2),
+    light:'type: point; color: #ffe9a8; intensity: 0.85; distance: 11; decay: 1.2'});
+  spawnShopTerminal();
+  if(mirrorAv) setHat(mirrorAv,shop.equipped.hat);
+}
+function winGame(){
+  S.playing=false;
+  const t=Math.floor(S.elapsed);
+  $('winTime').textContent='⏱ Your time: '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  $('win').style.display='flex'; unlockSound();
+}
+
+/* ---------- Shop: Lightbucks, skins, hats, flashlight, trails ---------- */
+const SHOP_ITEMS=[
+ {id:'skin_gold',cat:'skin',name:'✨ Gold Skin',price:150,color:'#ffd700'},
+ {id:'skin_lava',cat:'skin',name:'🌋 Lava Red Skin',price:200,color:'#ff2a00'},
+ {id:'skin_galaxy',cat:'skin',name:'🌌 Galaxy Purple Skin',price:250,color:'#6a1fd0'},
+ {id:'skin_rainbow',cat:'skin',name:'🌈 Rainbow Skin (animated)',price:400,color:'rainbow'},
+ {id:'hat_cap',cat:'hat',name:'🧢 Cap',price:100},
+ {id:'hat_party',cat:'hat',name:'🎉 Party Hat',price:150},
+ {id:'hat_halo',cat:'hat',name:'😇 Halo',price:250},
+ {id:'hat_crown',cat:'hat',name:'👑 Crown',price:300},
+ {id:'flash_cyan',cat:'flash',name:'🔦 Cyan Flashlight',price:100,color:'#22e6ee'},
+ {id:'flash_green',cat:'flash',name:'🔦 Green Flashlight',price:100,color:'#39ff6a'},
+ {id:'flash_pink',cat:'flash',name:'🔦 Pink Flashlight',price:150,color:'#ff4fd8'},
+ {id:'flash_uv',cat:'flash',name:'🔦 UV Purple Flashlight',price:200,color:'#9a4dff'},
+ {id:'trail_glow',cat:'trail',name:'💫 Glow Trail',price:150},
+ {id:'trail_rainbow',cat:'trail',name:'🌈 Rainbow Trail',price:350}
+];
+let shop={Lightbucks:0,owned:[],equipped:{skin:null,hat:null,flash:null,trail:null}};
+try{ const saved=JSON.parse(localStorage.getItem('lightsOutShop')||'null');
+  if(saved) shop=Object.assign(shop,saved); }catch(e){}
+function saveShop(){ try{ localStorage.setItem('lightsOutShop',JSON.stringify(shop)); }catch(e){}
+  updateCoinHUD(); }
+function awardCoins(n,why){
+  shop.Lightbucks+=n; saveShop();
+  toast('💡 +'+n+' Lightbucks — '+why+'\nBalance: '+shop.Lightbucks);
+}
+function updateCoinHUD(){
+  let e=$('hudLightbucks'); if(e) e.textContent='💡 '+shop.Lightbucks;
+  let b=$('shopBalance'); if(b) b.textContent='💡 '+shop.Lightbucks+' Lightbucks';
+}
+function itemById(id){ return SHOP_ITEMS.find(i=>i.id===id); }
+function buyOrEquip(id){
+  const it=itemById(id); if(!it) return;
+  if(!shop.owned.includes(id)){
+    if(shop.Lightbucks<it.price){ buzz(); toast('💡 Not enough Lightbucks! Need '+it.price+', you have '+shop.Lightbucks); return; }
+    shop.Lightbucks-=it.price; shop.owned.push(id);
+    toast('🛒 Bought '+it.name+'!');
+  }
+  shop.equipped[it.cat] = (shop.equipped[it.cat]===id)? null : id;
+  saveShop(); applyEquipped(); renderShop();
+  broadcast({t:'equip',equipped:shop.equipped,color:S.color});
+}
+function applyEquipped(){
+  const skin=itemById(shop.equipped.skin);
+  if(skin && skin.color!=='rainbow') setAvatarColor(skin.color);
+  if(mirrorAv) setHat(mirrorAv,shop.equipped.hat);
+  const fl=itemById(shop.equipped.flash);
+  flashlight.setAttribute('light','type: spot; color: '+(fl?fl.color:'#fff6d8')+
+    '; intensity: 1.5; distance: 22; angle: 42; penumbra: 0.55; decay: 1.1');
+}
+function setHat(avatar,hatId){
+  if(!avatar) return;
+  const old=avatar.querySelector('.hatGroup'); if(old) old.remove();
+  if(!hatId) return;
+  const g=el('a-entity',{position:'0 1.86 0'},avatar); g.classList.add('hatGroup');
+  if(hatId==='hat_cap'){
+    el('a-sphere',{radius:0.26,scale:'1 0.55 1',material:'color:#2266ff'},g);
+    box(0,-0.02,-0.34,0.34,0.04,0.26,'#2266ff',g);
+  }else if(hatId==='hat_party'){
+    el('a-cone',{radius:0.2,height:0.55,position:'0 0.24 0',material:'color:#ff4fd8'},g);
+    el('a-sphere',{radius:0.07,position:'0 0.55 0',material:'color:#ffe93d; shader:flat'},g);
+  }else if(hatId==='hat_halo'){
+    el('a-torus',{radius:0.24,'radius-tubular':0.035,position:'0 0.22 0',rotation:'90 0 0',
+      material:'color:#ffe97a; emissive:#ffcc00; emissiveIntensity:1.6; shader:flat'},g);
+  }else if(hatId==='hat_crown'){
+    el('a-cylinder',{radius:0.25,height:0.2,position:'0 0.08 0',
+      material:'color:#ffd700; metalness:0.8; roughness:0.25'},g);
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2;
+      el('a-cone',{radius:0.06,height:0.2,position:(Math.cos(a)*0.22)+' 0.26 '+(Math.sin(a)*0.22),
+        material:'color:#ffd700; metalness:0.8; roughness:0.25'},g); }
+  }
+}
+/* flashlight attached to camera */
+const flashlight=document.createElement('a-entity');
+flashlight.setAttribute('position','0.18 -0.12 0.05');
+flashlight.setAttribute('light','type: spot; color: #fff6d8; intensity: 1.5; distance: 22; angle: 42; penumbra: 0.55; decay: 1.1');
+cam.appendChild(flashlight);
+/* trail particles */
+let trailTimer=0, trailHue=0;
+function spawnTrail(dt){
+  if(!shop.equipped.trail) return;
+  trailTimer-=dt; if(trailTimer>0) return; trailTimer=0.09;
+  const p=rig.getAttribute('position');
+  trailHue=(trailHue+24)%360;
+  const color=shop.equipped.trail==='trail_rainbow'
+    ? 'hsl('+trailHue+',100%,65%)' : S.color;
+  const s=el('a-sphere',{position:p.x+' 0.55 '+p.z,radius:0.14,
+    material:'color:'+color+'; transparent:true; opacity:0.75; shader:flat'},$('scene'));
+  s.setAttribute('animation','property: scale; to: 0.01 0.01 0.01; dur: 850; easing: easeOutQuad');
+  s.setAttribute('animation__fade','property: material.opacity; to: 0; dur: 850');
+  setTimeout(()=>s.remove(),900);
+}
+/* shop overlay UI (built in JS) */
+function buildShopUI(){
+  const hudLightbucks=document.createElement('span'); hudLightbucks.id='hudLightbucks';
+  hudLightbucks.textContent='💡 '+shop.Lightbucks;
+  $('hud').appendChild(document.createElement('br')); $('hud').appendChild(hudLightbucks);
+  const shopBtn=document.createElement('button'); shopBtn.id='shopBtn';
+  shopBtn.textContent='🛒 Shop';
+  shopBtn.style.cssText='position:fixed;top:102px;right:10px;z-index:26;padding:9px 13px;border-radius:9px;border:1px solid #c9b458;background:rgba(20,18,4,.75);color:#ffe97a;font-family:inherit;cursor:pointer';
+  shopBtn.onclick=()=>{ initAudio(); renderShop(); $('shopOverlay').style.display='flex'; };
+  document.body.appendChild(shopBtn);
+  const menuShop=document.createElement('button'); menuShop.className='btn alt';
+  menuShop.textContent='🛒 SHOP — skins, hats, flashlights, trails';
+  menuShop.onclick=()=>{ renderShop(); $('shopOverlay').style.display='flex'; };
+  const panel=document.querySelector('#menu .panel');
+  panel.insertBefore(menuShop,panel.querySelector('.controls'));
+  const colorRow=document.createElement('div');
+  colorRow.innerHTML='<h2>🎨 YOUR COLOR (basic = free)</h2>';
+  AVATAR_COLORS.forEach(c=>{
+    const b=document.createElement('button');
+    b.style.cssText='width:38px;height:38px;border-radius:50%;margin:3px;border:2px solid #fff;background:'+c+';cursor:pointer';
+    b.onclick=()=>{ shop.equipped.skin=null; saveShop(); setAvatarColor(c); toast('🎨 Color set!'); };
+    colorRow.appendChild(b);
+  });
+  panel.insertBefore(colorRow,panel.querySelector('.controls'));
+  const ov=document.createElement('div'); ov.id='shopOverlay'; ov.className='overlay';
+  ov.style.display='none'; ov.style.zIndex='45';
+  ov.innerHTML='<div class="panel"><h1 style="font-size:26px">🛒 LIGHTS OUT SHOP</h1>'+
+    '<p id="shopBalance"></p><p>Earn Lightbucks free: keycard +50 · lights on +100 · finish level +250.</p>'+
+    '<div id="shopItems" style="text-align:left"></div>'+
+    '<button class="btn" id="shopClose">Close</button></div>';
+  document.body.appendChild(ov);
+  $('shopClose').onclick=()=>ov.style.display='none';
+  updateCoinHUD();
+}
+function renderShop(){
+  updateCoinHUD();
+  const wrap=$('shopItems'); if(!wrap) return; wrap.innerHTML='';
+  const cats={skin:'🎨 Premium Skins',hat:'🎩 Hats',flash:'🔦 Flashlight Colors',trail:'💫 Trails'};
+  for(const cat in cats){
+    const h=document.createElement('h2'); h.textContent=cats[cat]; wrap.appendChild(h);
+    SHOP_ITEMS.filter(i=>i.cat===cat).forEach(it=>{
+      const owned=shop.owned.includes(it.id), eq=shop.equipped[cat]===it.id;
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(201,180,88,.3)';
+      row.innerHTML='<span>'+it.name+'</span>';
+      const b=document.createElement('button');
+      b.textContent=eq?'✓ Equipped (tap to remove)':owned?'Equip':'💡 '+it.price;
+      b.style.cssText='padding:9px 14px;border-radius:8px;border:1px solid #c9b458;font-family:inherit;font-weight:bold;cursor:pointer;background:'+
+        (eq?'#39d353':owned?'#3a3410':'#c9a227')+';color:'+(owned&&!eq?'#ffe97a':'#191604');
+      b.onclick=()=>buyOrEquip(it.id);
+      row.appendChild(b); wrap.appendChild(row);
+    });
+  }
+}
+function spawnShopTerminal(){
+  const L=LEVELS[S.level], sz=L.size, x=6.2, z=sz-1.5;
+  if(x>sz-1.2) return;
+  box(x,0.55,z,1.6,1.1,0.75,'#3a2a4a'); addCollider(x,z,1.6,0.75);
+  box(x,1.5,z+0.22,1.45,0.95,0.09,'#160a24');
+  textEl('🛒 SHOP\nClick to buy\nskins & hats',x,1.55,z+0.12,2.9,'#ff9df0',levelRoot,180);
+  const btn=box(x,1.5,z+0.1,1.45,0.95,0.04,'#160a24');
+  btn.setAttribute('material','transparent:true; opacity:0.01');
+  btn.classList.add('clickable'); btn.dataset.type='shop';
+  btn.addEventListener('click',()=>{ renderShop(); $('shopOverlay').style.display='flex'; });
+}
+
+/* ---------- Locomotion: WASD, joystick, thumbstick, gorilla ---------- */
+const handPrev={L:null,R:null}, handCool={L:0,R:0};
+function gorillaLocomotion(dt){
+  // Gorilla Tag style: push hands down/back against the ground to launch.
+  const inVR=$('scene').is('vr-mode');
+  if(!inVR) return;
+  const camPos=new THREE.Vector3(); cam.object3D.getWorldPosition(camPos);
+  [['L',$('handL')],['R',$('handR')]].forEach(pair=>{
+    const side=pair[0], handEl=pair[1];
+    const pos=new THREE.Vector3(); handEl.object3D.getWorldPosition(pos);
+    if(handPrev[side] && dt>0){
+      const vel=pos.clone().sub(handPrev[side]).divideScalar(dt);
+      handCool[side]-=dt;
+      const belowChest = pos.y < camPos.y-0.35;
+      const pushingDown = vel.y < -0.85;
+      const pushingBack = Math.hypot(vel.x,vel.z) > 1.15;
+      if(belowChest && (pushingDown||pushingBack) && handCool[side]<=0){
+        // propel opposite the hand push, like shoving off the ground
+        S.vel.x += -vel.x*0.55; S.vel.z += -vel.z*0.55;
+        if(pushingDown && pos.y<0.75){ S.vy=Math.max(S.vy,2.6); S.grounded=false; }
+        handCool[side]=0.22;
+        beep(180,0.07,'sine',0.05);
+      }
+    }
+    handPrev[side]=pos;
+  });
+}
+function collide(p){
+  const r=0.36, sz=LEVELS[S.level].size;
+  p.x=clamp(p.x,-sz+r+0.2,sz-r-0.2); p.z=clamp(p.z,-sz+r+0.2,sz-r-0.2);
+  colliders.forEach(c=>{
+    if(p.x>c.minX-r && p.x<c.maxX+r && p.z>c.minZ-r && p.z<c.maxZ+r){
+      const dxl=p.x-(c.minX-r), dxr=(c.maxX+r)-p.x, dzl=p.z-(c.minZ-r), dzr=(c.maxZ+r)-p.z;
+      const m=Math.min(dxl,dxr,dzl,dzr);
+      if(m===dxl)p.x=c.minX-r; else if(m===dxr)p.x=c.maxX+r;
+      else if(m===dzl)p.z=c.minZ-r; else p.z=c.maxZ+r;
+    }
+  });
+  // exit barrier blocks until all lights on
+  const L=LEVELS[S.level];
+  if(S.camsOn.size<L.cameras.length && Math.abs(p.x)<1.5 && p.z<-sz+1.15) p.z=-sz+1.15;
+}
+let bobT=0;
+function movePlayer(dt){
+  const p=rig.getAttribute('position');
+  const yaw=cam.object3D.rotation.y + rig.object3D.rotation.y;
+  let ix=0,iz=0;
+  if(S.keys['KeyW']||S.keys['ArrowUp'])iz-=1;
+  if(S.keys['KeyS']||S.keys['ArrowDown'])iz+=1;
+  if(S.keys['KeyA']||S.keys['ArrowLeft'])ix-=1;
+  if(S.keys['KeyD']||S.keys['ArrowRight'])ix+=1;
+  ix+=S.joy.x+S.stickL.x; iz+=S.joy.y+S.stickL.y;
+  const len=Math.hypot(ix,iz); if(len>1){ix/=len;iz/=len;}
+  const speed=4.3;
+  const sin=Math.sin(yaw), cos=Math.cos(yaw);
+  const wx=(ix*cos-iz*sin)*speed, wz=(-ix*sin-iz*cos)*speed;
+  // smooth velocity: direct input + gorilla momentum that decays
+  S.vel.x += (wx-S.vel.x)*Math.min(1,dt*7);
+  S.vel.z += (wz-S.vel.z)*Math.min(1,dt*7);
+  p.x+=S.vel.x*dt; p.z+=S.vel.z*dt;
+  // gravity / jump
+  if(!S.grounded || p.y>0){
+    S.vy-=9.8*dt; p.y+=S.vy*dt;
+    if(p.y<=0){ p.y=0; S.vy=0; S.grounded=true; }
+  }
+  collide(p);
+  rig.setAttribute('position',p.x+' '+p.y+' '+p.z);
+  // snap turn (right thumbstick)
+  S.snapCool-=dt;
+  if(Math.abs(S.stickR.x)>0.65 && S.snapCool<=0){
+    const r=rig.getAttribute('rotation');
+    rig.setAttribute('rotation','0 '+(r.y-(S.stickR.x>0?30:-30))+' 0');
+    S.snapCool=0.32;
+  }
+  // fake hands bob in non-VR
+  const moving=Math.hypot(S.vel.x,S.vel.z)>0.4;
+  if(moving) bobT+=dt*9;
+  const bob=moving?Math.sin(bobT)*0.045:0;
+  $('fakeHandL').setAttribute('position',(-0.28)+' '+(-0.32+bob)+' -0.55');
+  $('fakeHandR').setAttribute('position',(0.28)+' '+(-0.32-bob)+' -0.55');
+  const inVR=$('scene').is('vr-mode');
+  $('fakeHandL').setAttribute('visible',!inVR);
+  $('fakeHandR').setAttribute('visible',!inVR);
+  spawnTrail(dt);
+  // exit check
+  const L=LEVELS[S.level];
+  if(S.camsOn.size>=L.cameras.length && exitZone &&
+     Math.hypot(p.x-exitZone.x,p.z-exitZone.z)<1.25){
+    awardCoins(250,'level finished!');
+    nextLevel();
+  }
+}
+function jump(){ if(S.grounded){ S.vy=4.4; S.grounded=false; beep(300,0.08,'sine',0.07);} }
+function interact(){
+  const p=rig.getAttribute('position'), L=LEVELS[S.level];
+  let best=-1,bestD=2.6;
+  L.keycards.forEach((k,i)=>{ if(S.found.has(i))return;
+    const d=Math.hypot(p.x-k.x,p.z-k.z); if(d<bestD){bestD=d;best=i;} });
+  if(best>=0){ pickupKeycard(best,true); return; }
+  const sz=LEVELS[S.level].size;
+  if(Math.hypot(p.x-(-0.6),p.z-(sz-1.7))<2.6){ beep(880,0.09,'square',0.12); showMenu(true); return; }
+  if(Math.hypot(p.x-6.2,p.z-(sz-1.5))<2.6){ renderShop(); $('shopOverlay').style.display='flex'; return; }
+  if(p.z>safeZ){ $('keypad').style.display='flex'; return; }
+  toast('Nothing here… the dark hums back.');
+}
+
+/* ---------- Multiplayer: PeerJS join codes ---------- */
+function broadcast(msg){
+  S.conns.forEach(c=>{ if(c.open) try{c.send(msg);}catch(e){} });
+}
+function setupConn(conn){
+  S.conns.push(conn);
+  conn.on('open',()=>{
+    conn.send({t:'hello',name:S.name,color:S.color,equipped:shop.equipped,
+      level:S.level,found:[...S.found],cams:[...S.camsOn],lightColor:lightColorIdx});
+  });
+  conn.on('data',msg=>handleNet(conn,msg));
+  conn.on('close',()=>{
+    S.conns=S.conns.filter(c=>c!==conn);
+    if(S.remotes[conn.peer]){ S.remotes[conn.peer].el.remove(); delete S.remotes[conn.peer]; }
+    toast('👋 A player left the Backrooms.');
+  });
+  conn.on('error',()=>{});
+}
+function handleNet(conn,msg){
+  if(!msg||!msg.t) return;
+  if(S.isHost && msg.t!=='state' && msg.t!=='hello'){
+    S.conns.forEach(c=>{ if(c!==conn&&c.open) try{c.send(msg);}catch(e){} });
+  }
+  if(msg.t==='hello'){
+    ensureRemote(conn.peer,msg.name,msg.color,msg.equipped);
+    if(!S.isHost){
+      if(msg.level!==S.level){ S.level=msg.level; buildLevel(S.level); resetDarkness(); }
+      (msg.found||[]).forEach(i=>pickupKeycard(i,false));
+      (msg.cams||[]).forEach(i=>turnOnLight(i,false));
+      if(typeof msg.lightColor==='number'){ lightColorIdx=msg.lightColor; applyLightColor(); }
+    }
+    toast('👥 '+msg.name+' joined!');
+  }
+  else if(msg.t==='state'){
+    const r=ensureRemote(conn.peer,msg.name,msg.color,msg.equipped);
+    r.el.setAttribute('position',msg.pos.x+' '+msg.pos.y+' '+msg.pos.z);
+    r.el.setAttribute('rotation','0 '+msg.rot+' 0');
+    r.el.setAttribute('visible',msg.level===S.level);
+    if(r.handL&&msg.hl) r.handL.setAttribute('position',msg.hl.x+' '+msg.hl.y+' '+msg.hl.z);
+    if(r.handR&&msg.hr) r.handR.setAttribute('position',msg.hr.x+' '+msg.hr.y+' '+msg.hr.z);
+  }
+  else if(msg.t==='keycard' && msg.level===S.level) pickupKeycard(msg.idx,false);
+  else if(msg.t==='light' && msg.level===S.level) turnOnLight(msg.idx,false);
+  else if(msg.t==='level'){ if(msg.level!==S.level){ S.level=msg.level; buildLevel(S.level); resetDarkness(); } }
+  else if(msg.t==='color'){ const r=S.remotes[conn.peer];
+    if(r){ r.color=msg.color; recolorRemote(r); } }
+  else if(msg.t==='equip'){ const r=S.remotes[conn.peer];
+    if(r){ r.equipped=msg.equipped; if(msg.color)r.color=msg.color; recolorRemote(r); setHat(r.el,msg.equipped&&msg.equipped.hat); } }
+  else if(msg.t==='lightColor'){ lightColorIdx=msg.idx; applyLightColor(); }
+}
+function ensureRemote(id,name,color,equipped){
+  if(S.remotes[id]) return S.remotes[id];
+  const avatar=makeAvatar(color||'#ffffff',name||'Player',$('remoteRoot'));
+  const r={el:avatar,name:name||'Player',color:color||'#ffffff',equipped:equipped||{},
+    handL:avatar.userData.handL,handR:avatar.userData.handR};
+  S.remotes[id]=r; setHat(avatar,equipped&&equipped.hat);
+  return r;
+}
+function recolorRemote(r){
+  r.el.querySelectorAll('a-sphere,a-cylinder').forEach((e,i)=>{
+    if(i===0||e.tagName==='A-CYLINDER')
+      e.setAttribute('material','color:'+r.color+'; roughness:0.6');
+  });
+}
+function makeCode(){
+  const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c='';
+  for(let i=0;i<4;i++) c+=chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+function createRoom(){
+  initAudio(); S.name=$('nameInput').value.trim()||'Player';
+  if(typeof Peer==='undefined'){ $('menuStatus').textContent='Multiplayer unavailable — play solo!'; return; }
+  S.roomCode=makeCode(); S.isHost=true;
+  $('menuStatus').textContent='Creating room…';
+  try{
+    S.peer=new Peer('lightsout-'+S.roomCode);
+    S.peer.on('open',()=>{
+      $('roomCode').textContent=S.roomCode;
+      $('menuStatus').textContent='✅ Room live! Friends join with code '+S.roomCode;
+      const ct=$('computerText');
+      if(ct) ct.setAttribute('value','💻 ROOM CODE\n'+S.roomCode+'\nFriends: Join with code');
+      startGame();
+    });
+    S.peer.on('connection',setupConn);
+    S.peer.on('error',e=>{
+      $('menuStatus').textContent='Room error ('+e.type+') — try again or play solo.';
+    });
+  }catch(e){ $('menuStatus').textContent='Multiplayer failed — play solo!'; }
+}
+function joinRoom(){
+  initAudio(); S.name=$('nameInput').value.trim()||'Player';
+  const code=$('joinInput').value.trim().toUpperCase();
+  if(code.length!==4){ $('menuStatus').textContent='Enter the 4-letter room code.'; return; }
+  if(typeof Peer==='undefined'){ $('menuStatus').textContent='Multiplayer unavailable — play solo!'; return; }
+  S.roomCode=code; S.isHost=false;
+  $('menuStatus').textContent='Joining room '+code+'…';
+  try{
+    S.peer=new Peer();
+    S.peer.on('open',()=>{
+      const conn=S.peer.connect('lightsout-'+code,{reliable:true});
+      setupConn(conn);
+      conn.on('open',()=>{ $('menuStatus').textContent='✅ Joined!'; startGame(); });
+      setTimeout(()=>{ if(!S.playing)
+        $('menuStatus').textContent='Could not reach that room — check the code, or play solo.'; },9000);
+    });
+    S.peer.on('error',e=>{ $('menuStatus').textContent='Join error ('+e.type+').'; });
+  }catch(e){ $('menuStatus').textContent='Multiplayer failed — play solo!'; }
+}
+let netTimer=0;
+function netTick(dt){
+  if(!S.conns.length) return;
+  netTimer-=dt; if(netTimer>0) return; netTimer=0.1;
+  const p=rig.getAttribute('position');
+  const yaw=(cam.object3D.rotation.y+rig.object3D.rotation.y)*180/Math.PI;
+  const hl=new THREE.Vector3(), hr=new THREE.Vector3();
+  $('handL').object3D.getWorldPosition(hl); $('handR').object3D.getWorldPosition(hr);
+  const rel=v=>({x:v.x-p.x,y:v.y,z:v.z-p.z});
+  broadcast({t:'state',name:S.name,color:S.color,equipped:shop.equipped,level:S.level,
+    pos:{x:p.x,y:p.y,z:p.z},rot:yaw,hl:rel(hl),hr:rel(hr)});
+}
+
+/* ---------- Mirror update (reflected avatar) ---------- */
+function mirrorTick(){
+  if(!mirrorAv) return;
+  const p=rig.getAttribute('position');
+  const mz=S.mirror.z;
+  const yaw=(cam.object3D.rotation.y+rig.object3D.rotation.y);
+  mirrorAv.setAttribute('position',p.x+' '+p.y+' '+(2*mz-p.z));
+  mirrorAv.setAttribute('rotation','0 '+((Math.PI-yaw)*180/Math.PI)+' 0');
+  const inVR=$('scene').is('vr-mode');
+  [['handL',mirrorAv.userData.handL],['handR',mirrorAv.userData.handR]].forEach(pair=>{
+    if(!pair[1]) return;
+    if(inVR){
+      const hp=new THREE.Vector3(); $(pair[0]).object3D.getWorldPosition(hp);
+      pair[1].setAttribute('position',(hp.x-p.x)+' '+hp.y+' '+((2*mz-hp.z)-(2*mz-p.z)));
+    }
+  });
+  // rainbow skin animation
+  const skin=itemById(shop.equipped.skin);
+  if(skin&&skin.color==='rainbow'){
+    const c='hsl('+((performance.now()/14)%360)+',100%,60%)';
+    S.color=c;
+    mirrorAv.querySelectorAll('a-sphere,a-cylinder').forEach((e,i)=>{
+      if(i===0||e.tagName==='A-CYLINDER') e.setAttribute('material','color:'+c+'; roughness:0.5');
+    });
+  }
+}
+
+/* ---------- Menu / start / input wiring ---------- */
+function showMenu(pause){
+  $('menu').style.display='flex';
+  if(pause&&S.playing) $('resumeBtn').style.display='block';
+}
+function startGame(){
+  initAudio();
+  S.name=$('nameInput').value.trim()||'Player';
+  $('menu').style.display='none'; $('win').style.display='none';
+  if(!S.playing){
+    S.playing=true; S.startTime=performance.now(); S.elapsed=0;
+    buildLevel(S.level); resetDarkness(); applyEquipped();
+  }
+  updateHUD();
+}
+function wireInput(){
+  window.addEventListener('keydown',e=>{
+    S.keys[e.code]=true;
+    if(e.code==='Space'){ e.preventDefault(); if(S.playing)jump(); }
+    if(e.code==='KeyE'&&S.playing) interact();
+    if(e.code==='KeyK') $('keypad').style.display=
+      $('keypad').style.display==='flex'?'none':'flex';
+    if(e.code==='KeyC'&&S.playing) cycleAvatarColor();
+    if(e.code==='KeyF'&&S.playing){
+      const on=flashlight.getAttribute('light').intensity>0;
+      flashlight.setAttribute('light','type: spot; color: '+
+        ((itemById(shop.equipped.flash)||{}).color||'#fff6d8')+
+        '; intensity: '+(on?0:1.5)+'; distance: 22; angle: 42; penumbra: 0.55; decay: 1.1');
+    }
+    if(/Digit[0-9]/.test(e.code)&&$('keypad').style.display==='flex')
+      pressDigit(e.code.slice(5));
+  });
+  window.addEventListener('keyup',e=>S.keys[e.code]=false);
+  // thumbsticks
+  [['handL','stickL'],['handR','stickR']].forEach(pair=>{
+    $(pair[0]).addEventListener('thumbstickmoved',e=>{
+      S[pair[1]].x=e.detail.x; S[pair[1]].y=e.detail.y;
+    });
+    $(pair[0]).addEventListener('triggerdown',()=>{ if(S.playing)interact(); });
+  });
+  // HTML keypad buttons
+  const keys=$('keys');
+  ['1','2','3','4','5','6','7','8','9','C','0','⏎','🎨'].forEach(d=>{
+    const b=document.createElement('button'); b.textContent=d;
+    if(d==='🎨'){ b.title='Cycle light color'; b.style.gridColumn='span 3';
+      b.textContent='🎨 Light color'; }
+    b.onclick=()=>pressDigit(d); keys.appendChild(b);
+  });
+  $('keypadClose').onclick=()=>$('keypad').style.display='none';
+  $('keypadBtn').onclick=()=>{ initAudio();
+    $('keypad').style.display=$('keypad').style.display==='flex'?'none':'flex'; };
+  $('helpBtn').onclick=()=>showMenu(true);
+  $('soloBtn').onclick=()=>{ S.roomCode=''; startGame(); };
+  $('createBtn').onclick=createRoom;
+  $('joinBtn').onclick=joinRoom;
+  $('resumeBtn').onclick=()=>$('menu').style.display='none';
+  $('restartBtn').onclick=()=>{ S.level=0; S.playing=false; $('win').style.display='none'; startGame(); };
+  $('jumpBtn').addEventListener('touchstart',e=>{e.preventDefault();jump();},{passive:false});
+  $('interactBtn').addEventListener('touchstart',e=>{e.preventDefault();interact();},{passive:false});
+  // mobile joystick
+  const joy=$('joy'), knob=$('joyKnob'); let joyId=null;
+  function joyMove(t){
+    const r=joy.getBoundingClientRect();
+    let dx=(t.clientX-(r.left+r.width/2))/(r.width/2);
+    let dy=(t.clientY-(r.top+r.height/2))/(r.height/2);
+    const l=Math.hypot(dx,dy); if(l>1){dx/=l;dy/=l;}
+    S.joy.x=dx; S.joy.y=dy;
+    knob.style.transform='translate(calc(-50% + '+(dx*34)+'px), calc(-50% + '+(dy*34)+'px))';
+  }
+  joy.addEventListener('touchstart',e=>{e.preventDefault();joyId=e.changedTouches[0].identifier;joyMove(e.changedTouches[0]);},{passive:false});
+  joy.addEventListener('touchmove',e=>{e.preventDefault();
+    for(const t of e.changedTouches) if(t.identifier===joyId) joyMove(t);},{passive:false});
+  const joyEnd=e=>{ for(const t of e.changedTouches) if(t.identifier===joyId){
+    joyId=null; S.joy.x=0; S.joy.y=0; knob.style.transform='translate(-50%,-50%)'; } };
+  joy.addEventListener('touchend',joyEnd); joy.addEventListener('touchcancel',joyEnd);
+}
+
+/* ---------- Lightbucks real-money packs (Stripe links placeholder) ---------- */
+function buildLightbucksPacks(){
+  const panel=document.querySelector('#shopOverlay .panel');
+  if(!panel||$('packsBox')) return;
+  const box=document.createElement('div'); box.id='packsBox';
+  box.innerHTML='<h2>💡 Buy Lightbucks</h2>';
+  const packs=[[500,'$0.99','pack500'],[1200,'$1.99','pack1200'],
+               [3000,'$4.99','pack3000'],[7000,'$9.99','pack7000']];
+  packs.forEach(pk=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(201,180,88,.3)';
+    row.innerHTML='<span>💡 '+pk[0].toLocaleString()+' Lightbucks</span>';
+    const b=document.createElement('button'); b.textContent='Buy '+pk[1];
+    b.style.cssText='padding:9px 14px;border-radius:8px;border:1px solid #c9b458;font-family:inherit;font-weight:bold;cursor:pointer;background:#c9a227;color:#191604';
+    b.onclick=()=>{
+      const link=LIGHTBUCKS_PAYMENT_LINKS[pk[2]];
+      if(!link||link==='#'){
+        toast('💡 Real-money checkout coming soon — connect Stripe to activate.\nEarn Lightbucks free: keycards, lights, levels!');
+      } else { window.open(link,'_blank'); }
+    };
+    row.appendChild(b); box.appendChild(row);
+  });
+  const note=document.createElement('p');
+  note.textContent='Real-money checkout coming soon — connect Stripe to activate. Earned Lightbucks always work free.';
+  box.appendChild(note);
+  panel.insertBefore(box,$('shopClose'));
+}
+
+/* ---------- Main loop component ---------- */
+AFRAME.registerComponent('game-loop',{
+  tick:function(time,dtMs){
+    const dt=Math.min(0.05,(dtMs||16)/1000);
+    // fluorescent flicker
+    S.flicker-=dt;
+    if(S.flicker<=0){
+      S.flicker=0.06+Math.random()*0.5;
+      const fixes=document.querySelectorAll('.lightFix[data-on="1"]');
+      if(fixes.length){
+        const f=fixes[Math.floor(Math.random()*fixes.length)];
+        const hex=LIGHT_COLORS[lightColorIdx].hex;
+        const dim=Math.random()<0.35;
+        f.setAttribute('material','color:'+hex+'; emissive:'+hex+
+          '; emissiveIntensity:'+(dim?0.25:1.6)+'; shader:flat');
+      }
+    }
+    if(!S.playing) return;
+    S.elapsed=(performance.now()-S.startTime)/1000;
+    const t=Math.floor(S.elapsed);
+    $('hudTime').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+    gorillaLocomotion(dt);
+    movePlayer(dt);
+    mirrorTick();
+    netTick(dt);
+  }
+});
+
+/* ---------- Init ---------- */
+buildShopUI();
+buildLightbucksPacks();
+wireInput();
+buildLevel(0);
+resetDarkness();
+applyEquipped();
+updateCoinHUD();
+</script>
+</body>
+</html>
