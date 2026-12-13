@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TechVR0890 — For Kingston</title>
+<meta name="description" content="TechVR0890 app made for Kingston (iPhone 17 Pro edition): watch videos and Shorts, join the fan community and voice channels, call Arya during open hours, and shop trading cards for $2.50 each.">
+<link rel="manifest" href="manifest-techvr0890-kingston.webmanifest">
+<meta name="theme-color" content="#0b0b12">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TechVR0890">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0b0b12; --card: #151522; --card2: #1c1c2e; --border: #2a2a3d;
+    --text: #ffffff; --muted: #b9b9c9; --dim: #7d7d90; --red: #ff3b3b;
+    --green: #1f9d55; --gold: #f5b301;
+  }
+  html, body { background: var(--bg); color: var(--text); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh; max-width: 560px; margin: 0 auto;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky; top: 0; z-index: 20; background: rgba(11,11,18,.94);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  header img { width: 44px; height: 44px; border-radius: 12px; }
+  header .titles { flex: 1; min-width: 0; }
+  header h1 { font-size: 1.25rem; letter-spacing: .4px; line-height: 1.1; }
+  header h1 span { color: var(--red); }
+  header .sub { color: var(--muted); font-size: .8rem; }
+  #installBtn {
+    display: none; background: var(--green); color: #fff; border: none;
+    font-weight: 700; font-size: .85rem; padding: 10px 14px; border-radius: 12px;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  main { padding: 16px; }
+  section.tab { display: none; }
+  section.tab.active { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 1.1rem; margin-bottom: 8px; }
+  .card h3 { font-size: 1rem; margin-bottom: 6px; }
+  .muted { color: var(--muted); line-height: 1.5; font-size: .95rem; }
+  .small { color: var(--dim); font-size: .83rem; line-height: 1.55; }
+  .btn {
+    display: block; width: 100%; text-align: center; margin: 10px 0 0;
+    padding: 14px; border-radius: 14px; text-decoration: none; border: none;
+    font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit;
+  }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.green { background: var(--green); color: #fff; }
+  .btn.dark { background: var(--card2); color: #fff; border: 1px solid var(--border); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.disabled-link { opacity: .45; cursor: not-allowed; pointer-events: none; }
+  .jitsi-box { width: 100%; height: 320px; border-radius: 16px; overflow: hidden; margin-top: 12px; background: #000; }
+  .jitsi-box iframe { width: 100%; height: 100%; border: 0; }
+  .call-stage { margin-top: 14px; }
+  .call-stage .stage-text { font-size: 1.15rem; font-weight: 800; text-align: center; margin: 8px 0; }
+  .incoming-btns { display: flex; gap: 12px; margin-top: 14px; }
+  .incoming-btns .btn { flex: 1; font-size: 1.1rem; padding: 18px 10px; }
+  .channel { text-align: center; padding: 26px 18px; }
+  .channel img { width: 96px; height: 96px; border-radius: 24px; margin-bottom: 12px; }
+  .channel h2 { font-size: 1.7rem; }
+  .channel h2 span { color: var(--red); }
+  .stats { display: flex; justify-content: center; gap: 26px; margin: 14px 0 4px; }
+  .stats div b { display: block; font-size: 1.15rem; }
+  .stats div span { color: var(--dim); font-size: .78rem; }
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
+  .filters button {
+    flex: 1; padding: 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-weight: 700; font-size: .92rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .filters button.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .linkcard { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text); }
+  .linkcard .thumb {
+    width: 64px; height: 64px; flex: 0 0 64px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.7rem;
+    background: linear-gradient(135deg, #2a0e14, #3d1020); border: 1px solid var(--border);
+  }
+  .linkcard .thumb.shorts { background: linear-gradient(135deg, #101a3d, #1c2a66); }
+  .linkcard h3 { margin-bottom: 3px; }
+  .linkcard .go { margin-left: auto; color: var(--red); font-weight: 800; font-size: 1.2rem; }
+  .post .when { color: var(--dim); font-size: .8rem; margin-bottom: 6px; }
+  .like {
+    margin-top: 12px; background: var(--card2); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px;
+    font-weight: 700; cursor: pointer; font-family: inherit; font-size: .9rem;
+  }
+  .like.liked { background: var(--red); border-color: var(--red); color: #fff; }
+  .poll-opt {
+    position: relative; width: 100%; text-align: left; margin-top: 10px;
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 13px 14px; font-size: .98rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; overflow: hidden;
+  }
+  .poll-opt .fill {
+    position: absolute; inset: 0; width: 0; background: rgba(255,59,59,.28);
+    transition: width .5s ease;
+  }
+  .poll-opt .lbl { position: relative; display: flex; justify-content: space-between; }
+  .poll-opt.mine { border-color: var(--red); }
+  .shopbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px 16px; margin-bottom: 14px; position: sticky; top: 76px; z-index: 10;
+  }
+  .shopbar b { font-size: 1.05rem; }
+  .shopbar button {
+    background: var(--red); color: #fff; border: none; border-radius: 12px;
+    padding: 10px 16px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tcard {
+    border-radius: 16px; padding: 14px; border: 1px solid var(--border);
+    background: var(--card); display: flex; flex-direction: column;
+  }
+  .tcard .art {
+    aspect-ratio: 3/4; border-radius: 12px; margin-bottom: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; text-align: center; padding: 10px; border: 2px solid rgba(255,255,255,.14);
+  }
+  .tcard .art .emoji { font-size: 2.6rem; }
+  .tcard .art .aname { font-weight: 900; font-size: .95rem; letter-spacing: .4px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .tcard h3 { font-size: .98rem; }
+  .rarity { font-size: .74rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin: 3px 0 8px; }
+  .r-common { color: #9fb3c8; } .r-rare { color: #4da3ff; }
+  .r-epic { color: #b26bff; } .r-legendary { color: var(--gold); }
+  .price { font-weight: 800; font-size: 1.05rem; margin-top: auto; }
+  .buy {
+    margin-top: 8px; background: var(--red); color: #fff; border: none;
+    border-radius: 11px; padding: 11px; font-weight: 800; cursor: pointer;
+    font-family: inherit; width: 100%;
+  }
+  .cartline { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .cartline .nm { flex: 1; }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card2); color: #fff; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; padding-top: 14px; }
+  .note {
+    display: none; margin-top: 12px; background: rgba(245,179,1,.12);
+    border: 1px solid rgba(245,179,1,.45); color: #ffd968;
+    border-radius: 12px; padding: 12px 14px; font-size: .92rem; line-height: 1.5;
+  }
+  .perm { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .perm:last-of-type { border-bottom: none; }
+  .perm .ic { font-size: 1.5rem; width: 38px; text-align: center; }
+  .perm .tx { flex: 1; }
+  .perm .tx b { display: block; }
+  .perm button {
+    background: var(--card2); color: #fff; border: 1px solid var(--border);
+    border-radius: 11px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .perm button.done { background: var(--green); border-color: var(--green); }
+  #mediaPreview { display: none; max-width: 100%; border-radius: 12px; margin-top: 12px; }
+  .chan { display: flex; align-items: center; gap: 12px; }
+  .chan .hash { font-size: 1.4rem; color: var(--dim); font-weight: 900; }
+  .chan .tx { flex: 1; }
+  .chan button {
+    background: var(--green); color: #fff; border: none; border-radius: 11px;
+    padding: 11px 18px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .chan button.leave { background: var(--red); }
+  .chan button:disabled { background: var(--card2); color: var(--dim); cursor: not-allowed; }
+  .meterwrap { display: none; margin-top: 14px; }
+  .meter { height: 14px; background: var(--card2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .meter > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition: width .06s linear; }
+  .status { display: inline-block; padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: .82rem; }
+  .status.open { background: rgba(31,157,85,.18); color: #3ddc84; border: 1px solid var(--green); }
+  .status.closed { background: rgba(255,59,59,.14); color: #ff7b7b; border: 1px solid var(--red); }
+  nav {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 30;
+    width: 100%; max-width: 560px; background: rgba(15,15,24,.97);
+    border-top: 1px solid var(--border); display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex: 1; min-width: 0; background: none; border: none; color: var(--dim); cursor: pointer;
+    padding: 8px 1px 6px; font-family: inherit; font-size: .6rem; font-weight: 700;
+    line-height: 1.15; overflow-wrap: break-word;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
+  }
+  nav button .ic { font-size: 1.15rem; line-height: 1; }
+  .dev-lock { text-align: center; padding: 34px 22px; }
+  .dev-lock .lockic { font-size: 3rem; line-height: 1; margin-bottom: 12px; }
+  .dev-lock input {
+    width: 100%; max-width: 260px; margin: 16px auto 4px; display: block;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+    color: var(--text); font-family: inherit; font-size: 1.4rem; font-weight: 800;
+    letter-spacing: .35em; text-align: center; padding: 14px 10px; outline: none;
+  }
+  .dev-lock input:focus { border-color: var(--red); }
+  .dev-error { color: #ff7b7b; font-weight: 800; min-height: 1.4em; margin-top: 8px; }
+  .dev-lock .btn { max-width: 260px; margin-left: auto; margin-right: auto; }
+  .dev-grid { display: grid; gap: 12px; }
+  .dev-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dev-item .k { color: var(--dim); font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .dev-item .v { font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+  .dev-item a.v { color: var(--red); text-decoration: none; }
+  #announceBanner {
+    display: none; max-width: 560px; margin: 12px auto 0; width: calc(100% - 28px);
+    background: var(--red); color: #fff; font-weight: 800; text-align: center;
+    padding: 13px 18px; border-radius: 16px; line-height: 1.45; overflow-wrap: anywhere;
+  }
+  .text-status { font-weight: 800; margin: 10px 0 2px; }
+  .text-status.open { color: #3ddc84; }
+  .text-status.closed { color: #ff7b7b; }
+  .seg { display: flex; gap: 8px; margin-top: 12px; }
+  .seg button {
+    flex: 1; padding: 12px 4px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--muted); font-weight: 800; font-family: inherit;
+    font-size: .9rem; cursor: pointer;
+  }
+  .seg button.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .dev-field { margin-top: 16px; }
+  .dev-field label { display: block; font-weight: 800; margin-bottom: 8px; }
+  .dev-field input[type="text"], .dev-field input[type="number"] {
+    width: 100%; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text); font-family: inherit; font-size: 1rem;
+    padding: 13px 14px; outline: none;
+  }
+  .dev-field input:focus { border-color: var(--red); }
+  .dev-field input[type="color"] {
+    width: 100%; height: 52px; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 6px; cursor: pointer;
+  }
+  .dev-field textarea {
+    width: 100%; min-height: 96px; resize: vertical;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); font-family: inherit; font-size: 1rem; padding: 13px 14px; outline: none;
+  }
+  .dev-field textarea:focus { border-color: var(--red); }
+  #settingsCode {
+    width: 100%; min-height: 110px; margin-top: 12px; resize: vertical;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--muted); font-family: monospace; font-size: .82rem; padding: 12px; outline: none;
+  }
+  nav button.on { color: var(--red); }
+  nav .badge {
+    position: absolute; top: 4px; right: calc(50% - 22px); background: var(--red);
+    color: #fff; font-size: .65rem; font-weight: 800; min-width: 18px; height: 18px;
+    border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 5px;
+  }
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+    bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 40;
+    background: #23233a; border: 1px solid var(--border); color: #fff;
+    padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: .92rem;
+    opacity: 0; pointer-events: none; transition: all .25s ease; max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  ul.plain { list-style: none; }
+  ul.plain li { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+  ul.plain li:last-child { border-bottom: none; }
+  .soon { color: var(--gold); font-weight: 800; font-size: .82rem; white-space: nowrap; }
+
+  /* hotline */
+  nav button { font-size: .55rem; }
+  nav button .ic { font-size: 1.05rem; }
+  .hotline-number { font-size: 1.25rem; font-weight: 900; letter-spacing: .03em; margin: 8px 0 4px; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .keypad button { aspect-ratio: 1.25; border-radius: 18px; border: 1px solid var(--border); background: var(--card2); color: #fff; font-family: inherit; cursor: pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:8px 4px; }
+  .keypad button:active { background: var(--red); }
+  .keypad .digit { font-size: 1.7rem; font-weight: 900; line-height:1; }
+  .keypad .klbl { font-size: .68rem; font-weight: 700; color: var(--muted); text-align:center; line-height:1.2; }
+  .keypad button:active .klbl { color:#fff; }
+  .hotline-panel { display:none; margin-top:16px; }
+  .hotline-panel.show { display:block; }
+  .hotline-panel input[type="text"], .hotline-panel textarea { width:100%; background:var(--card2); border:1px solid var(--border); border-radius:12px; color:var(--text); font-family:inherit; font-size:1rem; padding:13px 14px; outline:none; }
+  .hotline-panel textarea { min-height:90px; resize:vertical; }
+  .song-result { display:flex; gap:12px; align-items:center; width:100%; text-align:left; margin-top:10px; background:var(--card2); border:1px solid var(--border); border-radius:14px; padding:10px; color:var(--text); font-family:inherit; cursor:pointer; }
+  .song-result img { width:54px; height:54px; border-radius:10px; flex:none; }
+  .song-result b { display:block; }
+  .song-result span { color:var(--muted); font-size:.88rem; }
+  #hotlineAudio { width:100%; margin-top:14px; display:none; }
+  .now-playing { font-weight:800; margin-top:14px; display:none; }
+
+/* iPhone 17 Pro: Dynamic Island / home-indicator safe areas, large display, 120Hz-friendly motion */
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
+body{max-width:620px;padding-left:var(--sal);padding-right:var(--sar);padding-bottom:calc(84px + max(var(--sab),8px))}
+header{padding-top:calc(max(var(--sat),14px) + 10px)}
+nav{padding-bottom:max(var(--sab),6px)}
+main{padding:18px}
+.card{border-radius:22px}
+.kingston-card{background:linear-gradient(135deg,#2a0e14,#151522 55%,#101a3d);border-color:#4a2a3d}
+.kingston-card h2{font-size:1.45rem}
+section.tab.active{animation:fade .28s cubic-bezier(.2,.8,.2,1)}
+.btn,.like,.buy,.filters button,nav button{transition:transform .16s cubic-bezier(.2,.8,.2,1),opacity .16s ease;will-change:transform}
+.btn:active,.like:active,.buy:active,nav button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){section.tab.active{animation:none}.btn,.like,.buy,nav button{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="icon-512.png" alt="TechVR0890 logo">
+  <div class="titles">
+    <h1>Tech<span>VR</span>0890</h1>
+    <div class="sub">👑 For Kingston · iPhone 17 Pro Edition</div>
+  </div>
+  <button id="installBtn">⬇️ Install</button>
+</header>
+
+<div id="announceBanner" role="status"></div>
+
+<main>
+
+  <!-- ============ WATCH ============ -->
+  <section class="tab active" id="tab-watch">
+    <div class="card kingston-card">
+      <h2 id="kingstonGreeting">Welcome, Kingston 👑</h2>
+      <p class="muted">Your TechVR0890 app — made for your iPhone 17 Pro. Watch, community, shop, voice, hotline, all in one place.</p>
+      <p class="small" id="kingstonClock">Texas time</p>
+    </div>
+    <div class="card channel">
+      <img src="icon-512.png" alt="TechVR0890 channel logo">
+      <h2>Tech<span>VR</span>0890</h2>
+      <p class="muted">Tech vr · @techvr0890</p>
+      <div class="stats">
+        <div><b>106</b><span>Subscribers</span></div>
+        <div><b>153</b><span>Videos</span></div>
+        <div><b>54</b><span>Shorts</span></div>
+      </div>
+      <a class="btn red" href="https://www.youtube.com/@techvr0890?sub_confirmation=1" target="_blank" rel="noopener">🔔 Subscribe on YouTube</a>
+      <a class="btn dark" href="https://www.youtube.com/@techvr0890" target="_blank" rel="noopener">▶️ Open the Channel</a>
+    </div>
+
+    <div class="filters" role="tablist" aria-label="Watch filter">
+      <button data-filter="all" class="on">All</button>
+      <button data-filter="videos">Videos</button>
+      <button data-filter="shorts">Shorts</button>
+    </div>
+
+    <a class="card linkcard" data-kind="videos" href="https://www.youtube.com/@techvr0890/videos" target="_blank" rel="noopener">
+      <div class="thumb">🎬</div>
+      <div><h3>Latest Videos</h3><p class="muted">Gaming, VR and more — full videos</p></div>
+      <div class="go">›</div>
+    </a>
+    <a class="card linkcard" data-kind="shorts" href="https://www.youtube.com/@techvr0890/shorts" target="_blank" rel="noopener">
+      <div class="thumb shorts">⚡</div>
+      <div><h3>Shorts</h3><p class="muted">Quick clips, edits and funny moments</p></div>
+      <div class="go">›</div>
+    </a>
+    <a class="card linkcard" data-kind="videos" href="https://www.youtube.com/@techvr0890" target="_blank" rel="noopener">
+      <div class="thumb">🏠</div>
+      <div><h3>Channel Home</h3><p class="muted">Everything TechVR0890 in one place</p></div>
+      <div class="go">›</div>
+    </a>
+    <p class="small" style="text-align:center">Videos open in YouTube. Install this app to your home screen for one-tap access — see the Install tab.</p>
+  </section>
+
+  <!-- ============ COMMUNITY ============ -->
+  <section class="tab" id="tab-community">
+    <p class="text-status open" id="textStatusCommunity">💬 Texting: Open</p>
+    <div class="card post">
+      <div class="when">📌 Pinned · Welcome</div>
+      <h3>Welcome to the TechVR0890 fan community! 🎉</h3>
+      <p class="muted">This is the official home for fans — updates, polls, voice channels and the trading card shop, all in one app. Thanks for being here, twin!</p>
+      <button class="like" data-like="welcome">❤️ <span>Like</span></button>
+    </div>
+
+    <div class="card post">
+      <div class="when">🎵 Music update</div>
+      <h3>New song: “Christmas - Bandari” 🎄</h3>
+      <p class="muted">My Persian Bandari Christmas song is submitted and in review on Radio Javan, and heading to Spotify too. Stay tuned — I'll post the link here when it's live!</p>
+      <button class="like" data-like="bandari">❤️ <span>Like</span></button>
+    </div>
+
+    <div class="card post">
+      <div class="when">📱 App launch</div>
+      <h3>The TechVR0890 app is LIVE! 🔥</h3>
+      <p class="muted">You're using it right now. Add it to your home screen from the Install tab, join a voice channel, and grab a trading card from the shop for <span id="priceLaunch">$2.50</span>.</p>
+      <button class="like" data-like="launch">❤️ <span>Like</span></button>
+    </div>
+
+    <div class="card">
+      <h2>🗳️ Fan Poll</h2>
+      <p class="muted">What should my next video be?</p>
+      <div id="poll"></div>
+      <p class="small" id="pollNote" style="margin-top:10px">Tap an option to vote.</p>
+    </div>
+  </section>
+
+  <!-- ============ SHOP ============ -->
+  <section class="tab" id="tab-shop">
+    <div class="shopbar">
+      <div><b>🃏 Trading Cards</b><div class="small" id="priceEachTop">$2.50 each</div></div>
+      <button id="cartBtn">🛒 Cart (<span id="cartCount">0</span>) · $<span id="cartTotalBar">0.00</span></button>
+    </div>
+    <div class="grid" id="cardGrid"></div>
+
+    <div class="card" id="cartCard" style="margin-top:14px; display:none">
+      <h2>🛒 Your Cart</h2>
+      <div id="cartLines"></div>
+      <div class="total"><span>Total</span><span>$<span id="cartTotal">0.00</span></span></div>
+      <button class="btn red" id="checkoutBtn">Checkout</button>
+      <div class="note" id="checkoutNote">Checkout is coming soon! 💳 We're setting up payments so you can really buy your cards. Your cart is saved on this device.</div>
+    </div>
+    <p class="small" style="text-align:center" id="priceEachBottom">Every card is $2.50. Collect them all!</p>
+  </section>
+
+  <!-- ============ VOICE ============ -->
+  <section class="tab" id="tab-voice">
+    <div class="card">
+      <h2>🔐 Permissions</h2>
+      <p class="muted">Allow all three to join voice channels and talk with other fans and me.</p>
+      <div class="perm">
+        <div class="ic">🔔</div>
+        <div class="tx"><b>Notifications</b><span class="small">Get updates when I post or go live</span></div>
+        <button id="permNotif">Allow</button>
+      </div>
+      <div class="perm">
+        <div class="ic">🖼️</div>
+        <div class="tx"><b>Media &amp; Gallery</b><span class="small">Share photos and videos</span></div>
+        <button id="permMedia">Allow</button>
+      </div>
+      <input type="file" id="mediaInput" accept="image/*,video/*" hidden>
+      <img id="mediaPreview" alt="Your selected media preview">
+      <div class="perm">
+        <div class="ic">🎤</div>
+        <div class="tx"><b>Microphone</b><span class="small">Talk in voice channels</span></div>
+        <button id="permMic">Allow</button>
+      </div>
+      <p class="small" id="permNote" style="margin-top:10px">Voice channels unlock when all three are allowed.</p>
+    </div>
+
+    <div class="card">
+      <h2>🎙️ Voice Channels</h2>
+      <div id="channels"></div>
+      <div class="meterwrap" id="meterWrap">
+        <p class="small" style="margin-bottom:6px">🎤 Your mic level — say something!</p>
+        <div class="meter"><div id="meterBar"></div></div>
+      </div>
+      <p class="small" style="margin-top:12px">Live fan-to-fan audio is rolling out — joining turns your mic on and shows your level here.</p>
+    </div>
+
+    <div class="card" id="callCard">
+      <h2>📞 Call Arya</h2>
+      <p style="margin:8px 0"><span class="status closed" id="callStatus">Checking hours…</span></p>
+      <p class="muted" id="callInfo">Call hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago)</p>
+      <p class="text-status open" id="textStatusVoice">💬 Texting: Open</p>
+      <button class="btn green" id="callBtn" disabled>📞 Call Arya</button>
+      <p class="small" style="margin-top:10px">In-app call — Arya answers here during open hours.</p>
+      <div class="call-stage" id="callStage" style="display:none">
+        <p class="stage-text" id="callStageText">Calling Arya…</p>
+        <div class="jitsi-box" id="jitsiFan"></div>
+        <button class="btn green" id="callUnmuteBtn" style="display:none;margin-top:12px">🎤 Unmute</button>
+        <button class="btn red" id="callCancelBtn" style="margin-top:10px">✖️ Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INSTALL ============ -->
+  <section class="tab" id="tab-install">
+    <div class="card" style="text-align:center">
+      <img src="icon-512.png" alt="TechVR0890 app icon" style="width:96px;height:96px;border-radius:24px;margin-bottom:12px">
+      <h2>Kingston's TechVR0890 App 📲</h2>
+      <p class="muted">This website IS the app. Install it to your home screen and it opens full-screen like a real app — free forever.</p>
+      <a class="btn green" style="text-decoration:none" href="TechVR0890-Kingston-iPhone.mobileconfig">🍎 Install on iPhone 17 Pro (profile)</a>
+      <button class="btn dark" id="installBtn2">⬇️ Install App</button>
+      <a class="btn" style="display:block;text-align:center;text-decoration:none;background:#23233a;color:#fff;border:1px solid #34344f" href="TechVR0890.apk" download>🤖 Download Android APK</a>
+      <p class="small" id="installHint" style="margin-top:10px">If the install button doesn't pop up, use the steps below.</p>
+    </div>
+
+    <div class="card">
+      <h3>🤖 Android (Chrome)</h3>
+      <p class="muted">1. Tap the <b>Install App</b> button above, or<br>
+      2. Tap the Chrome menu <b>⋮</b> → <b>Add to Home screen</b> / <b>Install app</b>, then tap <b>Install</b>.</p>
+    </div>
+    <div class="card">
+      <h3>🍎 Kingston's iPhone 17 Pro (Safari)</h3>
+      <p class="muted">1. Tap the <b>Share</b> button ⬆️ at the bottom of Safari.<br>
+      2. Scroll down and tap <b>Add to Home Screen</b>.<br>
+      3. Tap <b>Add</b> — the TechVR0890 app is now on your home screen.</p>
+    </div>
+
+    <div class="card">
+      <h2>🏪 Coming to the Stores</h2>
+      <p class="muted">The app is launching free on these stores soon:</p>
+      <ul class="plain">
+        <li><span>📦 Amazon Appstore</span><span class="soon">COMING SOON</span></li>
+        <li><span>🌌 Samsung Galaxy Store</span><span class="soon">COMING SOON</span></li>
+        <li><span>🌺 Huawei AppGallery</span><span class="soon">COMING SOON</span></li>
+        <li><span>🪟 Microsoft Store</span><span class="soon">COMING SOON</span></li>
+      </ul>
+      <p class="small" style="margin-top:10px">Until then, the home-screen install above is the fastest way in.</p>
+    </div>
+  </section>
+
+
+  <!-- ============ MUSIC HOTLINE ============ -->
+  <section class="tab" id="tab-hotline">
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.6rem;line-height:1;margin-bottom:8px">📞</div>
+      <h2>Tech VR Music Hotline</h2>
+      <p class="hotline-number">Hotline number: 254-588-4107</p>
+      <p><span class="status open">🟢 Open — free</span></p>
+      <p class="muted" style="margin-top:10px">Call the hotline right here in the app. Press 1, 2, 3 or 4 — press 3 to play ANY song, just say its name!</p>
+      <button class="btn green" id="hotlineCallBtn" style="margin-top:14px">📞 Call Hotline</button>
+      <p class="small" id="hotlinePressCount" style="margin-top:10px"></p>
+    </div>
+    <div class="card">
+      <div class="keypad" role="group" aria-label="Hotline keypad">
+        <button data-hotkey="1"><span class="digit">1</span><span class="klbl">Christmas Bandari</span></button>
+        <button data-hotkey="2"><span class="digit">2</span><span class="klbl">Sunlight</span></button>
+        <button data-hotkey="3"><span class="digit">3</span><span class="klbl">Any song 🎵</span></button>
+        <button data-hotkey="4"><span class="digit">4</span><span class="klbl">Message Arya</span></button>
+        <button data-hotkey="0"><span class="digit">0</span><span class="klbl">Hear menu</span></button>
+        <button data-hotkey="stop"><span class="digit">⏹️</span><span class="klbl">Stop</span></button>
+      </div>
+      <p class="now-playing" id="hotlineNowPlaying"></p>
+      <audio id="hotlineAudio" controls preload="none"></audio>
+      <button class="btn red" id="hotlineStopBtn" style="display:none;margin-top:12px">⏹️ Stop</button>
+
+      <div class="hotline-panel" id="hotlineAnySong">
+        <h3>🎵 Play any song</h3>
+        <p class="muted" style="margin:6px 0 12px">Say or type any song name and the hotline will play it.</p>
+        <input type="text" id="hotlineSongInput" placeholder="Type a song name…" autocomplete="off">
+        <button class="btn green" id="hotlineSayBtn" style="margin-top:10px">🎙️ Say it</button>
+        <button class="btn red" id="hotlineSearchBtn" style="margin-top:10px">▶️ Play song</button>
+        <p class="small" id="hotlineVoiceNote" style="margin-top:10px"></p>
+        <div id="hotlineResults"></div>
+      </div>
+
+      <div class="hotline-panel" id="hotlineMessagePanel">
+        <h3>💬 Leave a message for Arya</h3>
+        <textarea id="hotlineMessageInput" placeholder="Type your message…" style="margin-top:10px"></textarea>
+        <button class="btn green" id="hotlineSaveMsgBtn" style="margin-top:10px">💾 Save message</button>
+        <p class="small" id="hotlineMsgConfirm" style="margin-top:10px"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEVELOPERS ONLY ============ -->
+  <section class="tab" id="tab-dev">
+    <div class="card dev-lock" id="devLock">
+      <div class="lockic">🔐</div>
+      <h2>Developers Only</h2>
+      <p class="muted">Enter password</p>
+      <input type="password" id="devPassword" inputmode="numeric" autocomplete="off"
+             aria-label="Developer password" placeholder="••••">
+      <p class="dev-error" id="devError" role="alert"></p>
+      <button class="btn red" id="devUnlock">Unlock</button>
+    </div>
+
+    <div id="devContent" style="display:none">
+      <div class="card" style="text-align:center">
+        <div class="lockic" style="font-size:2.4rem;line-height:1;margin-bottom:10px">🛠️</div>
+        <h2>Developer Section</h2>
+        <p class="muted">Welcome back, Arya</p>
+      </div>
+      <div class="card">
+        <h2>📞 Open to Call</h2>
+        <p class="muted">Auto follows your call hours. Open now / Closed overrides them on this device.</p>
+        <div class="seg" id="callModeSeg" role="group" aria-label="Open to call">
+          <button data-callmode="auto">Auto</button>
+          <button data-callmode="open">Open now</button>
+          <button data-callmode="closed">Closed</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📲 Answer Fan Calls</h2>
+        <p class="muted">Turn on waiting mode and you'll get an incoming-call screen here when a fan calls.</p>
+        <button class="btn green" id="answerToggle" style="margin-top:12px">🟢 Start waiting for calls</button>
+        <div class="call-stage" id="answerStage" style="display:none">
+          <p class="stage-text" id="answerStageText">Waiting for fan calls…</p>
+          <div class="incoming-btns" id="incomingUI" style="display:none">
+            <button class="btn green" id="acceptCallBtn">✅ Accept</button>
+            <button class="btn red" id="declineCallBtn">❌ Decline</button>
+          </div>
+          <div class="jitsi-box" id="jitsiArya"></div>
+          <button class="btn red" id="answerHangupBtn" style="display:none;margin-top:12px">📴 Hang up</button>
+        </div>
+        <p class="small" id="answerNote" style="margin-top:10px"></p>
+      </div>
+
+      <div class="card">
+        <h2>💬 Open to Text</h2>
+        <p class="muted">Shows fans whether texting is open or closed on this device.</p>
+        <div class="seg" id="textOpenSeg" role="group" aria-label="Open to text">
+          <button data-textopen="true">On</button>
+          <button data-textopen="false">Off</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎨 Customize Website</h2>
+        <div class="dev-field">
+          <label for="devAnnouncement">Announcement banner</label>
+          <input type="text" id="devAnnouncement" maxlength="180" placeholder="Type an announcement… (blank = hidden)">
+        </div>
+        <div class="dev-field">
+          <label for="devAccent">Accent color</label>
+          <input type="color" id="devAccent" value="#ff3b3b">
+        </div>
+        <div class="dev-field">
+          <label for="devCardPrice">Trading card price ($)</label>
+          <input type="number" id="devCardPrice" min="0" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💾 Settings Code</h2>
+        <p class="muted">Settings save on this device. Copy the code and send it to Muse to publish them for all fans.</p>
+        <textarea id="settingsCode" readonly aria-label="Settings code"></textarea>
+        <button class="btn green" id="copySettingsBtn" style="margin-top:12px">📋 Copy settings code</button>
+        <button class="btn dark" id="resetSettingsBtn" style="margin-top:10px">↩️ Reset settings</button>
+      </div>
+
+      <div class="card">
+        <h2>▶️ Post to YouTube</h2>
+        <div class="dev-field">
+          <label for="ytTitle">Video title</label>
+          <input type="text" id="ytTitle" maxlength="100" placeholder="Type your video title…">
+        </div>
+        <div class="dev-field">
+          <label for="ytDescription">Description</label>
+          <textarea id="ytDescription" placeholder="Type your video description…"></textarea>
+        </div>
+        <button class="btn green" id="copyYtBtn" style="margin-top:14px">📋 Copy title + description</button>
+        <a class="btn red" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="https://www.youtube.com/upload" target="_blank" rel="noopener">⬆️ Upload video</a>
+        <a class="btn dark" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="https://studio.youtube.com" target="_blank" rel="noopener">🎬 YouTube Studio</a>
+        <p class="small" style="margin-top:12px">Tap Upload, pick your video, paste the title and description.</p>
+      </div>
+
+
+      <div class="card">
+        <h2>📞 Hotline Messages</h2>
+        <p class="muted">Messages fans left on the Music Hotline (this device).</p>
+        <ul class="plain" id="hotlineDevMessages" style="margin-top:8px"></ul>
+        <button class="btn dark" id="hotlineCopyMsgsBtn" style="margin-top:12px">📋 Copy messages</button>
+      </div>
+
+      <div class="dev-grid">
+        <div class="card dev-item">
+          <span class="k">Website</span>
+          <a class="v" href="https://techvr0890.github.io" target="_blank" rel="noopener">techvr0890.github.io</a>
+        </div>
+        <div class="card dev-item">
+          <span class="k">App package</span>
+          <span class="v">io.github.techvr0890.twa v1.0.0</span>
+        </div>
+        <div class="card dev-item">
+          <span class="k">Android APK</span>
+          <a class="v" href="TechVR0890.apk" download>Download TechVR0890.apk</a>
+        </div>
+        <div class="card dev-item">
+          <span class="k">YouTube</span>
+          <a class="v" href="https://www.youtube.com/@techvr0890" target="_blank" rel="noopener">@techvr0890</a>
+        </div>
+        <div class="card" style="text-align:center">
+          <p class="muted">Tell Muse what developer tools you want here.</p>
+        </div>
+        <button class="btn dark" id="devLockBtn">🔒 Lock</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav aria-label="App tabs">
+  <button data-tab="watch" class="on"><span class="ic">🎬</span>Watch</button>
+  <button data-tab="community"><span class="ic">👥</span>Community</button>
+  <button data-tab="shop"><span class="ic">🃏</span>Shop<span class="badge" id="navBadge">0</span></button>
+  <button data-tab="voice"><span class="ic">🎙️</span>Voice</button>
+  <button data-tab="install"><span class="ic">📲</span>Install</button>
+  <button data-tab="hotline"><span class="ic">📞</span>Hotline</button>
+  <button data-tab="dev"><span class="ic">🔐</span>Developers Only</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('techvr0890-kingston:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('techvr0890-kingston:' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- developer settings (saved on this device) ---------- */
+  var DEV_DEFAULTS = { callMode: 'auto', textOpen: true, announcement: '', accent: '#ff3b3b', cardPrice: 2.50 };
+  function sanitizeSettings(raw) {
+    var out = {
+      callMode: DEV_DEFAULTS.callMode, textOpen: DEV_DEFAULTS.textOpen,
+      announcement: DEV_DEFAULTS.announcement, accent: DEV_DEFAULTS.accent,
+      cardPrice: DEV_DEFAULTS.cardPrice
+    };
+    if (raw && typeof raw === 'object') {
+      if (raw.callMode === 'auto' || raw.callMode === 'open' || raw.callMode === 'closed') out.callMode = raw.callMode;
+      if (typeof raw.textOpen === 'boolean') out.textOpen = raw.textOpen;
+      if (typeof raw.announcement === 'string') out.announcement = raw.announcement.slice(0, 180);
+      if (typeof raw.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.accent)) out.accent = raw.accent;
+      var pr = parseFloat(raw.cardPrice);
+      if (isFinite(pr) && pr >= 0 && pr <= 9999) out.cardPrice = Math.round(pr * 100) / 100;
+    }
+    return out;
+  }
+  var devSettings = sanitizeSettings(store.get('devSettings', null));
+  function saveDevSettings() { store.set('devSettings', devSettings); }
+  function applyLook() {
+    document.documentElement.style.setProperty('--red', devSettings.accent);
+    var banner = $('#announceBanner');
+    var text = (devSettings.announcement || '').trim();
+    banner.textContent = text;
+    banner.style.display = text ? 'block' : 'none';
+  }
+  applyLook();
+
+  /* ---------- service worker + install ---------- */
+  /* no SW in Kingston edition (root scope belongs to main app) */
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    $('#installBtn').style.display = 'block';
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    $('#installBtn').style.display = 'none';
+    toast('🎉 TechVR0890 installed! Check your home screen.');
+  });
+  function doInstall() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function (choice) {
+        if (choice && choice.outcome === 'accepted') toast('⬇️ Installing TechVR0890…');
+        deferredPrompt = null;
+        $('#installBtn').style.display = 'none';
+      });
+    } else {
+      toast('Use the steps below: browser menu → Add to Home Screen 📲');
+      switchTab('install');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+  $('#installBtn').addEventListener('click', doInstall);
+  $('#installBtn2').addEventListener('click', doInstall);
+
+  /* ---------- tabs ---------- */
+  function switchTab(name) {
+    if (name !== 'hotline' && typeof stopHotline === 'function') stopHotline();
+    $$('section.tab').forEach(function (s) { s.classList.toggle('active', s.id === 'tab-' + name); });
+    $$('nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+  }
+  $$('nav button').forEach(function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); window.scrollTo(0, 0); });
+  });
+
+  /* ---------- watch filters ---------- */
+  $$('.filters button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('.filters button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      var f = b.getAttribute('data-filter');
+      $$('.linkcard').forEach(function (c) {
+        c.style.display = (f === 'all' || c.getAttribute('data-kind') === f) ? 'flex' : 'none';
+      });
+    });
+  });
+
+  /* ---------- community likes ---------- */
+  var likes = store.get('likes', {});
+  $$('[data-like]').forEach(function (btn) {
+    var id = btn.getAttribute('data-like');
+    function paint() {
+      var on = !!likes[id];
+      btn.classList.toggle('liked', on);
+      btn.querySelector('span').textContent = on ? 'Liked!' : 'Like';
+    }
+    paint();
+    btn.addEventListener('click', function () {
+      likes[id] = !likes[id];
+      store.set('likes', likes);
+      paint();
+      if (likes[id]) toast('❤️ Thanks for the love!');
+    });
+  });
+
+  /* ---------- poll ---------- */
+  var POLL = [
+    { id: 'vr', label: '🥽 VR gameplay', base: 42 },
+    { id: 'mc', label: '⛏️ Minecraft', base: 35 },
+    { id: 'rb', label: '🧱 Roblox', base: 28 },
+    { id: 'cards', label: '🃏 Trading card opening', base: 19 }
+  ];
+  var myVote = store.get('pollVote', null);
+  function renderPoll() {
+    var wrap = $('#poll');
+    wrap.innerHTML = '';
+    var total = POLL.reduce(function (a, o) { return a + o.base + (myVote === o.id ? 1 : 0); }, 0);
+    POLL.forEach(function (o) {
+      var votes = o.base + (myVote === o.id ? 1 : 0);
+      var pct = myVote ? Math.round(votes / total * 100) : 0;
+      var btn = document.createElement('button');
+      btn.className = 'poll-opt' + (myVote === o.id ? ' mine' : '');
+      btn.innerHTML = '<span class="fill" style="width:' + pct + '%"></span>' +
+        '<span class="lbl"><span>' + o.label + (myVote === o.id ? ' ✓' : '') + '</span>' +
+        (myVote ? '<span>' + pct + '%</span>' : '') + '</span>';
+      btn.addEventListener('click', function () {
+        myVote = o.id;
+        store.set('pollVote', myVote);
+        renderPoll();
+        toast('🗳️ Vote counted!');
+      });
+      wrap.appendChild(btn);
+    });
+    $('#pollNote').textContent = myVote
+      ? 'You voted! Tap another option to change your vote.'
+      : 'Tap an option to vote.';
+  }
+  renderPoll();
+
+  /* ---------- shop ---------- */
+  var PRICE = devSettings.cardPrice;
+  function fmtPrice() { return '$' + PRICE.toFixed(2); }
+  var CARDS = [
+    { id: 'vr-hero', name: 'VR Hero Arya', rarity: 'Legendary', rclass: 'r-legendary', emoji: '🥽', bg: 'linear-gradient(150deg,#3d2b00,#8a6200 55%,#f5b301)' },
+    { id: 'gorilla', name: 'Gorilla Tag King', rarity: 'Epic', rclass: 'r-epic', emoji: '🦍', bg: 'linear-gradient(150deg,#241040,#5b2ea6 60%,#b26bff)' },
+    { id: 'minecraft', name: 'Minecraft Miner', rarity: 'Rare', rclass: 'r-rare', emoji: '⛏️', bg: 'linear-gradient(150deg,#0a2a12,#1f7a3d 60%,#3ddc84)' },
+    { id: 'roblox', name: 'Roblox Racer', rarity: 'Rare', rclass: 'r-rare', emoji: '🏎️', bg: 'linear-gradient(150deg,#0a1c3d,#1c4fa0 60%,#4da3ff)' },
+    { id: 'bandari', name: 'Bandari Beat', rarity: 'Epic', rclass: 'r-epic', emoji: '🎵', bg: 'linear-gradient(150deg,#3d0a24,#a01c5c 60%,#ff5ca8)' },
+    { id: 'hotline', name: 'Music Hotline', rarity: 'Common', rclass: 'r-common', emoji: '📞', bg: 'linear-gradient(150deg,#14202e,#2c4a66 60%,#6fa8c9)' },
+    { id: 'bike', name: 'Night Ride', rarity: 'Common', rclass: 'r-common', emoji: '🏍️', bg: 'linear-gradient(150deg,#101018,#33334d 60%,#7d7d90)' },
+    { id: 'champion', name: 'Champion 0890', rarity: 'Legendary', rclass: 'r-legendary', emoji: '🏆', bg: 'linear-gradient(150deg,#3d0a0a,#a01c1c 60%,#ff3b3b)' }
+  ];
+  var cart = store.get('cart', {});
+  var grid = $('#cardGrid');
+  CARDS.forEach(function (c) {
+    var el = document.createElement('div');
+    el.className = 'tcard';
+    el.innerHTML =
+      '<div class="art" style="background:' + c.bg + '">' +
+        '<div class="emoji">' + c.emoji + '</div>' +
+        '<div class="aname">' + c.name.toUpperCase() + '</div>' +
+        '<div style="font-size:.72rem;font-weight:800;letter-spacing:1px">TechVR0890</div>' +
+      '</div>' +
+      '<h3>' + c.name + '</h3>' +
+      '<div class="rarity ' + c.rclass + '">★ ' + c.rarity + '</div>' +
+      '<div class="price">' + fmtPrice() + '</div>' +
+      '<button class="buy">Buy — ' + fmtPrice() + '</button>';
+    el.querySelector('.buy').addEventListener('click', function () {
+      cart[c.id] = (cart[c.id] || 0) + 1;
+      store.set('cart', cart);
+      renderCart();
+      toast('🃏 ' + c.name + ' added — ' + fmtPrice());
+    });
+    grid.appendChild(el);
+  });
+  function cartCount() {
+    return Object.keys(cart).reduce(function (a, k) { return a + cart[k]; }, 0);
+  }
+  function renderCart() {
+    var n = cartCount();
+    var total = (n * PRICE).toFixed(2);
+    $('#cartCount').textContent = n;
+    $('#cartTotalBar').textContent = total;
+    $('#cartTotal').textContent = total;
+    var badge = $('#navBadge');
+    badge.textContent = n;
+    badge.style.display = n > 0 ? 'flex' : 'none';
+    var lines = $('#cartLines');
+    lines.innerHTML = '';
+    if (n === 0) {
+      lines.innerHTML = '<p class="muted">Your cart is empty. Grab a card above!</p>';
+      return;
+    }
+    CARDS.forEach(function (c) {
+      var q = cart[c.id] || 0;
+      if (!q) return;
+      var row = document.createElement('div');
+      row.className = 'cartline';
+      row.innerHTML =
+        '<div class="nm"><b>' + c.emoji + ' ' + c.name + '</b><div class="small">' + fmtPrice() + ' each</div></div>' +
+        '<div class="qty"><button data-d="-1" aria-label="Remove one">−</button><b>' + q + '</b><button data-d="1" aria-label="Add one">+</button></div>' +
+        '<b>$' + (q * PRICE).toFixed(2) + '</b>';
+      $$('.qty button', row).forEach(function (b) {
+        b.addEventListener('click', function () {
+          cart[c.id] = Math.max(0, (cart[c.id] || 0) + parseInt(b.getAttribute('data-d'), 10));
+          if (!cart[c.id]) delete cart[c.id];
+          store.set('cart', cart);
+          renderCart();
+        });
+      });
+      lines.appendChild(row);
+    });
+  }
+  function paintPrices() {
+    $$('#cardGrid .price').forEach(function (el) { el.textContent = fmtPrice(); });
+    $$('#cardGrid .buy').forEach(function (el) { el.textContent = 'Buy — ' + fmtPrice(); });
+    $('#priceEachTop').textContent = fmtPrice() + ' each';
+    $('#priceEachBottom').textContent = 'Every card is ' + fmtPrice() + '. Collect them all!';
+    $('#priceLaunch').textContent = fmtPrice();
+    renderCart();
+  }
+  renderCart();
+  $('#cartBtn').addEventListener('click', function () {
+    var card = $('#cartCard');
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth' });
+  });
+  $('#checkoutBtn').addEventListener('click', function () {
+    $('#checkoutNote').style.display = 'block';
+    toast('💳 Checkout coming soon!');
+  });
+
+  /* ---------- voice permissions ---------- */
+  var perms = { notif: false, media: false, mic: false };
+  var micStream = null;
+  function paintPerm(btn, done) {
+    btn.classList.toggle('done', done);
+    btn.textContent = done ? '✓ Allowed' : 'Allow';
+  }
+  function refreshGate() {
+    var all = perms.notif && perms.media && perms.mic;
+    $$('#channels button').forEach(function (b) {
+      if (!b.classList.contains('leave')) b.disabled = !all;
+    });
+    $('#permNote').textContent = all
+      ? '✅ All permissions allowed — pick a voice channel below!'
+      : 'Voice channels unlock when all three are allowed.';
+  }
+  if ('Notification' in window && Notification.permission === 'granted') {
+    perms.notif = true;
+    paintPerm($('#permNotif'), true);
+  }
+  $('#permNotif').addEventListener('click', function () {
+    if (!('Notification' in window)) { toast('Notifications are not supported in this browser.'); return; }
+    Notification.requestPermission().then(function (res) {
+      perms.notif = res === 'granted';
+      paintPerm($('#permNotif'), perms.notif);
+      if (perms.notif) {
+        toast('🔔 Notifications on!');
+        try { new Notification('TechVR0890', { body: 'Notifications are on — welcome to the community! 🎉', icon: 'icon-192.png' }); } catch (e) {}
+      } else {
+        toast('Notifications were not allowed. Check your browser settings.');
+      }
+      refreshGate();
+    });
+  });
+  $('#permMedia').addEventListener('click', function () { $('#mediaInput').click(); });
+  $('#mediaInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    perms.media = true;
+    paintPerm($('#permMedia'), true);
+    if (file.type.indexOf('image/') === 0) {
+      var img = $('#mediaPreview');
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'block';
+    }
+    toast('🖼️ Media access allowed!');
+    refreshGate();
+  });
+  $('#permMic').addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('Microphone is not supported in this browser.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      micStream = stream;
+      perms.mic = true;
+      paintPerm($('#permMic'), true);
+      toast('🎤 Microphone allowed!');
+      refreshGate();
+    }).catch(function () {
+      toast('Microphone was not allowed. Check your browser settings.');
+    });
+  });
+
+  /* ---------- voice channels + mic meter ---------- */
+  var CHANNELS = [
+    { id: 'general', name: '#general', desc: 'Hang out and talk about anything' },
+    { id: 'vr-squad', name: '#vr-squad', desc: 'VR games and Gorilla Tag crew' },
+    { id: 'minecraft', name: '#minecraft', desc: 'Minecraft builds and servers' },
+    { id: 'trading-cards', name: '#trading-cards', desc: 'Show off your card collection' }
+  ];
+  var joinedId = null;
+  var audioCtx = null, analyser = null, meterRAF = null;
+  var chanWrap = $('#channels');
+  CHANNELS.forEach(function (ch) {
+    var row = document.createElement('div');
+    row.className = 'chan';
+    row.style.padding = '12px 0';
+    row.style.borderBottom = '1px solid var(--border)';
+    row.innerHTML =
+      '<div class="hash">#</div>' +
+      '<div class="tx"><b>' + ch.name.slice(1) + '</b><div class="small">' + ch.desc + '</div></div>' +
+      '<button disabled>Join</button>';
+    var btn = row.querySelector('button');
+    btn.addEventListener('click', function () {
+      if (joinedId === ch.id) leaveChannel();
+      else joinChannel(ch.id);
+    });
+    row.setAttribute('data-chan', ch.id);
+    chanWrap.appendChild(row);
+  });
+  function paintChannels() {
+    $$('#channels .chan').forEach(function (row) {
+      var btn = row.querySelector('button');
+      var isJoined = row.getAttribute('data-chan') === joinedId;
+      btn.textContent = isJoined ? 'Leave' : 'Join';
+      btn.classList.toggle('leave', isJoined);
+      btn.disabled = !isJoined && !(perms.notif && perms.media && perms.mic);
+    });
+  }
+  function startMeter() {
+    if (!micStream) return;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var src = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      var data = new Uint8Array(analyser.frequencyBinCount);
+      $('#meterWrap').style.display = 'block';
+      (function tick() {
+        analyser.getByteTimeDomainData(data);
+        var sum = 0;
+        for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+        var level = Math.min(100, Math.sqrt(sum / data.length) * 320);
+        $('#meterBar').style.width = level + '%';
+        meterRAF = requestAnimationFrame(tick);
+      })();
+    } catch (e) { /* meter is best-effort */ }
+  }
+  function stopMeter() {
+    if (meterRAF) cancelAnimationFrame(meterRAF);
+    meterRAF = null;
+    $('#meterWrap').style.display = 'none';
+    $('#meterBar').style.width = '0%';
+    if (audioCtx) { audioCtx.close().catch(function () {}); audioCtx = null; }
+  }
+  function joinChannel(id) {
+    joinedId = id;
+    paintChannels();
+    startMeter();
+    toast('🎙️ Joined #' + id + ' — your mic is on!');
+  }
+  function leaveChannel() {
+    var was = joinedId;
+    joinedId = null;
+    paintChannels();
+    stopMeter();
+    toast('👋 Left #' + was);
+  }
+  refreshGate();
+  paintChannels();
+
+  /* ---------- Call Arya hours (America/Chicago) ---------- */
+  // Open: Mon-Fri 15:55-20:00; Sat 02:30 -> Sun 08:00; Sun 02:30 -> Mon 08:00.
+  function chicagoNow() {
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Chicago', weekday: 'short',
+      hour: 'numeric', minute: 'numeric', hour12: false
+    }).formatToParts(new Date());
+    var day = '', hour = 0, minute = 0;
+    parts.forEach(function (p) {
+      if (p.type === 'weekday') day = p.value;
+      if (p.type === 'hour') hour = parseInt(p.value, 10) % 24;
+      if (p.type === 'minute') minute = parseInt(p.value, 10);
+    });
+    var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return { day: days[day], mins: hour * 60 + minute };
+  }
+  function callState() {
+    var now = chicagoNow();
+    var WEEK = 7 * 24 * 60;
+    var nowAbs = now.day * 1440 + now.mins;
+    var windows = [];
+    for (var wk = -1; wk <= 1; wk++) {
+      var base = wk * WEEK;
+      for (var wd = 1; wd <= 5; wd++) windows.push([base + wd * 1440 + 955, base + wd * 1440 + 1200]);
+      windows.push([base + 6 * 1440 + 150, base + 7 * 1440 + 480]);
+      windows.push([base + 0 * 1440 + 150, base + 1 * 1440 + 480]);
+    }
+    for (var i = 0; i < windows.length; i++) {
+      if (nowAbs >= windows[i][0] && nowAbs < windows[i][1]) return { open: true, until: windows[i][1] - nowAbs };
+    }
+    var next = Infinity;
+    windows.forEach(function (w) { if (w[0] > nowAbs && w[0] < next) next = w[0]; });
+    return { open: false, inMins: next - nowAbs, nextAbs: next };
+  }
+  var DAYNAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function fmtClock(absMins) {
+    var m = ((absMins % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mm = m % 60;
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ampm;
+  }
+  function setCallEnabled(btn, enabled) {
+    btn.disabled = !enabled;
+  }
+  function paintCall() {
+    var st = callState();
+    var status = $('#callStatus'), info = $('#callInfo'), btn = $('#callBtn');
+    if (devSettings.callMode === 'open') {
+      status.className = 'status open';
+      status.textContent = '🟢 Open now';
+      info.textContent = 'Arya opened calls right now — tap below to call!';
+      setCallEnabled(btn, true);
+    } else if (devSettings.callMode === 'closed') {
+      status.className = 'status closed';
+      status.textContent = '🔴 Closed';
+      info.textContent = 'Arya closed calls right now. Hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM (Chicago).';
+      setCallEnabled(btn, false);
+    } else if (st.open) {
+      status.className = 'status open';
+      status.textContent = '🟢 Open now';
+      info.textContent = 'Arya is taking calls right now! Closes in ' +
+        (st.until >= 60 ? Math.floor(st.until / 60) + 'h ' + (st.until % 60) + 'm' : st.until + ' minutes') + '.';
+      setCallEnabled(btn, true);
+    } else {
+      status.className = 'status closed';
+      status.textContent = '🔴 Closed';
+      var nextDay = DAYNAMES[Math.floor(st.nextAbs / 1440) % 7];
+      info.textContent = 'Next opening: ' + nextDay + ' at ' + fmtClock(st.nextAbs) +
+        ' (Chicago). Hours: Mon–Fri 3:55–8:00 PM · Sat–Sun 2:30–8:00 AM.';
+      setCallEnabled(btn, false);
+    }
+  }
+  paintCall();
+  setInterval(paintCall, 30000);
+  /* ---------- In-app call (Jitsi) with accept/decline ---------- */
+  var JITSI_ROOM = 'TechVR0890CallArya';
+  var jitsiScriptPromise = null;
+  function loadJitsi() {
+    if (window.JitsiMeetExternalAPI) return Promise.resolve();
+    if (jitsiScriptPromise) return jitsiScriptPromise;
+    jitsiScriptPromise = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'https://meet.jit.si/external_api.js';
+      sc.onload = resolve;
+      sc.onerror = function () { jitsiScriptPromise = null; reject(new Error('jitsi load failed')); };
+      document.head.appendChild(sc);
+    });
+    return jitsiScriptPromise;
+  }
+  function joinJitsi(parentId, displayName) {
+    return loadJitsi().then(function () {
+      return new window.JitsiMeetExternalAPI('meet.jit.si', {
+        roomName: JITSI_ROOM,
+        parentNode: document.getElementById(parentId),
+        userInfo: { displayName: displayName },
+        configOverwrite: {
+          startWithVideoMuted: true,
+          startWithAudioMuted: true,
+          startAudioOnly: true,
+          prejoinPageEnabled: false,
+          disableDeepLinking: true
+        },
+        interfaceConfigOverwrite: {
+          TOOLBAR_BUTTONS: ['microphone', 'hangup'],
+          SHOW_JITSI_WATERMARK: false
+        }
+      });
+    });
+  }
+  function sendEndpoint(api, participantId, text) {
+    try {
+      if (api && participantId && typeof api.sendEndpointTextMessage === 'function') {
+        var r = api.sendEndpointTextMessage(participantId, text);
+        if (r && typeof r.catch === 'function') r.catch(function () {});
+      }
+    } catch (e) { /* messaging unavailable — local accept/decline still works */ }
+  }
+  function endpointText(data) {
+    if (!data) return '';
+    if (typeof data.text === 'string') return data.text;
+    if (data.eventData && typeof data.eventData.text === 'string') return data.eventData.text;
+    if (data.data && typeof data.data.text === 'string') return data.data.text;
+    return '';
+  }
+
+  /* ----- Fan side ----- */
+  var fanApi = null, fanConnected = false, fanMuted = true, fanSawArya = false;
+  function fanStage(text) { $('#callStageText').textContent = text; }
+  function endFanCall(message) {
+    if (fanApi) { try { fanApi.dispose(); } catch (e) {} fanApi = null; }
+    fanConnected = false; fanSawArya = false; fanMuted = true;
+    $('#jitsiFan').innerHTML = '';
+    $('#callStage').style.display = 'none';
+    $('#callUnmuteBtn').style.display = 'none';
+    $('#callCancelBtn').textContent = '✖️ Cancel';
+    $('#callBtn').style.display = '';
+    paintCall();
+    if (message) toast(message);
+  }
+  function fanConnectedUI() {
+    if (fanConnected) return;
+    fanConnected = true;
+    fanStage('🟢 Connected — you are talking to Arya!');
+    $('#callUnmuteBtn').style.display = '';
+    $('#callUnmuteBtn').textContent = fanMuted ? '🎤 Unmute' : '🔇 Mute';
+    $('#callCancelBtn').textContent = '📴 Hang up';
+  }
+  function startFanCall() {
+    if (fanApi) return;
+    $('#callBtn').style.display = 'none';
+    $('#callStage').style.display = 'block';
+    fanStage('📞 Calling Arya…');
+    joinJitsi('jitsiFan', 'Fan').then(function (api) {
+      fanApi = api;
+      api.addEventListener('participantJoined', function (ev) {
+        fanSawArya = true;
+        fanConnectedUI();
+      });
+      api.addEventListener('participantLeft', function (ev) {
+        if (fanSawArya) endFanCall('📴 Call ended');
+      });
+      api.addEventListener('endpointTextMessageReceived', function (ev) {
+        var t = endpointText(ev).toLowerCase();
+        if (t.indexOf('accepted') !== -1) { fanSawArya = true; fanConnectedUI(); }
+        else if (t.indexOf('declined') !== -1) { endFanCall('❌ Arya declined / call ended'); }
+      });
+      api.addEventListener('audioMuteStatusChanged', function (ev) {
+        fanMuted = !!ev.muted;
+        $('#callUnmuteBtn').textContent = fanMuted ? '🎤 Unmute' : '🔇 Mute';
+      });
+      api.addEventListener('readyToClose', function () { endFanCall(''); });
+    }).catch(function () {
+      endFanCall('⚠️ Call could not connect — try again');
+    });
+  }
+  $('#callBtn').addEventListener('click', startFanCall);
+  $('#callCancelBtn').addEventListener('click', function () {
+    endFanCall(fanConnected ? '📴 Call ended' : '✖️ Call cancelled');
+  });
+  $('#callUnmuteBtn').addEventListener('click', function () {
+    if (fanApi) { try { fanApi.executeCommand('toggleAudio'); } catch (e) {} }
+  });
+
+  /* ----- Arya side (Developers Only) ----- */
+  var aryaApi = null, waitingMode = false, aryaMuted = true, incomingFanId = null, aryaInCall = false;
+  function answerStage(text) { $('#answerStageText').textContent = text; }
+  function stopWaiting(note) {
+    if (aryaApi) { try { aryaApi.dispose(); } catch (e) {} aryaApi = null; }
+    waitingMode = false; aryaInCall = false; incomingFanId = null; aryaMuted = true;
+    $('#jitsiArya').innerHTML = '';
+    $('#answerStage').style.display = 'none';
+    $('#incomingUI').style.display = 'none';
+    $('#answerHangupBtn').style.display = 'none';
+    $('#answerToggle').textContent = '🟢 Start waiting for calls';
+    if (note) $('#answerNote').textContent = note;
+  }
+  function startWaiting() {
+    if (aryaApi) return;
+    waitingMode = true;
+    $('#answerNote').textContent = '';
+    $('#answerToggle').textContent = '🔴 Stop waiting';
+    $('#answerStage').style.display = 'block';
+    $('#incomingUI').style.display = 'none';
+    $('#answerHangupBtn').style.display = 'none';
+    answerStage('⏳ Waiting for fan calls…');
+    joinJitsi('jitsiArya', 'Arya').then(function (api) {
+      aryaApi = api;
+      api.addEventListener('participantJoined', function (ev) {
+        incomingFanId = ev.id || null;
+        if (!aryaInCall) {
+          answerStage('📲 Incoming call from a fan');
+          $('#incomingUI').style.display = 'flex';
+          toast('📲 Incoming fan call!');
+        }
+      });
+      api.addEventListener('participantLeft', function (ev) {
+        if (aryaInCall) {
+          stopWaiting('📴 Call ended — fan left.');
+          toast('📴 Call ended');
+        } else if (incomingFanId && ev.id === incomingFanId) {
+          incomingFanId = null;
+          $('#incomingUI').style.display = 'none';
+          answerStage('⏳ Waiting for fan calls…');
+        }
+      });
+      api.addEventListener('audioMuteStatusChanged', function (ev) { aryaMuted = !!ev.muted; });
+      api.addEventListener('readyToClose', function () { if (waitingMode) stopWaiting(''); });
+    }).catch(function () {
+      stopWaiting('⚠️ Could not connect to the call room — try again.');
+    });
+  }
+  $('#answerToggle').addEventListener('click', function () {
+    if (waitingMode) stopWaiting('Waiting mode off.');
+    else startWaiting();
+  });
+  $('#acceptCallBtn').addEventListener('click', function () {
+    aryaInCall = true;
+    $('#incomingUI').style.display = 'none';
+    $('#answerHangupBtn').style.display = '';
+    answerStage('🟢 Connected — you are talking to a fan!');
+    if (aryaApi && aryaMuted) { try { aryaApi.executeCommand('toggleAudio'); } catch (e) {} }
+    sendEndpoint(aryaApi, incomingFanId, 'accepted');
+  });
+  $('#declineCallBtn').addEventListener('click', function () {
+    sendEndpoint(aryaApi, incomingFanId, 'declined');
+    var api = aryaApi;
+    setTimeout(function () { stopWaiting('❌ Call declined.'); }, api ? 600 : 0);
+    answerStage('❌ Call declined');
+    $('#incomingUI').style.display = 'none';
+    toast('❌ Call declined');
+  });
+  $('#answerHangupBtn').addEventListener('click', function () {
+    stopWaiting('📴 Call ended.');
+    toast('📴 Call ended');
+  });
+
+  /* ---------- developers only (password gate) ---------- */
+  var DEV_HASH = '90dbca35cc682d5b4c2e53bd171e6cfba19168539c6f0799df31613fd5638a0f';
+  var DEV_SESSION_KEY = 'techvr0890:dev-unlocked';
+  function devUnlocked() {
+    try { return sessionStorage.getItem(DEV_SESSION_KEY) === '1'; } catch (e) { return false; }
+  }
+  function paintDev() {
+    var unlocked = devUnlocked();
+    $('#devLock').style.display = unlocked ? 'none' : 'block';
+    $('#devContent').style.display = unlocked ? 'block' : 'none';
+    if (!unlocked) { $('#devPassword').value = ''; }
+    if (unlocked) syncDevControls();
+  }
+  function tryDevUnlock() {
+    var entered = $('#devPassword').value;
+    var err = $('#devError');
+    if (!entered) { err.textContent = 'Wrong password'; return; }
+    if (!window.crypto || !crypto.subtle || !crypto.subtle.digest) {
+      err.textContent = 'Wrong password';
+      return;
+    }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(entered)).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+      if (hex === DEV_HASH) {
+        try { sessionStorage.setItem(DEV_SESSION_KEY, '1'); } catch (e) {}
+        err.textContent = '';
+        paintDev();
+        toast('🔓 Developer section unlocked');
+      } else {
+        err.textContent = 'Wrong password';
+        $('#devPassword').value = '';
+        $('#devPassword').focus();
+      }
+    }).catch(function () { err.textContent = 'Wrong password'; });
+  }
+  $('#devUnlock').addEventListener('click', tryDevUnlock);
+  $('#devPassword').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); tryDevUnlock(); }
+  });
+  $('#devLockBtn').addEventListener('click', function () {
+    try { sessionStorage.removeItem(DEV_SESSION_KEY); } catch (e) {}
+    $('#devError').textContent = '';
+    paintDev();
+    toast('🔒 Developer section locked');
+  });
+  /* ---------- developer controls ---------- */
+  function paintTextStatus() {
+    var label = devSettings.textOpen ? '💬 Texting: Open' : '💬 Texting: Closed';
+    ['#textStatusVoice', '#textStatusCommunity'].forEach(function (sel) {
+      var el = $(sel);
+      el.textContent = label;
+      el.className = 'text-status ' + (devSettings.textOpen ? 'open' : 'closed');
+    });
+  }
+  function settingsJSON() { return JSON.stringify(devSettings, null, 2); }
+  function syncDevControls() {
+    $$('#callModeSeg button').forEach(function (b) {
+      var on = b.getAttribute('data-callmode') === devSettings.callMode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#textOpenSeg button').forEach(function (b) {
+      var on = (b.getAttribute('data-textopen') === 'true') === devSettings.textOpen;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('#devAnnouncement').value = devSettings.announcement;
+    $('#devAccent').value = devSettings.accent;
+    $('#devCardPrice').value = devSettings.cardPrice.toFixed(2);
+    $('#settingsCode').value = settingsJSON();
+  }
+  function applyDevSettings() {
+    PRICE = devSettings.cardPrice;
+    applyLook();
+    paintPrices();
+    paintCall();
+    paintTextStatus();
+    $('#settingsCode').value = settingsJSON();
+  }
+  function updateDevSettings(patch, msg) {
+    Object.keys(patch).forEach(function (k) { devSettings[k] = patch[k]; });
+    devSettings = sanitizeSettings(devSettings);
+    saveDevSettings();
+    applyDevSettings();
+    syncDevControls();
+    if (msg) toast(msg);
+  }
+  $$('#callModeSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      updateDevSettings({ callMode: b.getAttribute('data-callmode') }, '📞 Call setting saved');
+    });
+  });
+  $$('#textOpenSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      updateDevSettings({ textOpen: b.getAttribute('data-textopen') === 'true' }, '💬 Texting setting saved');
+    });
+  });
+  $('#devAnnouncement').addEventListener('input', function () {
+    devSettings.announcement = this.value.slice(0, 180);
+    saveDevSettings();
+    applyLook();
+    $('#settingsCode').value = settingsJSON();
+  });
+  $('#devAccent').addEventListener('input', function () {
+    devSettings.accent = this.value;
+    saveDevSettings();
+    applyLook();
+    $('#settingsCode').value = settingsJSON();
+  });
+  $('#devCardPrice').addEventListener('change', function () {
+    var pr = parseFloat(this.value);
+    if (!isFinite(pr) || pr < 0) { syncDevControls(); return; }
+    updateDevSettings({ cardPrice: pr }, '🃏 Card price saved: $' + devSettings.cardPrice.toFixed(2));
+  });
+  $('#copySettingsBtn').addEventListener('click', function () {
+    var code = settingsJSON();
+    $('#settingsCode').value = code;
+    function fallback() {
+      var ta = $('#settingsCode');
+      ta.focus(); ta.select();
+      try { document.execCommand('copy'); toast('📋 Settings code copied — send it to Muse!'); }
+      catch (e) { toast('Select the settings code and copy it 📋'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () {
+        toast('📋 Settings code copied — send it to Muse!');
+      }).catch(fallback);
+    } else { fallback(); }
+  });
+  $('#resetSettingsBtn').addEventListener('click', function () {
+    devSettings = sanitizeSettings(null);
+    saveDevSettings();
+    applyDevSettings();
+    syncDevControls();
+    toast('↩️ Developer settings reset');
+  });
+  $('#copyYtBtn').addEventListener('click', function () {
+    var text = $('#ytTitle').value.trim() + '\n\n' + $('#ytDescription').value.trim();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try { document.execCommand('copy'); toast('📋 Title + description copied!'); }
+      catch (e) { toast('Copy failed — select the text and copy it 📋'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast('📋 Title + description copied!');
+      }).catch(fallback);
+    } else { fallback(); }
+  });
+  applyDevSettings();
+  paintDev();
+  /* ---------- music hotline ---------- */
+  var HOTLINE_GREETING = 'Welcome to the Tech VR music hotline. Press 1 for Christmas Bandari. Press 2 for Sunlight on the Floorboards. Press 3 to play any song, just say its name. Press 4 to leave a message for Arya.';
+  var hotlineAudio = $('#hotlineAudio');
+  function hotlineSpeak(text) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-GB';
+      var voices = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < voices.length; i++) {
+        if (/en[-_]GB/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
+      }
+      u.rate = 0.95; u.pitch = 0.85;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function hotlineLogPress(digit) {
+    var presses = [];
+    try { presses = JSON.parse(localStorage.getItem('kingston-hotlinePresses') || '[]'); } catch (e) {}
+    presses.push({ digit: digit, at: new Date().toISOString() });
+    try { localStorage.setItem('kingston-hotlinePresses', JSON.stringify(presses.slice(-200))); } catch (e) {}
+    paintHotlinePressCount();
+  }
+  function paintHotlinePressCount() {
+    var presses = [];
+    try { presses = JSON.parse(localStorage.getItem('kingston-hotlinePresses') || '[]'); } catch (e) {}
+    var el = $('#hotlinePressCount');
+    if (el) el.textContent = presses.length ? ('Key presses logged: ' + presses.length) : '';
+  }
+  function stopHotline() {
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    if (hotlineAudio) { try { hotlineAudio.pause(); } catch (e) {} }
+    var np = $('#hotlineNowPlaying'); if (np) np.style.display = 'none';
+    var sb = $('#hotlineStopBtn'); if (sb) sb.style.display = 'none';
+  }
+  function hotlinePlay(src, label, onError) {
+    stopHotline();
+    hotlineAudio.src = src;
+    hotlineAudio.style.display = 'block';
+    var np = $('#hotlineNowPlaying');
+    np.textContent = '🎵 Now playing: ' + label;
+    np.style.display = 'block';
+    $('#hotlineStopBtn').style.display = 'block';
+    hotlineAudio.onerror = function () { if (onError) onError(); };
+    var pr = hotlineAudio.play();
+    if (pr && pr.catch) pr.catch(function () { if (onError) onError(); });
+  }
+  function showHotlinePanel(id) {
+    $$('.hotline-panel').forEach(function (x) { x.classList.toggle('show', x.id === id); });
+  }
+  function hotlinePress(digit) {
+    hotlineLogPress(digit);
+    if (digit === '1') {
+      showHotlinePanel('');
+      hotlineSpeak('Now playing Christmas Bandari by Tech VR.');
+      hotlinePlay('christmas-song-bandari.mp3', 'Christmas - Bandari — Tech VR', function () {
+        $('#hotlineNowPlaying').textContent = 'Christmas Bandari file coming soon — try press 3!';
+      });
+    } else if (digit === '2') {
+      showHotlinePanel('');
+      hotlineSpeak('Now playing Sunlight on the Floorboards by Tech VR.');
+      hotlinePlay('sunlight-on-the-floorboards.mp3', 'Sunlight on the Floorboards — Tech VR', function () {
+        $('#hotlineNowPlaying').textContent = 'Sunlight file coming soon — try press 3 and say Sunlight on the Floorboards';
+        hotlineSpeak('Sunlight file coming soon. Try press 3 and say Sunlight on the Floorboards.');
+      });
+    } else if (digit === '3') {
+      showHotlinePanel('hotlineAnySong');
+      hotlineSpeak('Say or type any song name.');
+      var inp = $('#hotlineSongInput'); if (inp) inp.focus();
+    } else if (digit === '4') {
+      showHotlinePanel('hotlineMessagePanel');
+      hotlineSpeak('Leave a message for Arya.');
+    } else if (digit === '0') {
+      hotlineSpeak(HOTLINE_GREETING);
+    } else if (digit === 'stop') {
+      stopHotline();
+    }
+  }
+  $('#hotlineCallBtn').addEventListener('click', function () {
+    hotlineLogPress('call');
+    hotlineSpeak(HOTLINE_GREETING);
+    toast('📞 Hotline connected — press 1, 2, 3 or 4');
+  });
+  $$('[data-hotkey]').forEach(function (b) {
+    b.addEventListener('click', function () { hotlinePress(b.getAttribute('data-hotkey')); });
+  });
+  $('#hotlineStopBtn').addEventListener('click', stopHotline);
+
+  function itunesSearch(term, cb) {
+    var callbackName = 'itunesCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    var script = document.createElement('script');
+    var done = false;
+    window[callbackName] = function (data) {
+      if (done) return; done = true;
+      cleanup();
+      cb(null, (data && data.results) || []);
+    };
+    function cleanup() {
+      try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    script.onerror = function () { if (!done) { done = true; cleanup(); cb(new Error('search failed'), []); } };
+    setTimeout(function () { if (!done) { done = true; cleanup(); cb(new Error('timeout'), []); } }, 12000);
+    script.src = 'https://itunes.apple.com/search?term=' + encodeURIComponent(term) +
+      '&media=music&entity=song&limit=5&callback=' + callbackName;
+    document.body.appendChild(script);
+  }
+  function searchAnySong(term) {
+    term = (term || '').trim();
+    if (!term) { toast('Type or say a song name first 🎵'); return; }
+    var box = $('#hotlineResults');
+    box.innerHTML = '<p class="muted" style="margin-top:12px">Searching for “' + term.replace(/</g, '&lt;') + '”…</p>';
+    itunesSearch(term, function (err, results) {
+      results = (results || []).filter(function (r) { return r.previewUrl; });
+      if (err || !results.length) {
+        box.innerHTML = '<p class="muted" style="margin-top:12px">Sorry, I could not find that song. Try again.</p>';
+        hotlineSpeak('Sorry, I could not find that song. Try again.');
+        return;
+      }
+      box.innerHTML = '';
+      results.forEach(function (r) {
+        var btn = document.createElement('button');
+        btn.className = 'song-result';
+        var img = document.createElement('img');
+        img.src = r.artworkUrl100 || r.artworkUrl60 || '';
+        img.alt = '';
+        var tx = document.createElement('span');
+        var b = document.createElement('b'); b.textContent = r.trackName || 'Unknown song';
+        var a = document.createElement('span'); a.textContent = r.artistName || '';
+        tx.appendChild(b); tx.appendChild(a);
+        btn.appendChild(img); btn.appendChild(tx);
+        btn.addEventListener('click', function () {
+          var reqs = [];
+          try { reqs = JSON.parse(localStorage.getItem('kingston-hotlineRequests') || '[]'); } catch (e) {}
+          reqs.push({ query: term, track: r.trackName, artist: r.artistName, at: new Date().toISOString() });
+          try { localStorage.setItem('kingston-hotlineRequests', JSON.stringify(reqs.slice(-100))); } catch (e) {}
+          hotlineSpeak('Now playing ' + r.trackName + ' by ' + r.artistName);
+          hotlinePlay(r.previewUrl, r.trackName + ' — ' + r.artistName);
+        });
+        box.appendChild(btn);
+      });
+      hotlineSpeak('I found ' + results.length + ' songs. Tap one to play it.');
+    });
+  }
+  $('#hotlineSearchBtn').addEventListener('click', function () { searchAnySong($('#hotlineSongInput').value); });
+  $('#hotlineSongInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') searchAnySong(this.value);
+  });
+  (function () {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var note = $('#hotlineVoiceNote');
+    if (!SR) {
+      note.textContent = 'Voice search is not available in this browser — type the song name instead.';
+      $('#hotlineSayBtn').disabled = true;
+      return;
+    }
+    $('#hotlineSayBtn').addEventListener('click', function () {
+      try {
+        var rec = new SR();
+        rec.lang = 'en-US';
+        rec.interimResults = false;
+        note.textContent = '🎙️ Listening… say the song name';
+        rec.onresult = function (ev) {
+          var said = ev.results[0][0].transcript;
+          $('#hotlineSongInput').value = said;
+          note.textContent = 'You said: ' + said;
+          searchAnySong(said);
+        };
+        rec.onerror = function () { note.textContent = 'Could not hear that — type the song name instead.'; };
+        rec.start();
+      } catch (e) { note.textContent = 'Voice search unavailable — type the song name instead.'; }
+    });
+  })();
+  function paintHotlineDevMessages() {
+    var list = $('#hotlineDevMessages');
+    if (!list) return;
+    var msgs = [];
+    try { msgs = JSON.parse(localStorage.getItem('kingston-hotlineMessages') || '[]'); } catch (e) {}
+    list.innerHTML = '';
+    if (!msgs.length) {
+      var li = document.createElement('li');
+      li.textContent = 'No hotline messages yet.';
+      list.appendChild(li);
+      return;
+    }
+    msgs.slice().reverse().forEach(function (m) {
+      var li = document.createElement('li');
+      var span = document.createElement('span');
+      span.textContent = m.text;
+      var when = document.createElement('span');
+      when.className = 'soon';
+      when.textContent = new Date(m.at).toLocaleString();
+      li.appendChild(span); li.appendChild(when);
+      list.appendChild(li);
+    });
+  }
+  $('#hotlineSaveMsgBtn').addEventListener('click', function () {
+    var text = $('#hotlineMessageInput').value.trim();
+    if (!text) { toast('Type a message first 💬'); return; }
+    var msgs = [];
+    try { msgs = JSON.parse(localStorage.getItem('kingston-hotlineMessages') || '[]'); } catch (e) {}
+    msgs.push({ text: text, at: new Date().toISOString() });
+    try { localStorage.setItem('kingston-hotlineMessages', JSON.stringify(msgs.slice(-100))); } catch (e) {}
+    $('#hotlineMessageInput').value = '';
+    $('#hotlineMsgConfirm').textContent = '✅ Message saved for Arya';
+    hotlineSpeak('Message saved for Arya. Thank you.');
+    paintHotlineDevMessages();
+  });
+  var copyMsgsBtn = $('#hotlineCopyMsgsBtn');
+  if (copyMsgsBtn) copyMsgsBtn.addEventListener('click', function () {
+    var msgs = [];
+    try { msgs = JSON.parse(localStorage.getItem('kingston-hotlineMessages') || '[]'); } catch (e) {}
+    var text = msgs.map(function (m) { return new Date(m.at).toLocaleString() + ' — ' + m.text; }).join('\n') || 'No hotline messages yet.';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('📋 Hotline messages copied!'); })
+        .catch(function () { toast('Copy failed 📋'); });
+    } else { toast('Copy unavailable in this browser 📋'); }
+  });
+  paintHotlinePressCount();
+  paintHotlineDevMessages();
+})();
+</script>
+<script>
+(function(){function tick(){try{var p=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit",hour12:true,weekday:"short",timeZoneName:"short"}).formatToParts(new Date());var m={};p.forEach(function(x){m[x.type]=x.value});var h=parseInt(m.hour,10);if(m.dayPeriod==="PM"&&h<12)h+=12;if(m.dayPeriod==="AM"&&h===12)h=0;var g=h<12?"Good morning, Kingston 👑":h<18?"Good afternoon, Kingston 👑":"Good evening, Kingston 👑";var el=document.getElementById("kingstonGreeting");if(el)el.textContent=g;var c=document.getElementById("kingstonClock");if(c)c.textContent="Texas · "+m.weekday+" "+m.hour+":"+m.minute+" "+m.dayPeriod+" "+m.timeZoneName;}catch(e){}}tick();setInterval(tick,1000);})();
+</script>
+</body>
+</html>

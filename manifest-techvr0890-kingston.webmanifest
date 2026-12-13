@@ -1,0 +1,31 @@
+{
+  "name": "TechVR0890 \u2014 For Kingston",
+  "short_name": "TechVR0890",
+  "description": "TechVR0890 app made for Kingston's iPhone 17 Pro: watch, community, shop, voice and hotline.",
+  "start_url": "techvr0890-kingston.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b12",
+  "theme_color": "#0b0b12",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
