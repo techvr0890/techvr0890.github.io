@@ -77,7 +77,9 @@ nav button.on{color:#248a3d}
 #incoming h2,#outgoing h2{font-size:38px;margin:0 0 8px}#incoming .sub2,#outgoing .sub2{color:#c7c7cc;font-size:18px}
 .callbtns{display:flex;gap:74px;justify-content:center}
 .callbtn{text-align:center;color:#fff;font-size:15px}.callbtn span{display:flex;width:74px;height:74px;border-radius:50%;align-items:center;justify-content:center;font-size:32px;margin:0 auto 9px}
-.accept span{background:#34c759;animation:pulse 1s infinite}.decline span{background:#ff3b30;transform:rotate(135deg)}
+.accept span{background:#34c759;animation:pulse 1s infinite}.decline span{background:#ff3b30;color:#fff;font-weight:800}
+.inbanner{display:flex;align-items:center;gap:10px;background:rgba(44,44,46,.92);border-radius:22px;padding:12px 18px;font-size:17px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.inbanner .cam{font-size:24px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,199,89,.55)}100%{box-shadow:0 0 0 26px rgba(52,199,89,0)}}
 /* iPhone 17 / Dynamic Island */
 #statusbar{padding-top:calc(env(safe-area-inset-top) + 14px)}
@@ -99,6 +101,7 @@ main{max-width:620px}
    <button class="row" onclick="joinPrompt()"><span class="avatar green">⌨</span><span class="grow">Join with Code<div class="sub">Type a code someone sent you</div></span><span class="chev">›</span></button>
   </div>
   <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdHome">…</b><div class="sub"><span class="dot" id="ringDot"></span><span id="ringStatus">Ringing connecting…</span> • tap to share</div></span><span class="chev">›</span></button></div>
+  <div class="card"><button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusHome">Tap to allow — pops up “Incoming call from TechFace”</div></span><span class="chev">›</span></button></div>
   <div class="section">Recents</div>
   <div class="card" id="homeRecents"></div>
   <p class="note">TechFace now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. Keep TechFace open to receive rings.</p>
@@ -124,6 +127,7 @@ main{max-width:620px}
   <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdSet">…</b><div class="sub" id="ringStatus2">Ringing connecting…</div></span><span class="chev">›</span></button>
   <button class="row" onclick="editMyId()"><span class="avatar blue">✏️</span><span class="grow">Change My ID<div class="sub">Yours is KINGSTON — change it if you want</div></span><span class="chev">›</span></button></div>
   <div class="card">
+   <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button>
    <button class="row" onclick="testCamera()"><span class="avatar blue">📷</span><span class="grow">Test Camera &amp; Mic<div class="sub">Allow permissions when asked</div></span><span class="chev">›</span></button>
    <button class="row" onclick="createLink()"><span class="avatar purple">🔗</span><span class="grow">My Call Link<div class="sub">Create &amp; share a room</div></span><span class="chev">›</span></button>
    <a class="row" style="text-decoration:none;color:inherit" href="https://techvr0890.github.io/"><span class="avatar orange">▶</span><span class="grow">TechVR0890<div class="sub">techvr0890.github.io</div></span><span class="chev">›</span></a>
@@ -154,9 +158,10 @@ main{max-width:620px}
  </div>
 </div>
 <div id="incoming">
+ <div class="inbanner"><span class="cam">📹</span><span>Incoming call from TechFace</span></div>
  <div><div class="bigavatar" id="inAvatar">?</div><h2 id="inName">TechFace</h2><div class="sub2" id="inSub">TechFace Video…</div></div>
  <div class="callbtns">
-  <button class="callbtn decline" onclick="declineIncoming()"><span>📞</span>Decline</button>
+  <button class="callbtn decline" onclick="declineIncoming()"><span>✕</span>Decline</button>
   <button class="callbtn accept" onclick="acceptIncoming()"><span>📹</span>Accept</button>
  </div>
 </div>
@@ -401,9 +406,32 @@ function ringId(id,name,audio){
 function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);outgoing=null;$('outgoing').classList.remove('on')}
 function cancelOutgoing(){if(outgoing)sendTo(outgoing.id,{type:'cancel',from:myId,room:outgoing.room,ts:Date.now()});clearOutgoing()}
 function joinOutgoingAnyway(){if(!outgoing)return;const o=outgoing;clearOutgoing();startCall(o.room,o.name,o.audio);toast('Send them the link ↗️ if they don’t join')}
+let callNotif=null;
+function notifState(){try{if(window.AndroidShare&&AndroidShare.notificationStatus)return AndroidShare.notificationStatus()}catch(e){}
+ if(!('Notification' in window))return 'unsupported';return Notification.permission}
+function updateNotifUI(){const st=notifState(),t=st==='granted'?'ON ✓ — incoming calls pop up':st==='denied'?'Blocked — allow notifications in phone Settings':'Tap to allow — pops up “Incoming call from TechFace”';
+ ['notifStatusHome','notifStatusSet'].forEach(id=>{const e=$(id);if(e)e.textContent=t})}
+async function enableNotifications(){
+ if(notifState()==='granted'){updateNotifUI();toast('Call notifications already ON 🔔');return}
+ try{if(window.AndroidShare&&AndroidShare.requestNotifications){AndroidShare.requestNotifications();setTimeout(updateNotifUI,800);toast('Allow notifications so calls pop up 🔔');return}}catch(e){}
+ if(!('Notification' in window)){toast('Notifications not supported here — keep TechFace open');return}
+ try{const r=await Notification.requestPermission();updateNotifUI();
+  if(r==='granted'){toast('Call notifications ON 🔔');new Notification('TechFace notifications on 📹',{body:'Incoming calls will pop up here.',icon:'techface-icon-192.png',tag:'techface-test'})}
+  else toast('Notifications blocked — allow them in Settings')}catch(e){toast('Could not ask for notifications')}
+}
+function fireCallNotification(o){
+ const name=o.name||o.from,body=name+' is calling • '+(o.audio?'TechFace Audio':'TechFace Video 📹');
+ try{if(window.AndroidShare&&AndroidShare.showIncomingNotification){AndroidShare.showIncomingNotification(name,!!o.audio);return}}catch(e){}
+ try{if('Notification' in window&&Notification.permission==='granted'){
+  callNotif=new Notification('Incoming call from TechFace 📹',{body,icon:'techface-icon-192.png',badge:'techface-icon-192.png',tag:'techface-incoming',requireInteraction:true,vibrate:[700,400,700,400,700]});
+  callNotif.onclick=()=>{try{window.focus()}catch(e){} if(callNotif)callNotif.close()};
+ }}catch(e){}
+}
+function closeCallNotification(){try{if(callNotif)callNotif.close()}catch(e){}callNotif=null;
+ try{if(window.AndroidShare&&AndroidShare.cancelIncomingNotification)AndroidShare.cancelIncomingNotification()}catch(e){}}
 function showIncoming(o){
  incoming=o;$('inAvatar').textContent=initials(o.name||o.from);$('inName').textContent=o.name||o.from;
- $('inSub').textContent=(o.audio?'TechFace Audio':'TechFace Video')+' • ID '+o.from;
+ $('inSub').textContent='Incoming call from TechFace • '+(o.audio?'Audio':'Video 📹')+' • ID '+o.from;fireCallNotification(o);
  $('incoming').classList.add('on');startRinging();
  clearTimeout(outTimer);outTimer=setTimeout(()=>{if(incoming===o){stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},45000);
 }
@@ -423,7 +451,7 @@ function startRinging(){
   beep();ringOsc=setInterval(beep,1600);
  }catch(e){}
 }
-function stopRinging(){try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}try{if(window.AndroidShare&&AndroidShare.stopVibrate)AndroidShare.stopVibrate()}catch(e){}clearInterval(ringOsc);ringOsc=null}
+function stopRinging(){closeCallNotification();try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}try{if(window.AndroidShare&&AndroidShare.stopVibrate)AndroidShare.stopVibrate()}catch(e){}clearInterval(ringOsc);ringOsc=null}
 function shareMyId(){
  const text='Ring me on TechFace 📹 My TechFace ID: '+myId+' — open https://techvr0890.github.io/techface-kingston.html , add me in Contacts with that ID, tap 📹';
  if(window.AndroidShare&&AndroidShare.share){AndroidShare.share(text);return}
@@ -442,7 +470,7 @@ function saveMyId(){const id=cleanCode($('myIdInput').value);
  try{if(ws)ws.close()}catch(e){} // reconnect + re-subscribe under new ID
 }
 document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
-connectRing();
+connectRing();updateNotifUI();document.addEventListener('click',function once(){document.removeEventListener('click',once);if(notifState()==='default')enableNotifications()});
 
 renderAll();
 // Deep link: ?room=CODE auto-joins (shared links)
