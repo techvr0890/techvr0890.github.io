@@ -410,15 +410,27 @@ async function enableNotifications(){
   if(r==='granted'){toast('Call notifications ON 🔔');new Notification('TechFace notifications on 📹',{body:'Incoming calls will pop up here.',icon:'techface-icon-192.png',tag:'techface-test'})}
   else toast('Notifications blocked — allow them in Settings')}catch(e){toast('Could not ask for notifications')}
 }
+let tfSwReg=null;
+function registerCallSW(){try{if(window.AndroidShare)return;if(!('serviceWorker' in navigator))return;
+ navigator.serviceWorker.register('techface-sw.js',{scope:location.pathname}).then(r=>{tfSwReg=r}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='techface-notif-action')return;
+  if(d.action==='accept')acceptIncoming();else if(d.action==='decline')declineIncoming()});
+}catch(e){}}
 function fireCallNotification(o){
  const name=o.name||o.from,body=name+' is calling • '+(o.audio?'TechFace Audio':'TechFace Video 📹');
  try{if(window.AndroidShare&&AndroidShare.showIncomingNotification){AndroidShare.showIncomingNotification(name,!!o.audio);return}}catch(e){}
- try{if('Notification' in window&&Notification.permission==='granted'){
-  callNotif=new Notification('Incoming call from TechFace 📹',{body,icon:'techface-icon-192.png',badge:'techface-icon-192.png',tag:'techface-incoming',requireInteraction:true,vibrate:[700,400,700,400,700]});
-  callNotif.onclick=()=>{try{window.focus()}catch(e){} if(callNotif)callNotif.close()};
- }}catch(e){}
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const opts={body,icon:'techface-icon-192.png',badge:'techface-icon-192.png',tag:'techface-incoming',requireInteraction:true,
+  vibrate:[700,400,700,400,700],data:{from:o.from,name,room:o.room,audio:!!o.audio,url:location.pathname},
+  actions:[{action:'accept',title:'📹 Accept'},{action:'decline',title:'✕ Decline'}]};
+ const plain=()=>{try{const o2={...opts};delete o2.actions;callNotif=new Notification('Incoming call from TechFace 📹',o2);
+  callNotif.onclick=()=>{try{window.focus()}catch(e){} if(callNotif)callNotif.close()}}catch(e){}};
+ // Notification action buttons (green camera Accept / red X Decline) need a service worker where supported.
+ try{if('serviceWorker' in navigator){(tfSwReg?Promise.resolve(tfSwReg):navigator.serviceWorker.ready)
+   .then(r=>r.showNotification('Incoming call from TechFace 📹',opts)).catch(plain)}else plain()}catch(e){plain()}
 }
 function closeCallNotification(){try{if(callNotif)callNotif.close()}catch(e){}callNotif=null;
+ try{if(tfSwReg)tfSwReg.getNotifications({tag:'techface-incoming'}).then(ns=>ns.forEach(n=>n.close())).catch(()=>{})}catch(e){}
  try{if(window.AndroidShare&&AndroidShare.cancelIncomingNotification)AndroidShare.cancelIncomingNotification()}catch(e){}}
 function showIncoming(o){
  incoming=o;$('inAvatar').textContent=initials(o.name||o.from);$('inName').textContent=o.name||o.from;
@@ -426,10 +438,10 @@ function showIncoming(o){
  $('incoming').classList.add('on');startRinging();
  clearTimeout(outTimer);outTimer=setTimeout(()=>{if(incoming===o){stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},45000);
 }
-function acceptIncoming(){if(!incoming)return;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
- sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});startCall(o.room,o.name||o.from,!!o.audio)}
-function declineIncoming(){if(!incoming)return;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
- sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()})}
+function acceptIncoming(){if(!incoming)return false;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
+ sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});startCall(o.room,o.name||o.from,!!o.audio);return true}
+function declineIncoming(){if(!incoming)return false;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
+ sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});return true}
 function startRinging(){
  try{if(navigator.vibrate)navigator.vibrate([700,400,700,400,700,400,700,400,700])}catch(e){}
  try{if(window.AndroidShare&&AndroidShare.vibrate)AndroidShare.vibrate()}catch(e){}
@@ -461,7 +473,7 @@ function saveMyId(){const id=cleanCode($('myIdInput').value);
  try{if(ws)ws.close()}catch(e){} // reconnect + re-subscribe under new ID
 }
 document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
-connectRing();updateNotifUI();document.addEventListener('click',function once(){document.removeEventListener('click',once);if(notifState()==='default')enableNotifications()});
+registerCallSW();connectRing();updateNotifUI();document.addEventListener('click',function once(){document.removeEventListener('click',once);if(notifState()==='default')enableNotifications()});
 
 renderAll();
 // Deep link: ?room=CODE auto-joins (shared links)
