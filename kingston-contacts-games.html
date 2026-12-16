@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>For Kingston — Contacts + Games</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kingston">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;background:linear-gradient(160deg,#12051f,#24104d 55%,#071a33);color:#fff;min-height:100vh;padding:calc(env(safe-area-inset-top) + 54px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+h1{font-size:34px;margin:4px 0}.sub{opacity:.85}.clock{font-size:20px;font-weight:800;color:#c4b5fd}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px;z-index:9}
+.tabs button{flex:1;padding:18px;border:0;border-radius:22px;font-size:20px;font-weight:900;background:#2e1065;color:#fff}.tabs button.on{background:#8b5cf6}
+.card{background:rgba(255,255,255,.1);border:2px solid rgba(167,139,250,.55);border-radius:26px;padding:16px;margin:14px 0}
+.contact{display:flex;gap:10px;align-items:stretch;margin:12px 0}.call{flex:1;text-align:left;border:0;border-radius:24px;padding:20px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;font-weight:900}
+.call small{display:block;font-size:16px;opacity:.9;margin-top:4px}.smallbtn{border:0;border-radius:18px;padding:0 16px;font-weight:900;background:#fff;color:#2e1065}
+input{width:100%;padding:16px;margin:7px 0;border-radius:16px;border:2px solid #8b5cf6;font-size:19px}
+.big{width:100%;padding:18px;border:0;border-radius:20px;background:#22c55e;color:#fff;font-size:21px;font-weight:900}
+.gamebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gamebtns button{padding:18px 8px;border:0;border-radius:20px;background:#312e81;color:#fff;font-size:18px;font-weight:900}
+canvas{width:100%;height:420px;background:#0f172a;border-radius:22px;touch-action:none;display:block}
+.controls{display:flex;gap:10px;margin-top:10px}.controls button{flex:1;padding:18px;border:0;border-radius:18px;font-size:20px;font-weight:900;background:#8b5cf6;color:#fff}
+.score{font-size:22px;font-weight:900;margin:10px 0}.hidden{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid button{height:86px;border:0;border-radius:18px;font-size:30px;background:#334155}.grid button.lit{background:#facc15}
+</style></head><body>
+<div class="clock" id="clock">Texas --:--</div>
+<h1>For Kingston 👑</h1><div class="sub">iPhone 17 Edition · Contacts + Games · by TechVR0890</div>
+
+<section id="contactsPage">
+<div class="card"><h2>📞 Tap a name to call</h2><div id="list"></div>
+<p>Add everyone's number once — it saves on this phone only.</p></div>
+<div class="card"><h2>➕ Add contact</h2>
+<input id="name" placeholder="Name (example: Mom)"><input id="num" placeholder="Phone number" inputmode="tel">
+<button class="big" onclick="addContact()">SAVE CONTACT</button></div>
+</section>
+
+<section id="gamesPage" class="hidden">
+<div class="card"><h2>🎮 Kingston Games</h2><div class="gamebtns">
+<button onclick="showGame('moto')">🏍️ Motorcycle Dodge</button><button onclick="showGame('car')">🏎️ Car Racing</button>
+<button onclick="showGame('shoot')">🎯 Target Shooter</button><button onclick="showGame('rpg')">⚔️ RPG Battle</button>
+<button onclick="showGame('penalty')">⚽ Penalty Kick</button><button onclick="showGame('hoops')">🏀 Basketball Shoot</button>
+<button onclick="showGame('lights')">💡 Lights Out Tap</button><button onclick="showGame('quiz')">❓ Game Quiz</button>
+</div></div>
+
+<div class="card game" id="game-moto"><h2>🏍️ Motorcycle Dodge</h2><div class="score" id="motoScore">Tap START · dodge cars!</div>
+<canvas id="motoCanvas" width="600" height="700"></canvas><div class="controls"><button onclick="move('moto',-1)">◀ LEFT</button><button onclick="startRace('moto')">START</button><button onclick="move('moto',1)">RIGHT ▶</button></div></div>
+
+<div class="card game hidden" id="game-car"><h2>🏎️ Car Racing Lanes</h2><div class="score" id="carScore">Tap START · grab coins!</div>
+<canvas id="carCanvas" width="600" height="700"></canvas><div class="controls"><button onclick="move('car',-1)">◀ LEFT</button><button onclick="startRace('car')">START</button><button onclick="move('car',1)">RIGHT ▶</button></div></div>
+
+<div class="card game hidden" id="game-shoot"><h2>🎯 Target Shooter</h2><div class="score" id="shootScore">Tap targets fast!</div>
+<canvas id="shootCanvas" width="600" height="700"></canvas><div class="controls"><button onclick="startShoot()">START 30s</button></div></div>
+
+<div class="card game hidden" id="game-rpg"><h2>⚔️ RPG Battle</h2><div class="score" id="rpgText"></div>
+<div style="font-size:90px;text-align:center" id="rpgEmoji">🐲</div>
+<div class="controls"><button onclick="rpgAct('attack')">⚔️ ATTACK</button><button onclick="rpgAct('special')">🔥 SPECIAL</button><button onclick="rpgAct('heal')">💚 HEAL</button></div></div>
+
+<div class="card game hidden" id="game-penalty"><h2>⚽ Penalty Kick</h2><div class="score" id="penScore">Tap a corner to shoot!</div>
+<div class="gamebtns"><button onclick="kick(0)">↖ TOP LEFT</button><button onclick="kick(1)">↗ TOP RIGHT</button><button onclick="kick(2)">↙ BOTTOM LEFT</button><button onclick="kick(3)">↘ BOTTOM RIGHT</button></div></div>
+<div class="card game hidden" id="game-hoops"><h2>🏀 Basketball Shoot</h2><div class="score" id="hoopScore">Tap SHOOT when power is in green!</div>
+<div style="height:34px;background:linear-gradient(90deg,#ef4444 35%,#22c55e 35% 65%,#ef4444 65%);border-radius:16px;position:relative"><div id="hoopBar" style="position:absolute;top:-4px;width:8px;height:42px;background:#fff;left:0"></div></div>
+<div class="controls"><button onclick="shootHoop()">🏀 SHOOT</button></div></div>
+<div class="card game hidden" id="game-lights"><h2>💡 Lights Out Tap</h2><p>Turn ALL lights off. Tapping flips neighbors.</p><div class="grid" id="lightsGrid"></div>
+<div class="controls"><button onclick="newLights()">NEW GAME</button></div><div class="score" id="lightsScore"></div></div>
+
+<div class="card game hidden" id="game-quiz"><h2>❓ Game Quiz</h2><div class="score" id="quizQ"></div><div id="quizBtns"></div></div>
+</section>
+
+
+<section id="watchPage" class="hidden">
+<div class="card"><h2>📺 Watch Sports</h2>
+<p><b>iPhone 17 Pro Max best quality:</b> open video → ⚙️ Quality → 2160p/1080p Premium if available, turn phone sideways, Wi-Fi for best picture. Official links only — no pirated streams.</p></div>
+<div class="card"><h2>🥊 MMA / UFC</h2>
+<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0" target="_blank" href="https://www.youtube.com/@ufc">UFC YouTube</a>
+<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#dc2626" target="_blank" href="https://www.youtube.com/results?search_query=UFC+highlights+today">UFC Highlights Search</a>
+<a class="big" style="display:block;text-align:center;text-decoration:none;background:#111827" target="_blank" href="https://www.ufc.com">UFC.com</a></div>
+<div class="card"><h2>🤼 Wrestling / WWE</h2>
+<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0" target="_blank" href="https://www.youtube.com/@WWE">WWE YouTube</a>
+<a class="big" style="display:block;text-align:center;text-decoration:none;background:#7c3aed" target="_blank" href="https://www.youtube.com/results?search_query=WWE+highlights+today">WWE Highlights Search</a></div>
+<div class="card"><h2>⚽ Soccer</h2>
+<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#16a34a" target="_blank" href="https://www.youtube.com/results?search_query=soccer+highlights+today">Soccer Highlights</a>
+<a class="big" style="display:block;text-align:center;text-decoration:none;background:#0369a1" target="_blank" href="https://www.espn.com/soccer/">ESPN Soccer</a></div>
+<div class="card"><h2>🏈 Football</h2>
+<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#92400e" target="_blank" href="https://www.youtube.com/@NFL">NFL YouTube</a>
+<a class="big" style="display:block;text-align:center;text-decoration:none;background:#0369a1" target="_blank" href="https://www.espn.com/nfl/">ESPN NFL</a></div>
+<div class="card"><h2>🏀 Basketball</h2>
+<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#ea580c" target="_blank" href="https://www.youtube.com/@NBA">NBA YouTube</a>
+<a class="big" style="display:block;text-align:center;text-decoration:none;background:#0369a1" target="_blank" href="https://www.espn.com/nba/">ESPN NBA</a></div>
+</section>
+<nav class="tabs"><button id="tabC" class="on" onclick="tab('c')">📞 Contacts</button><button id="tabG" onclick="tab('g')">🎮 Games</button><button id="tabW" onclick="tab('w')">📺 Watch</button></nav>
+
+<script>
+const $=id=>document.getElementById(id);
+function tick(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Chicago'}));
+$('clock').textContent='Texas '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' CST/CDT';}tick();setInterval(tick,1000);
+function tab(t){$('contactsPage').classList.toggle('hidden',t!='c');$('gamesPage').classList.toggle('hidden',t!='g');$('watchPage').classList.toggle('hidden',t!='w');
+$('tabC').classList.toggle('on',t=='c');$('tabG').classList.toggle('on',t=='g');$('tabW').classList.toggle('on',t=='w');window.scrollTo(0,0)}
+function showGame(g){document.querySelectorAll('.game').forEach(e=>e.classList.add('hidden'));$('game-'+g).classList.remove('hidden')}
+// Contacts
+let contacts=JSON.parse(localStorage.getItem('kingston-contacts-v1')||'null')||
+[{name:'Mom',num:''},{name:'Dad',num:''},{name:'Arya',num:''},{name:'Kingston',num:''},
+{name:'🎵 Music Hotline',num:'254-588-4107'}];
+function save(){localStorage.setItem('kingston-contacts-v1',JSON.stringify(contacts));render()}
+function render(){$('list').innerHTML='';contacts.forEach((c,i)=>{
+ const row=document.createElement('div');row.className='contact';
+ row.innerHTML=`<button class="call">📞 ${c.name}<small>${c.num||'Tap EDIT to add number'}</small></button>
+ <button class="smallbtn">EDIT</button><button class="smallbtn">✕</button>`;
+ row.children[0].onclick=()=>{if(c.num)location.href='tel:'+c.num.replace(/[^0-9+]/g,'');else editC(i)};
+ row.children[1].onclick=()=>editC(i);
+ row.children[2].onclick=()=>{if(confirm('Delete '+c.name+'?')){contacts.splice(i,1);save()}};
+ $('list').appendChild(row)})}
+function editC(i){const n=prompt('Name',contacts[i].name);if(n===null)return;
+ const num=prompt('Phone number for '+n,contacts[i].num);if(num===null)return;
+ contacts[i]={name:n.trim()||contacts[i].name,num:num.trim()};save()}
+function addContact(){const n=$('name').value.trim(),num=$('num').value.trim();
+ if(!n||!num){alert('Type name + number');return}contacts.push({name:n,num});$('name').value='';$('num').value='';save()}
+render();
+// Racing games
+const race={};
+function startRace(kind){const cv=$(kind+'Canvas');race[kind]={lane:1,obs:[],coins:[],score:0,speed:kind=='car'?7:6,over:false,t:0};
+ clearInterval(race[kind].timer);race[kind].timer=setInterval(()=>drawRace(kind),30)}
+function move(kind,d){if(race[kind])race[kind].lane=Math.max(0,Math.min(2,race[kind].lane+d))}
+function drawRace(kind){const r=race[kind],cv=$(kind+'Canvas'),x=cv.getContext('2d');
+ x.fillStyle=kind=='car'?'#14532d':'#1e293b';x.fillRect(0,0,600,700);
+ x.fillStyle='#111827';x.fillRect(90,0,420,700);x.strokeStyle='#facc15';x.lineWidth=6;
+ [230,370].forEach(lx=>{x.setLineDash([40,35]);x.beginPath();x.moveTo(lx,(r.t*10)%75-75);x.lineTo(lx,700);x.stroke()});x.setLineDash([]);
+ r.t++;if(r.t%42==0)r.obs.push({lane:Math.floor(Math.random()*3),y:-90});
+ if(kind=='car'&&r.t%55==0)r.coins.push({lane:Math.floor(Math.random()*3),y:-50});
+ const laneX=l=>160+l*140;
+ r.obs.forEach(o=>{o.y+=r.speed;x.font='76px serif';x.fillText(kind=='car'?'🚗':'🚙',laneX(o.lane)-38,o.y);
+  if(o.lane==r.lane&&o.y>520&&o.y<650)r.over=true});
+ r.coins.forEach(c=>{c.y+=r.speed;x.font='52px serif';x.fillText('🪙',laneX(c.lane)-26,c.y);
+  if(c.lane==r.lane&&c.y>540&&c.y<650&&!c.got){c.got=true;r.score+=50}});
+ r.obs=r.obs.filter(o=>o.y<780);r.coins=r.coins.filter(c=>c.y<780&&!c.got);
+ r.score++;if(r.t%240==0)r.speed++;
+ x.font='92px serif';x.fillText(kind=='car'?'🏎️':'🏍️',laneX(r.lane)-46,650);
+ $(kind+'Score').textContent=(r.over?'💥 CRASH! Score ':'Score ')+r.score;
+ if(r.over)clearInterval(r.timer)}
+['moto','car'].forEach(k=>{const cv=$(k+'Canvas');cv.addEventListener('touchstart',e=>{
+ const rect=cv.getBoundingClientRect(),px=e.touches[0].clientX-rect.left;move(k,px<rect.width/2?-1:1)})});
+// Shooter
+let shoot={score:0,time:0,target:null,timer:null};
+function startShoot(){shoot={score:0,time:30,target:null};newTarget();
+ clearInterval(shoot.timer);shoot.timer=setInterval(()=>{shoot.time--;drawShoot();
+ if(shoot.time<=0){clearInterval(shoot.timer);$('shootScore').textContent='🏆 Final score '+shoot.score}},1000);drawShoot()}
+function newTarget(){shoot.target={x:70+Math.random()*460,y:90+Math.random()*520,r:52}}
+function drawShoot(){const cv=$('shootCanvas'),x=cv.getContext('2d');x.fillStyle='#111827';x.fillRect(0,0,600,700);
+ x.font='44px Arial';x.fillStyle='#fff';x.fillText('🎯 Tap the target!',130,55);
+ if(shoot.target){x.beginPath();x.arc(shoot.target.x,shoot.target.y,shoot.target.r,0,7);x.fillStyle='#ef4444';x.fill();
+ x.beginPath();x.arc(shoot.target.x,shoot.target.y,32,0,7);x.fillStyle='#fff';x.fill();
+ x.beginPath();x.arc(shoot.target.x,shoot.target.y,15,0,7);x.fillStyle='#ef4444';x.fill()}
+ $('shootScore').textContent='Score '+shoot.score+' · Time '+shoot.time+'s'}
+$('shootCanvas').addEventListener('pointerdown',e=>{if(!shoot.target||shoot.time<=0)return;
+ const r=e.target.getBoundingClientRect(),px=(e.clientX-r.left)*600/r.width,py=(e.clientY-r.top)*700/r.height;
+ if(Math.hypot(px-shoot.target.x,py-shoot.target.y)<shoot.target.r){shoot.score+=10;newTarget()}else shoot.score=Math.max(0,shoot.score-2);drawShoot()});
+// RPG
+let rpg=JSON.parse(localStorage.getItem('kingston-rpg')||'{"lvl":1,"xp":0,"hp":100,"max":100,"enemy":60,"emax":60,"wins":0}');
+function rpgSave(){localStorage.setItem('kingston-rpg',JSON.stringify(rpg));
+ $('rpgText').innerHTML=`Kingston Lv ${rpg.lvl} · HP ${rpg.hp}/${rpg.max} · XP ${rpg.xp}<br>🐲 Dragon HP ${rpg.enemy}/${rpg.emax} · Wins ${rpg.wins}`}
+function rpgAct(a){let msg='';
+ if(a=='attack'){const d=12+Math.floor(Math.random()*14)+rpg.lvl*2;rpg.enemy-=d;msg='Hit '+d+'! '}
+ if(a=='special'){const d=24+Math.floor(Math.random()*20)+rpg.lvl*3;rpg.enemy-=d;msg='🔥 Special '+d+'! '}
+ if(a=='heal'){rpg.hp=Math.min(rpg.max,rpg.hp+28);msg='Healed! '}
+ if(rpg.enemy<=0){rpg.wins++;rpg.xp+=50;rpg.enemy=rpg.emax=60+rpg.wins*18;
+  if(rpg.xp>=100){rpg.lvl++;rpg.xp-=100;rpg.max+=20;rpg.hp=rpg.max;msg+='LEVEL UP! '}
+  msg+='🏆 Dragon defeated! New dragon!'}
+ else{const d=6+Math.floor(Math.random()*13);rpg.hp-=d;msg+='Dragon hit you '+d}
+ if(rpg.hp<=0){rpg.hp=rpg.max;rpg.enemy=rpg.emax;msg+=' 💀 You respawned full HP'}
+ rpgSave();$('rpgEmoji').textContent=rpg.enemy<rpg.emax/3?'😵':'🐲';
+ $('rpgText').innerHTML+= '<br>'+msg}
+rpgSave();
+// Lights Out
+let lights=[],moves=0;
+function newLights(){lights=Array(9).fill(false);moves=0;
+ for(let i=0;i<5;i++)flip(Math.floor(Math.random()*9),true);drawLights()}
+function flip(i,silent){[i,i-3,i+3,i%3?i-1:-1,i%3<2?i+1:-1].forEach(j=>{if(j>=0&&j<9)lights[j]=!lights[j]});
+ if(!silent){moves++;drawLights()}}
+function drawLights(){$('lightsGrid').innerHTML='';lights.forEach((on,i)=>{
+ const b=document.createElement('button');b.textContent=on?'💡':'⚫';b.className=on?'lit':'';b.onclick=()=>flip(i);$('lightsGrid').appendChild(b)});
+ $('lightsScore').textContent=lights.every(v=>!v)?'🏆 YOU WIN in '+moves+' moves!':'Moves '+moves}
+newLights();
+// Quiz
+const quiz=[['Best way to walk in Lights Out?',['Swing arms','Sit down','Close eyes'],0],
+['Music Hotline number?',['254-588-4107','911','123'],0],
+['Lobby code can be how long?',['Up to 12','Only 1','100'],0],
+['Motorcycle game: dodge what?',['Cars','Pizza','Clouds'],0]];
+let qi=0,qscore=0;
+function drawQuiz(){if(qi>=quiz.length){$('quizQ').textContent='🏆 Quiz score '+qscore+'/'+quiz.length;
+ $('quizBtns').innerHTML='<button class="big" onclick="qi=0;qscore=0;drawQuiz()">PLAY AGAIN</button>';return}
+ $('quizQ').textContent=quiz[qi][0];$('quizBtns').innerHTML='';
+ quiz[qi][1].forEach((a,i)=>{const b=document.createElement('button');b.className='big';b.style.margin='8px 0';b.textContent=a;
+ b.onclick=()=>{if(i==quiz[qi][2])qscore++;qi++;drawQuiz()};$('quizBtns').appendChild(b)})}
+drawQuiz();
+// Sports games
+let pen={score:0,shots:0};function kick(c){pen.shots++;const keeper=Math.floor(Math.random()*4);
+ if(c!=keeper){pen.score++;$('penScore').textContent='⚽ GOAL! '+pen.score+'/'+pen.shots}
+ else $('penScore').textContent='🧤 SAVED! '+pen.score+'/'+pen.shots}
+let hoopPos=0,hoopDir=1,hoopScore=0,hoopShots=0;
+setInterval(()=>{hoopPos+=hoopDir*2;if(hoopPos>98||hoopPos<0)hoopDir*=-1;
+ const b=$('hoopBar');if(b)b.style.left=hoopPos+'%'},30);
+function shootHoop(){hoopShots++;if(hoopPos>=35&&hoopPos<=65){hoopScore++;$('hoopScore').textContent='🏀 SWISH! '+hoopScore+'/'+hoopShots}
+ else $('hoopScore').textContent='😬 Miss! '+hoopScore+'/'+hoopShots}
+</script></body></html>
