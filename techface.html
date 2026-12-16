@@ -70,7 +70,7 @@ nav button.on{color:#248a3d}
 .bigavatar{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;color:#fff;background:linear-gradient(135deg,#64d2ff,#007aff);margin:0 auto 22px;box-shadow:0 12px 44px rgba(0,0,0,.5)}
 #incoming h2,#outgoing h2{font-size:38px;margin:0 0 8px}#incoming .sub2,#outgoing .sub2{color:#c7c7cc;font-size:18px}
 .callbtns{display:flex;gap:74px;justify-content:center}
-.callbtn{text-align:center;color:#fff;font-size:15px}.callbtn span{display:flex;width:74px;height:74px;border-radius:50%;align-items:center;justify-content:center;font-size:32px;margin:0 auto 9px}
+.callbtn{text-align:center;color:#fff;font-size:15px}.callbtn span{display:flex;width:74px;height:74px;border-radius:50%;align-items:center;justify-content:center;font-size:32px;margin:0 auto}
 .accept span{background:#34c759;animation:pulse 1s infinite}.decline span{background:#ff3b30;color:#fff;font-weight:800}
 .inbanner{display:flex;align-items:center;gap:10px;background:rgba(44,44,46,.92);border-radius:22px;padding:12px 18px;font-size:17px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .inbanner .cam{font-size:24px}
@@ -151,8 +151,8 @@ nav button.on{color:#248a3d}
  <div class="inbanner"><span class="cam">📹</span><span>Incoming call from TechFace</span></div>
  <div><div class="bigavatar" id="inAvatar">?</div><h2 id="inName">TechFace</h2><div class="sub2" id="inSub">TechFace Video…</div></div>
  <div class="callbtns">
-  <button class="callbtn decline" onclick="declineIncoming()"><span>✕</span>Decline</button>
-  <button class="callbtn accept" onclick="acceptIncoming()"><span>📹</span>Accept</button>
+  <button class="callbtn decline" onclick="declineIncoming()" aria-label="Decline"><span>✕</span></button>
+  <button class="callbtn accept" onclick="acceptIncoming()" aria-label="Accept"><span>📹</span></button>
  </div>
 </div>
 <div id="outgoing">
@@ -422,10 +422,10 @@ function fireCallNotification(o){
  if(!('Notification' in window)||Notification.permission!=='granted')return;
  const opts={body,icon:'techface-icon-192.png',badge:'techface-icon-192.png',tag:'techface-incoming',requireInteraction:true,
   vibrate:[700,400,700,400,700],data:{from:o.from,name,room:o.room,audio:!!o.audio,url:location.pathname},
-  actions:[{action:'accept',title:'📹 Accept'},{action:'decline',title:'✕ Decline'}]};
+  actions:[{action:'decline',title:'✕'},{action:'accept',title:'📹'}]};
  const plain=()=>{try{const o2={...opts};delete o2.actions;callNotif=new Notification('Incoming call from TechFace 📹',o2);
   callNotif.onclick=()=>{try{window.focus()}catch(e){} if(callNotif)callNotif.close()}}catch(e){}};
- // Notification action buttons (green camera Accept / red X Decline) need a service worker where supported.
+ // Notification action buttons: green camera / red X icons only, no words. Service worker where supported.
  try{if('serviceWorker' in navigator){(tfSwReg?Promise.resolve(tfSwReg):navigator.serviceWorker.ready)
    .then(r=>r.showNotification('Incoming call from TechFace 📹',opts)).catch(plain)}else plain()}catch(e){plain()}
 }
