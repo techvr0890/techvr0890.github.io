@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>For Kingston — Contacts + Games</title>
+<title>For Kingston — Contacts + Games + Videos</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kingston">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;background:linear-gradient(160deg,#12051f,#24104d 55%,#071a33);color:#fff;min-height:100vh;padding:calc(env(safe-area-inset-top) + 54px) 16px calc(env(safe-area-inset-bottom) + 90px)}
 h1{font-size:34px;margin:4px 0}.sub{opacity:.85}.clock{font-size:20px;font-weight:800;color:#c4b5fd}
 .tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px;z-index:9}
-.tabs button{flex:1;padding:18px;border:0;border-radius:22px;font-size:20px;font-weight:900;background:#2e1065;color:#fff}.tabs button.on{background:#8b5cf6}
+.tabs button{flex:1;padding:15px 2px;border:0;border-radius:20px;font-size:15px;font-weight:900;background:#2e1065;color:#fff}.tabs button.on{background:#8b5cf6}
 .card{background:rgba(255,255,255,.1);border:2px solid rgba(167,139,250,.55);border-radius:26px;padding:16px;margin:14px 0}
 .contact{display:flex;gap:10px;align-items:stretch;margin:12px 0}.call{flex:1;text-align:left;border:0;border-radius:24px;padding:20px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;font-weight:900}
 .call small{display:block;font-size:16px;opacity:.9;margin-top:4px}.smallbtn{border:0;border-radius:18px;padding:0 16px;font-weight:900;background:#fff;color:#2e1065}
@@ -19,10 +19,20 @@ canvas{width:100%;height:420px;background:#0f172a;border-radius:22px;touch-actio
 .controls{display:flex;gap:10px;margin-top:10px}.controls button{flex:1;padding:18px;border:0;border-radius:18px;font-size:20px;font-weight:900;background:#8b5cf6;color:#fff}
 .score{font-size:22px;font-weight:900;margin:10px 0}.hidden{display:none}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid button{height:86px;border:0;border-radius:18px;font-size:30px;background:#334155}.grid button.lit{background:#facc15}
+.linkbtn{display:block;text-align:center;text-decoration:none;margin:8px 0}
+.videoFrame{width:100%;aspect-ratio:16/9;border:0;border-radius:20px;background:#000}
+.shortsFrame{width:100%;aspect-ratio:9/16;max-height:640px;border:0;border-radius:20px;background:#000}
+.thumbGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.thumbGrid button{border:0;border-radius:18px;overflow:hidden;padding:0;background:#1e1b4b;color:#fff;font-weight:900;text-align:left}
+.thumbGrid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.thumbGrid span{display:block;padding:10px;font-size:15px;line-height:1.25}
+.banner{background:linear-gradient(135deg,#f59e0b,#ec4899);border-radius:22px;padding:16px;margin:14px 0;font-size:20px;font-weight:900}
+.toggleRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;font-size:19px;font-weight:800}
+.toggleRow button{min-width:92px;padding:13px;border:0;border-radius:16px;font-weight:900;background:#475569;color:#fff}.toggleRow button.on{background:#22c55e}
+textarea{width:100%;min-height:90px;padding:14px;margin:7px 0;border-radius:16px;border:2px solid #8b5cf6;font-size:18px;font-family:inherit}
 </style></head><body>
 <div class="clock" id="clock">Texas --:--</div>
-<h1>For Kingston 👑</h1><div class="sub">iPhone 17 Edition · Contacts + Games · by TechVR0890</div>
+<h1>For Kingston 👑</h1><div class="sub">iPhone 17 Edition · Contacts + Games + Videos · by TechVR0890</div>
 
+<div id="announcementBanner" class="banner hidden"></div>
 <section id="contactsPage">
 <div class="card"><h2>📞 Tap a name to call</h2><div id="list"></div>
 <p>Add everyone's number once — it saves on this phone only.</p></div>
@@ -64,6 +74,41 @@ canvas{width:100%;height:420px;background:#0f172a;border-radius:22px;touch-actio
 </section>
 
 
+<section id="videosPage" class="hidden">
+<div class="card"><h2>▶️ TechVR0890 Videos</h2>
+<p>Watch Arya's videos right in the app. Tap a video below, or open the full channel.</p>
+<div class="score" id="nowPlaying">ALL MY VIDEOS IN ONE VIDEO</div>
+<iframe id="videoPlayer" class="videoFrame" title="TechVR0890 video player" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/fgudkCx4Rus?rel=0"></iframe>
+<a class="big linkbtn" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890">🔴 Open TechVR0890 Channel</a>
+<a class="big linkbtn" style="background:#dc2626" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890/videos">🎬 All Videos</a>
+<a class="big linkbtn" style="background:#7c3aed" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890/shorts">⚡ All Shorts</a>
+<a class="big linkbtn" style="background:#0369a1" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890/playlists">📂 Playlists</a>
+<button class="big" style="background:#111827" onclick="playUploads()">▶️ Play Latest Uploads In App</button>
+</div>
+
+<div class="card"><h2>🔥 Featured</h2><div class="thumbGrid">
+<button onclick="playVideo('fgudkCx4Rus','ALL MY VIDEOS IN ONE VIDEO')"><img loading="lazy" src="https://i.ytimg.com/vi/fgudkCx4Rus/hqdefault.jpg" alt=""><span>ALL MY VIDEOS IN ONE VIDEO · 3h25m</span></button>
+<button onclick="playVideo('KTQjUE98WP0','CALL IT 📞 254-588-4107',true)"><img loading="lazy" src="https://i.ytimg.com/vi/KTQjUE98WP0/hqdefault.jpg" alt=""><span>📞 Music Hotline Short · 254-588-4107</span></button>
+</div>
+<a class="big linkbtn" href="tel:2545884107">📞 Call Music Hotline 254-588-4107</a></div>
+
+<div class="card"><h2>⚡ Recent Shorts</h2><div class="thumbGrid">
+<button onclick="playVideo('C40RP-8rgRI','I made a VR horror game in 5MB',true)"><img loading="lazy" src="https://i.ytimg.com/vi/C40RP-8rgRI/hqdefault.jpg" alt=""><span>I made a VR horror game in 5MB</span></button>
+<button onclick="playVideo('Y0MDn_mVWX0','Rocket League save or luck?',true)"><img loading="lazy" src="https://i.ytimg.com/vi/Y0MDn_mVWX0/hqdefault.jpg" alt=""><span>Rocket League save or luck?</span></button>
+<button onclick="playVideo('ukfpIKehs5A','Bug cleaning simulator chaos',true)"><img loading="lazy" src="https://i.ytimg.com/vi/ukfpIKehs5A/hqdefault.jpg" alt=""><span>Bug cleaning simulator chaos</span></button>
+<button onclick="playVideo('3xli37Y4LBQ','The Lights Out monster found me',true)"><img loading="lazy" src="https://i.ytimg.com/vi/3xli37Y4LBQ/hqdefault.jpg" alt=""><span>The Lights Out monster found me</span></button>
+<button onclick="playVideo('Fz9egKfsda4','Gorilla Tag update is crazy',true)"><img loading="lazy" src="https://i.ytimg.com/vi/Fz9egKfsda4/hqdefault.jpg" alt=""><span>Gorilla Tag update is crazy</span></button>
+<button onclick="playVideo('HDzNZIkjBwg','Fortnite fox moment',true)"><img loading="lazy" src="https://i.ytimg.com/vi/HDzNZIkjBwg/hqdefault.jpg" alt=""><span>Fortnite fox moment</span></button>
+</div></div>
+
+<div class="card"><h2>🔎 Search TechVR0890</h2>
+<input id="videoSearch" placeholder="Search: Lights Out, hotline, Gorilla Tag...">
+<button class="big" onclick="searchVideos()">SEARCH YOUTUBE</button>
+<div class="controls"><button onclick="quickSearch('Lights Out')">💡 Lights Out</button><button onclick="quickSearch('Music Hotline')">📞 Hotline</button></div>
+<div class="controls"><button onclick="quickSearch('Gorilla Tag')">🦍 Gorilla Tag</button><button onclick="quickSearch('Fortnite')">🔥 Fortnite</button></div>
+<p>If a video will not embed, tap Open Channel — it plays on YouTube.</p></div>
+</section>
+
 <section id="watchPage" class="hidden">
 <div class="card"><h2>📺 Watch Sports</h2>
 <p><b>iPhone 17 Pro Max best quality:</b> open video → ⚙️ Quality → 2160p/1080p Premium if available, turn phone sideways, Wi-Fi for best picture. Official links only — no pirated streams.</p></div>
@@ -84,14 +129,51 @@ canvas{width:100%;height:420px;background:#0f172a;border-radius:22px;touch-actio
 <a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#ea580c" target="_blank" href="https://www.youtube.com/@NBA">NBA YouTube</a>
 <a class="big" style="display:block;text-align:center;text-decoration:none;background:#0369a1" target="_blank" href="https://www.espn.com/nba/">ESPN NBA</a></div>
 </section>
-<nav class="tabs"><button id="tabC" class="on" onclick="tab('c')">📞 Contacts</button><button id="tabG" onclick="tab('g')">🎮 Games</button><button id="tabW" onclick="tab('w')">📺 Watch</button></nav>
+
+<section id="devPage" class="hidden">
+<div class="card" id="devLock"><h2>🛠️ Developer</h2>
+<p>For Arya / developer only. Enter the developer PIN to unlock controls on this phone.</p>
+<input id="devPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Developer PIN">
+<button class="big" onclick="tryDevUnlock()">🔓 UNLOCK DEVELOPER</button>
+<div class="score" id="devError"></div>
+<p>Static PIN gate only — not bank-grade security. No secrets are stored in this app.</p></div>
+
+<div id="devContent" class="hidden">
+<div class="card"><h2>🛠️ Arya Developer Page</h2>
+<p>Controls save on this phone only.</p>
+<button class="big linkbtn" onclick="callNamed('Kingston')">📞 Call Kingston</button>
+<button class="big linkbtn" style="background:#2563eb" onclick="callNamed('Arya')">📞 Call Arya</button>
+<a class="big linkbtn" style="background:#dc2626" href="tel:2545884107">🎵 Call Music Hotline 254-588-4107</a>
+<a class="big linkbtn" style="background:#111827" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890">▶️ TechVR0890 YouTube</a>
+<a class="big linkbtn" style="background:#7c3aed" target="_blank" rel="noopener" href="https://techvr0890.github.io">🌐 TechVR0890 App / Site</a>
+<a class="big linkbtn" style="background:#0369a1" target="_blank" rel="noopener" href="https://techvr0890.github.io/LightsOut-VR-5MB.apk">💡 Lights Out VR APK</a>
+</div>
+
+<div class="card"><h2>📣 Announcement</h2>
+<textarea id="devAnnouncement" placeholder="Announcement for Kingston app..."></textarea>
+<div class="toggleRow"><span>Show announcement</span><button id="toggleAnnouncement" onclick="toggleDev('announcementOn')">OFF</button></div>
+<button class="big" onclick="saveDevSettings(true)">💾 SAVE ANNOUNCEMENT</button></div>
+
+<div class="card"><h2>🎛️ App Controls</h2>
+<div class="toggleRow"><span>🎮 Games tab</span><button id="toggleGames" onclick="toggleDev('gamesOn')">ON</button></div>
+<div class="toggleRow"><span>▶️ Videos tab</span><button id="toggleVideos" onclick="toggleDev('videosOn')">ON</button></div>
+<div class="toggleRow"><span>📺 Watch tab</span><button id="toggleWatch" onclick="toggleDev('watchOn')">ON</button></div>
+<button class="big" style="background:#475569" onclick="copyDevSettings()">📋 COPY SETTINGS CODE</button>
+<button class="big" style="background:#dc2626;margin-top:10px" onclick="resetDevSettings()">↺ RESET DEV SETTINGS</button>
+<div class="score" id="devStatus"></div></div>
+
+<div class="card"><h2>🔒 Lock</h2>
+<button class="big" style="background:#111827" onclick="lockDev()">LOCK DEVELOPER PAGE</button></div>
+</div>
+</section>
+<nav class="tabs"><button id="tabC" class="on" onclick="tab('c')">📞 Contacts</button><button id="tabG" onclick="tab('g')">🎮 Games</button><button id="tabV" onclick="tab('v')">▶️ Videos</button><button id="tabW" onclick="tab('w')">📺 Watch</button><button id="tabD" onclick="tab('d')">🛠️ Dev</button></nav>
 
 <script>
 const $=id=>document.getElementById(id);
 function tick(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Chicago'}));
 $('clock').textContent='Texas '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' CST/CDT';}tick();setInterval(tick,1000);
-function tab(t){$('contactsPage').classList.toggle('hidden',t!='c');$('gamesPage').classList.toggle('hidden',t!='g');$('watchPage').classList.toggle('hidden',t!='w');
-$('tabC').classList.toggle('on',t=='c');$('tabG').classList.toggle('on',t=='g');$('tabW').classList.toggle('on',t=='w');window.scrollTo(0,0)}
+function tab(t){$('contactsPage').classList.toggle('hidden',t!='c');$('gamesPage').classList.toggle('hidden',t!='g');$('videosPage').classList.toggle('hidden',t!='v');$('watchPage').classList.toggle('hidden',t!='w');$('devPage').classList.toggle('hidden',t!='d');
+$('tabC').classList.toggle('on',t=='c');$('tabG').classList.toggle('on',t=='g');$('tabV').classList.toggle('on',t=='v');$('tabW').classList.toggle('on',t=='w');$('tabD').classList.toggle('on',t=='d');window.scrollTo(0,0)}
 function showGame(g){document.querySelectorAll('.game').forEach(e=>e.classList.add('hidden'));$('game-'+g).classList.remove('hidden')}
 // Contacts
 let contacts=JSON.parse(localStorage.getItem('kingston-contacts-v1')||'null')||
@@ -197,4 +279,55 @@ setInterval(()=>{hoopPos+=hoopDir*2;if(hoopPos>98||hoopPos<0)hoopDir*=-1;
  const b=$('hoopBar');if(b)b.style.left=hoopPos+'%'},30);
 function shootHoop(){hoopShots++;if(hoopPos>=35&&hoopPos<=65){hoopScore++;$('hoopScore').textContent='🏀 SWISH! '+hoopScore+'/'+hoopShots}
  else $('hoopScore').textContent='😬 Miss! '+hoopScore+'/'+hoopShots}
+
+// Videos
+function playVideo(id,title,isShort){const f=$('videoPlayer');f.className=isShort?'shortsFrame':'videoFrame';
+ f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&autoplay=1';
+ $('nowPlaying').textContent='▶️ '+title;window.scrollTo(0,0)}
+function playUploads(){const f=$('videoPlayer');f.className='videoFrame';
+ f.src='https://www.youtube-nocookie.com/embed?listType=playlist&list=UUhxcsGyRR6bG_7gM7zu2s2Q&rel=0';
+ $('nowPlaying').textContent='▶️ Latest TechVR0890 uploads';window.scrollTo(0,0)}
+function quickSearch(q){$('videoSearch').value=q;searchVideos()}
+function searchVideos(){const q=$('videoSearch').value.trim()||'TechVR0890';
+ window.open('https://www.youtube.com/@techvr0890/search?query='+encodeURIComponent(q),'_blank')}
+// Developer page (PIN hash only; no plain PIN in file)
+const DEV_HASH='90dbca35cc682d5b4c2e53bd171e6cfba19168539c6f0799df31613fd5638a0f';
+let devSettings=Object.assign({announcement:'',announcementOn:false,gamesOn:true,videosOn:true,watchOn:true},
+ JSON.parse(localStorage.getItem('kingston-dev-settings-v1')||'{}'));
+function devUnlocked(){try{return sessionStorage.getItem('kingston-dev-unlocked')==='1'}catch(e){return false}}
+function paintDev(){const u=devUnlocked();$('devLock').classList.toggle('hidden',u);$('devContent').classList.toggle('hidden',!u);
+ if(!u)$('devPin').value='';syncDevControls()}
+async function tryDevUnlock(){const entered=$('devPin').value;
+ if(!entered||!window.crypto||!crypto.subtle){$('devError').textContent='❌ Wrong PIN';return}
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(entered));
+ const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(hex===DEV_HASH){try{sessionStorage.setItem('kingston-dev-unlocked','1')}catch(e){}
+  $('devError').textContent='';paintDev()}else{$('devError').textContent='❌ Wrong PIN';$('devPin').value=''}}
+function lockDev(){try{sessionStorage.removeItem('kingston-dev-unlocked')}catch(e){}paintDev()}
+$('devPin').addEventListener('keydown',e=>{if(e.key==='Enter')tryDevUnlock()});
+function setToggle(id,on){const b=$(id);b.textContent=on?'ON':'OFF';b.classList.toggle('on',!!on)}
+function applyDevSettings(){const b=$('announcementBanner');
+ const show=devSettings.announcementOn&&devSettings.announcement.trim();
+ b.textContent=show?'📣 '+devSettings.announcement.trim():'';b.classList.toggle('hidden',!show);
+ $('tabG').classList.toggle('hidden',!devSettings.gamesOn);
+ $('tabV').classList.toggle('hidden',!devSettings.videosOn);
+ $('tabW').classList.toggle('hidden',!devSettings.watchOn)}
+function syncDevControls(){$('devAnnouncement').value=devSettings.announcement||'';
+ setToggle('toggleAnnouncement',devSettings.announcementOn);setToggle('toggleGames',devSettings.gamesOn);
+ setToggle('toggleVideos',devSettings.videosOn);setToggle('toggleWatch',devSettings.watchOn);applyDevSettings()}
+function saveDevSettings(showMsg){devSettings.announcement=$('devAnnouncement').value;
+ localStorage.setItem('kingston-dev-settings-v1',JSON.stringify(devSettings));syncDevControls();
+ if(showMsg)$('devStatus').textContent='✅ Saved on this phone'}
+function toggleDev(key){devSettings[key]=!devSettings[key];saveDevSettings(true)}
+function resetDevSettings(){if(!confirm('Reset developer settings on this phone?'))return;
+ devSettings={announcement:'',announcementOn:false,gamesOn:true,videosOn:true,watchOn:true};saveDevSettings(true)}
+async function copyDevSettings(){saveDevSettings(false);const code='KINGSTON-DEV:'+btoa(unescape(encodeURIComponent(JSON.stringify(devSettings))));
+ try{await navigator.clipboard.writeText(code);$('devStatus').textContent='✅ Settings code copied'}
+ catch(e){prompt('Copy settings code',code)}}
+function callNamed(name){let c=contacts.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(!c){c={name:name,num:''};contacts.push(c)}
+ if(!c.num){const num=prompt('Enter '+name+' phone number (saves on this phone only)','');
+  if(!num)return;c.num=num.trim();save()}
+ location.href='tel:'+c.num.replace(/[^0-9+]/g,'')}
+paintDev();applyDevSettings();
 </script></body></html>
