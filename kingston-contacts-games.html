@@ -20,7 +20,8 @@ canvas{width:100%;height:420px;background:#0f172a;border-radius:22px;touch-actio
 .score{font-size:22px;font-weight:900;margin:10px 0}.hidden{display:none}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid button{height:86px;border:0;border-radius:18px;font-size:30px;background:#334155}.grid button.lit{background:#facc15}
 .linkbtn{display:block;text-align:center;text-decoration:none;margin:8px 0}
-.videoFrame{width:100%;aspect-ratio:16/9;border:0;border-radius:20px;background:#000}
+.videoFrame{width:100%;aspect-ratio:9/16;max-height:68vh;border:0;border-radius:20px;background:#000;object-fit:contain}
+.playlist{display:grid;gap:10px}.playlist button{border:0;border-radius:18px;padding:16px;background:#312e81;color:#fff;font-size:18px;font-weight:900;text-align:left}.playlist button.on{background:#dc2626}.playlist small{display:block;opacity:.85;font-size:14px;margin-top:3px}
 .shortsFrame{width:100%;aspect-ratio:9/16;max-height:640px;border:0;border-radius:20px;background:#000}
 .thumbGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.thumbGrid button{border:0;border-radius:18px;overflow:hidden;padding:0;background:#1e1b4b;color:#fff;font-weight:900;text-align:left}
 .thumbGrid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.thumbGrid span{display:block;padding:10px;font-size:15px;line-height:1.25}
@@ -75,58 +76,30 @@ textarea{width:100%;min-height:90px;padding:14px;margin:7px 0;border-radius:16px
 
 
 <section id="videosPage" class="hidden">
-<div class="card"><h2>▶️ TechVR0890 Videos</h2>
-<p>Watch Arya's videos right in the app. Tap a video below, or open the full channel.</p>
-<div class="score" id="nowPlaying">ALL MY VIDEOS IN ONE VIDEO</div>
-<iframe id="videoPlayer" class="videoFrame" title="TechVR0890 video player" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/fgudkCx4Rus?rel=0"></iframe>
-<a class="big linkbtn" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890">🔴 Open TechVR0890 Channel</a>
-<a class="big linkbtn" style="background:#dc2626" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890/videos">🎬 All Videos</a>
-<a class="big linkbtn" style="background:#7c3aed" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890/shorts">⚡ All Shorts</a>
-<a class="big linkbtn" style="background:#0369a1" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890/playlists">📂 Playlists</a>
-<button class="big" style="background:#111827" onclick="playUploads()">▶️ Play Latest Uploads In App</button>
+<div class="card"><h2>▶️ Arya Videos — In App</h2>
+<p>No YouTube. No social media. Tap a video, press play, watch right here in Kingston Special Summer.</p>
+<div class="score" id="nowPlaying"></div>
+<video id="videoPlayer" class="videoFrame" controls playsinline preload="metadata"></video>
+<div class="controls"><button onclick="stepVideo(-1)">⏮ PREV</button><button onclick="togglePlay()">▶️ PLAY / PAUSE</button><button onclick="stepVideo(1)">NEXT ⏭</button></div>
+<a class="big linkbtn" href="tel:2545884107">📞 Call Music Hotline 254-588-4107</a>
 </div>
-
-<div class="card"><h2>🔥 Featured</h2><div class="thumbGrid">
-<button onclick="playVideo('fgudkCx4Rus','ALL MY VIDEOS IN ONE VIDEO')"><img loading="lazy" src="https://i.ytimg.com/vi/fgudkCx4Rus/hqdefault.jpg" alt=""><span>ALL MY VIDEOS IN ONE VIDEO · 3h25m</span></button>
-<button onclick="playVideo('KTQjUE98WP0','CALL IT 📞 254-588-4107',true)"><img loading="lazy" src="https://i.ytimg.com/vi/KTQjUE98WP0/hqdefault.jpg" alt=""><span>📞 Music Hotline Short · 254-588-4107</span></button>
-</div>
-<a class="big linkbtn" href="tel:2545884107">📞 Call Music Hotline 254-588-4107</a></div>
-
-<div class="card"><h2>⚡ Recent Shorts</h2><div class="thumbGrid">
-<button onclick="playVideo('C40RP-8rgRI','I made a VR horror game in 5MB',true)"><img loading="lazy" src="https://i.ytimg.com/vi/C40RP-8rgRI/hqdefault.jpg" alt=""><span>I made a VR horror game in 5MB</span></button>
-<button onclick="playVideo('Y0MDn_mVWX0','Rocket League save or luck?',true)"><img loading="lazy" src="https://i.ytimg.com/vi/Y0MDn_mVWX0/hqdefault.jpg" alt=""><span>Rocket League save or luck?</span></button>
-<button onclick="playVideo('ukfpIKehs5A','Bug cleaning simulator chaos',true)"><img loading="lazy" src="https://i.ytimg.com/vi/ukfpIKehs5A/hqdefault.jpg" alt=""><span>Bug cleaning simulator chaos</span></button>
-<button onclick="playVideo('3xli37Y4LBQ','The Lights Out monster found me',true)"><img loading="lazy" src="https://i.ytimg.com/vi/3xli37Y4LBQ/hqdefault.jpg" alt=""><span>The Lights Out monster found me</span></button>
-<button onclick="playVideo('Fz9egKfsda4','Gorilla Tag update is crazy',true)"><img loading="lazy" src="https://i.ytimg.com/vi/Fz9egKfsda4/hqdefault.jpg" alt=""><span>Gorilla Tag update is crazy</span></button>
-<button onclick="playVideo('HDzNZIkjBwg','Fortnite fox moment',true)"><img loading="lazy" src="https://i.ytimg.com/vi/HDzNZIkjBwg/hqdefault.jpg" alt=""><span>Fortnite fox moment</span></button>
-</div></div>
-
-<div class="card"><h2>🔎 Search TechVR0890</h2>
-<input id="videoSearch" placeholder="Search: Lights Out, hotline, Gorilla Tag...">
-<button class="big" onclick="searchVideos()">SEARCH YOUTUBE</button>
-<div class="controls"><button onclick="quickSearch('Lights Out')">💡 Lights Out</button><button onclick="quickSearch('Music Hotline')">📞 Hotline</button></div>
-<div class="controls"><button onclick="quickSearch('Gorilla Tag')">🦍 Gorilla Tag</button><button onclick="quickSearch('Fortnite')">🔥 Fortnite</button></div>
-<p>If a video will not embed, tap Open Channel — it plays on YouTube.</p></div>
+<div class="card"><h2>🎬 Playlist · 40 videos</h2>
+<input id="videoSearch" placeholder="Search videos in app..." oninput="renderPlaylist()">
+<div id="playlist" class="playlist"></div></div>
 </section>
 
 <section id="watchPage" class="hidden">
 <div class="card"><h2>📺 Watch Sports</h2>
-<p><b>iPhone 17 Pro Max best quality:</b> open video → ⚙️ Quality → 2160p/1080p Premium if available, turn phone sideways, Wi-Fi for best picture. Official links only — no pirated streams.</p></div>
+<p><b>iPhone 17 Pro Max best quality:</b> official sports pages only. No YouTube, no social media, no pirated streams in this app.</p></div>
 <div class="card"><h2>🥊 MMA / UFC</h2>
-<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0" target="_blank" href="https://www.youtube.com/@ufc">UFC YouTube</a>
-<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#dc2626" target="_blank" href="https://www.youtube.com/results?search_query=UFC+highlights+today">UFC Highlights Search</a>
 <a class="big" style="display:block;text-align:center;text-decoration:none;background:#111827" target="_blank" href="https://www.ufc.com">UFC.com</a></div>
 <div class="card"><h2>🤼 Wrestling / WWE</h2>
-<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0" target="_blank" href="https://www.youtube.com/@WWE">WWE YouTube</a>
-<a class="big" style="display:block;text-align:center;text-decoration:none;background:#7c3aed" target="_blank" href="https://www.youtube.com/results?search_query=WWE+highlights+today">WWE Highlights Search</a></div>
+</div>
 <div class="card"><h2>⚽ Soccer</h2>
-<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#16a34a" target="_blank" href="https://www.youtube.com/results?search_query=soccer+highlights+today">Soccer Highlights</a>
 <a class="big" style="display:block;text-align:center;text-decoration:none;background:#0369a1" target="_blank" href="https://www.espn.com/soccer/">ESPN Soccer</a></div>
 <div class="card"><h2>🏈 Football</h2>
-<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#92400e" target="_blank" href="https://www.youtube.com/@NFL">NFL YouTube</a>
 <a class="big" style="display:block;text-align:center;text-decoration:none;background:#0369a1" target="_blank" href="https://www.espn.com/nfl/">ESPN NFL</a></div>
 <div class="card"><h2>🏀 Basketball</h2>
-<a class="big" style="display:block;text-align:center;text-decoration:none;margin:8px 0;background:#ea580c" target="_blank" href="https://www.youtube.com/@NBA">NBA YouTube</a>
 <a class="big" style="display:block;text-align:center;text-decoration:none;background:#0369a1" target="_blank" href="https://www.espn.com/nba/">ESPN NBA</a></div>
 </section>
 
@@ -144,7 +117,6 @@ textarea{width:100%;min-height:90px;padding:14px;margin:7px 0;border-radius:16px
 <button class="big linkbtn" onclick="callNamed('Kingston')">📞 Call Kingston</button>
 <button class="big linkbtn" style="background:#2563eb" onclick="callNamed('Arya')">📞 Call Arya</button>
 <a class="big linkbtn" style="background:#dc2626" href="tel:2545884107">🎵 Call Music Hotline 254-588-4107</a>
-<a class="big linkbtn" style="background:#111827" target="_blank" rel="noopener" href="https://www.youtube.com/@techvr0890">▶️ TechVR0890 YouTube</a>
 <a class="big linkbtn" style="background:#7c3aed" target="_blank" rel="noopener" href="https://techvr0890.github.io">🌐 TechVR0890 App / Site</a>
 <a class="big linkbtn" style="background:#0369a1" target="_blank" rel="noopener" href="https://techvr0890.github.io/LightsOut-VR-5MB.apk">💡 Lights Out VR APK</a>
 </div>
@@ -280,16 +252,24 @@ setInterval(()=>{hoopPos+=hoopDir*2;if(hoopPos>98||hoopPos<0)hoopDir*=-1;
 function shootHoop(){hoopShots++;if(hoopPos>=35&&hoopPos<=65){hoopScore++;$('hoopScore').textContent='🏀 SWISH! '+hoopScore+'/'+hoopShots}
  else $('hoopScore').textContent='😬 Miss! '+hoopScore+'/'+hoopShots}
 
-// Videos
-function playVideo(id,title,isShort){const f=$('videoPlayer');f.className=isShort?'shortsFrame':'videoFrame';
- f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&autoplay=1';
- $('nowPlaying').textContent='▶️ '+title;window.scrollTo(0,0)}
-function playUploads(){const f=$('videoPlayer');f.className='videoFrame';
- f.src='https://www.youtube-nocookie.com/embed?listType=playlist&list=UUhxcsGyRR6bG_7gM7zu2s2Q&rel=0';
- $('nowPlaying').textContent='▶️ Latest TechVR0890 uploads';window.scrollTo(0,0)}
-function quickSearch(q){$('videoSearch').value=q;searchVideos()}
-function searchVideos(){const q=$('videoSearch').value.trim()||'TechVR0890';
- window.open('https://www.youtube.com/@techvr0890/search?query='+encodeURIComponent(q),'_blank')}
+// Videos — in-app MP4 playlist, no YouTube/social
+const PLAYLIST=[{"file": "hotline-01-call-it.mp4", "title": "Call It", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-02-free-song-hotline.mp4", "title": "Free Song Hotline", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-03-pov-you-call.mp4", "title": "POV You Call", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-04-any-song-free.mp4", "title": "Any Song Free", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-05-dont-just-listen.mp4", "title": "Dont Just Listen", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-06-press-3.mp4", "title": "Press 3", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-07-your-song-is-waiting.mp4", "title": "Your Song Is Waiting", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-08-road-trip-dj.mp4", "title": "Road Trip Dj", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-09-leave-a-message.mp4", "title": "Leave A Message", "cat": "\ud83d\udcde Music Hotline"}, {"file": "hotline-10-1000-songs.mp4", "title": "1000 Songs", "cat": "\ud83d\udcde Music Hotline"}, {"file": "lights-01-pov-the-monster-hears-you.mp4", "title": "POV The Monster Hears You", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-02-door-6-is-not-safe.mp4", "title": "Door 6 Is Not Safe", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-03-my-prison-cell-spawn.mp4", "title": "My Prison Cell Spawn", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-04-quiz-before-you-escape.mp4", "title": "Quiz Before You Escape", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-05-full-keyboard-in-vr.mp4", "title": "Full Keyboard In VR", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-06-12-char-lobby-code.mp4", "title": "12 Char Lobby Code", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-07-swing-arms-walk.mp4", "title": "Swing Arms Walk", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-08-grip-wall-climb.mp4", "title": "Grip Wall Climb", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-09-security-cams-caught-it.mp4", "title": "Security Cams Caught It", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-10-shop-with-lightbucks.mp4", "title": "Shop With Lightbucks", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-11-color-settings-in-vr.mp4", "title": "Color Settings In VR", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-12-players-online-lobby.mp4", "title": "Players Online Lobby", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-13-safe-zone-or-trap.mp4", "title": "Safe Zone Or Trap", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-14-dev-room-secret.mp4", "title": "Dev Room Secret", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-15-loading-into-horror.mp4", "title": "Loading Into Horror", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-16-ban-hammer-vs-monster.mp4", "title": "Ban Hammer Vs Monster", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-17-golden-keycard-hunt.mp4", "title": "Golden Keycard Hunt", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-18-flashlight-died.mp4", "title": "Flashlight Died", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-19-trampoline-escape.mp4", "title": "Trampoline Escape", "cat": "\ud83d\udca1 Lights Out"}, {"file": "lights-20-zipline-over-danger.mp4", "title": "Zipline Over Danger", "cat": "\ud83d\udca1 Lights Out"}, {"file": "shorts-01-lights-out-monster.mp4", "title": "Lights Out Monster", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-02-5mb-vr-game.mp4", "title": "5Mb VR Game", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-03-gorilla-tag-update.mp4", "title": "Gorilla Tag Update", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-04-gorilla-tag-fun.mp4", "title": "Gorilla Tag Fun", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-05-gorilla-tag-friends.mp4", "title": "Gorilla Tag Friends", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-06-fortnite-fox.mp4", "title": "Fortnite Fox", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-07-rocket-league.mp4", "title": "Rocket League", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-08-gorilla-mods.mp4", "title": "Gorilla Mods", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-09-roblox-bug-cleaning.mp4", "title": "Roblox Bug Cleaning", "cat": "\u26a1 Arya Shorts"}, {"file": "shorts-10-hotline-request.mp4", "title": "Hotline Request", "cat": "\u26a1 Arya Shorts"}];
+let currentVideo=0;
+function renderPlaylist(){const q=($('videoSearch').value||'').toLowerCase();const box=$('playlist');box.innerHTML='';
+ PLAYLIST.forEach((v,i)=>{if(q&&!(v.title+' '+v.cat).toLowerCase().includes(q))return;
+  const b=document.createElement('button');b.className=i===currentVideo?'on':'';
+  b.innerHTML='▶️ '+v.title+'<small>'+v.cat+' · tap to play in app</small>';
+  b.onclick=()=>playVideo(i,true);box.appendChild(b)});
+ if(!box.children.length)box.innerHTML='<p>No videos match that search.</p>'}
+function playVideo(i,autoplay){currentVideo=(i+PLAYLIST.length)%PLAYLIST.length;const v=PLAYLIST[currentVideo];
+ const player=$('videoPlayer');player.src='kingston-videos/'+v.file;
+ $('nowPlaying').textContent='▶️ '+v.title+' · '+v.cat;
+ renderPlaylist();if(autoplay)player.play().catch(()=>{});window.scrollTo(0,0)}
+function stepVideo(d){playVideo(currentVideo+d,true)}
+function togglePlay(){const player=$('videoPlayer');if(!player.src){playVideo(0,true);return}
+ if(player.paused)player.play().catch(()=>{});else player.pause()}
+$('videoPlayer').addEventListener('ended',()=>stepVideo(1));
+playVideo(0,false);
 // Developer page (PIN hash only; no plain PIN in file)
 const DEV_HASH='90dbca35cc682d5b4c2e53bd171e6cfba19168539c6f0799df31613fd5638a0f';
 let devSettings=Object.assign({announcement:'',announcementOn:false,gamesOn:true,videosOn:true,watchOn:true},
