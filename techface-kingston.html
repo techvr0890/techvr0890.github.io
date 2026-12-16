@@ -175,11 +175,11 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem('techface-kingston
 const COLORS=['green','blue','purple','orange','pink',''];
 let contacts=LS.get('contacts',null);
 if(!contacts){contacts=[
- {name:'Arya',code:'ARYA',phone:'',color:'green'},
+ {name:'Arya',code:'TECHVR0890',phone:'',color:'green'},
  {name:'Mom',code:'MOM',phone:'',color:'pink'},
  {name:'Dad',code:'DAD',phone:'',color:'orange'},
  {name:'Music Hotline',code:'HOTLINE',phone:'2545884107',color:'purple'}];LS.set('contacts',contacts)}
-contacts.forEach(c=>{if(!c.tfid)c.tfid=c.code||''});
+contacts.forEach(c=>{if(c.name==='Arya'&&(c.tfid==='ARYA'||c.code==='ARYA'||!c.tfid)){c.code='TECHVR0890';c.tfid='TECHVR0890'}if(!c.tfid)c.tfid=c.code||''});LS.set('contacts',contacts);
 let myId=cleanCode(LS.get('myid',''));
 if(!myId||myId.length<4){myId='KINGSTON';LS.set('myid',myId)}
 let recents=LS.get('recents',[]);
@@ -438,7 +438,7 @@ function editMyId(){
 }
 function saveMyId(){const id=cleanCode($('myIdInput').value);
  if(id.length<4||id.length>12){toast('ID must be 4–12 letters/numbers');return}
- myId=id;LS.set('myid',myId);closeSheet();renderAll();toast('Your ID: '+myId);
+ myId=id;LS.set('myid',myId);LS.set('idcustom',true);closeSheet();renderAll();toast('Your ID: '+myId);
  try{if(ws)ws.close()}catch(e){} // reconnect + re-subscribe under new ID
 }
 document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});

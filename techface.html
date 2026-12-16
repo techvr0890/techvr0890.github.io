@@ -112,7 +112,7 @@ nav button.on{color:#248a3d}
   </div>
   <div class="field"><label>Your name on calls</label><input id="nameInput" placeholder="Arya" onchange="saveName()"></div>
   <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdSet">…</b><div class="sub" id="ringStatus2">Ringing connecting…</div></span><span class="chev">›</span></button>
-  <button class="row" onclick="editMyId()"><span class="avatar blue">✏️</span><span class="grow">Change My ID<div class="sub">Pick your own, e.g. ARYA1</div></span><span class="chev">›</span></button></div>
+  <button class="row" onclick="editMyId()"><span class="avatar blue">✏️</span><span class="grow">Change My ID<div class="sub">Yours is TECHVR0890 — change it if you want</div></span><span class="chev">›</span></button></div>
   <div class="card">
    <button class="row" onclick="testCamera()"><span class="avatar blue">📷</span><span class="grow">Test Camera &amp; Mic<div class="sub">Allow permissions when asked</div></span><span class="chev">›</span></button>
    <button class="row" onclick="createLink()"><span class="avatar purple">🔗</span><span class="grow">My Call Link<div class="sub">Create &amp; share a room</div></span><span class="chev">›</span></button>
@@ -165,14 +165,14 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem('techface:'+k))??d
 const COLORS=['green','blue','purple','orange','pink',''];
 let contacts=LS.get('contacts',null);
 if(!contacts){contacts=[
- {name:'Arya',code:'ARYA',phone:'',color:'green'},
+ {name:'Arya',code:'TECHVR0890',phone:'',color:'green'},
  {name:'Kingston',code:'KINGSTON',phone:'',color:'blue'},
  {name:'Mom',code:'MOM',phone:'',color:'pink'},
  {name:'Dad',code:'DAD',phone:'',color:'orange'},
  {name:'Music Hotline',code:'HOTLINE',phone:'2545884107',color:'purple'}];LS.set('contacts',contacts)}
-contacts.forEach(c=>{if(!c.tfid)c.tfid=c.code||''});
+contacts.forEach(c=>{if(c.name==='Arya'&&(c.tfid==='ARYA'||c.code==='ARYA'||!c.tfid)){c.code='TECHVR0890';c.tfid='TECHVR0890'}if(!c.tfid)c.tfid=c.code||''});LS.set('contacts',contacts);
 let myId=cleanCode(LS.get('myid',''));
-if(!myId||myId.length<4){myId='TF'+randCode();LS.set('myid',myId)}
+if(!myId||myId.length<4||((/^TF[A-Z0-9]{4,}$/.test(myId)||myId==='ARYA')&&!LS.get('idcustom',false))){myId='TECHVR0890';LS.set('myid',myId)}
 let recents=LS.get('recents',[]);
 let myName=LS.get('name','Arya');
 let current=null,callStart=0,timer=null;
@@ -429,7 +429,7 @@ function editMyId(){
 }
 function saveMyId(){const id=cleanCode($('myIdInput').value);
  if(id.length<4||id.length>12){toast('ID must be 4–12 letters/numbers');return}
- myId=id;LS.set('myid',myId);closeSheet();renderAll();toast('Your ID: '+myId);
+ myId=id;LS.set('myid',myId);LS.set('idcustom',true);closeSheet();renderAll();toast('Your ID: '+myId);
  try{if(ws)ws.close()}catch(e){} // reconnect + re-subscribe under new ID
 }
 document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
