@@ -198,19 +198,19 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.3.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.4.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
   <div class="search">🔍<input id="searchContacts" placeholder="Search contacts" oninput="renderAll()"></div>
   <div class="card" id="contactList"></div>
   <button class="act green" onclick="openAdd()">＋ Add Contact</button>
-  <button class="act" onclick="loadPhoneContacts(true)">📇 Load Phone Contacts</button>
-  <button class="act" onclick="document.getElementById('vcardInput').click()">⬆️ Import Contacts (.vcf)</button>
+  <button class="act green" onclick="importContacts()">📇 Import Contacts</button><div class="sub" id="importStatus">Tap Import → Allow → all your phone/tablet contacts show here. No file needed.</div>
+  
   <input type="file" id="vcardInput" accept=".vcf,text/vcard" style="display:none" onchange="importVCard(this)">
   <div class="section" id="phoneContactsHead" style="display:none">From This Phone</div>
   <div class="card" id="phoneContactList" style="display:none"></div>
-  <p class="note">TechFace contacts are saved only on this phone. Android app: Load Phone Contacts reads your phone contacts after you allow it. iPhone/Safari: Apple blocks websites from reading all contacts, so use Import (.vcf), Add Contact, or the contact picker if your browser offers it. Tap 📹 to ring a TechFace ID; contacts without the app get a Create Link text/share.</p>
+  <p class="note">TechFace contacts are saved only on this phone. Android app: Import Contacts reads your phone contacts after you allow it. iPhone/Safari: Apple blocks websites from reading all contacts, so tap Import Contacts and Allow in the contact picker if your browser offers it. Tap 📹 to ring a TechFace ID; contacts without the app get a Create Link text/share.</p>
  </section>
  <!-- RECENTS -->
  <section class="view" id="view-recents">
@@ -264,8 +264,57 @@ main{max-width:620px}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.3.0 for Kingston · iPhone 17 — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.4.0 for Kingston · iPhone 17 — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
+<style>
+nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:64px}
+.tfgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tfgrid button{padding:16px;border:0;border-radius:16px;background:var(--card,#fff);font-size:16px;font-weight:700;box-shadow:0 1px 4px #0002}
+.tfcard{background:var(--card,#fff);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0002}
+.tfcard input,.tfcard textarea,.tfcard select{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;margin:6px 0;box-sizing:border-box}
+.tfbtn{background:#34c759;color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:800;margin:4px}.tfbtn.blue{background:#007aff}.tfbtn.gray{background:#8e8e93}.tfbtn.red{background:#ff3b30}
+#ytFrame{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+#wb{width:100%;height:260px;background:#fff;border:2px solid #ddd;border-radius:14px;touch-action:none}
+#gameCanvas{width:100%;height:320px;background:#87ceeb;border-radius:14px;touch-action:none}
+.flash{font-size:24px;text-align:center;padding:28px;background:linear-gradient(135deg,#007aff,#af52de);color:#fff;border-radius:18px;min-height:90px}
+.quizopt{display:block;width:100%;text-align:left;padding:14px;margin:6px 0;border-radius:12px;border:2px solid #ddd;background:#fff;font-size:17px}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ttt button{height:72px;font-size:36px;border-radius:14px;border:0;background:#f2f2f7}
+.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.c4 button{height:44px;border-radius:50%;border:0;background:#e5e5ea;font-size:22px}
+body.focusMode nav{opacity:.25}
+</style>
+<section class="view" id="view-study"><div class="tfcard"><h2>📚 Study Room</h2><p class="sub">Study solo or with your call partner. In a call tap 📚 — call goes PiP, study opens.</p>
+<select id="studySubject" onchange="studySetSubject()"><option>Math</option><option>Science</option><option>English</option><option>History</option></select>
+<button class="tfbtn" onclick="joinStudy()">Join Study Room</button><button class="tfbtn blue" onclick="toggleFocus()" id="focusBtn">🎯 Focus Mode</button>
+<div id="studyStatus" class="sub"></div></div>
+<div class="tfcard"><h3>🃏 Flashcards</h3><div class="flash" id="flashCard" onclick="flipFlash()">Tap Start</div>
+<button class="tfbtn" onclick="nextFlash(true)">Next Card ▶</button><button class="tfbtn gray" onclick="flipFlash()">Flip</button></div>
+<div class="tfcard"><h3>🧮 Quiz / Math Test Practice</h3><div id="quizBox">Pick subject, tap Start Quiz. Score syncs with partner.</div>
+<button class="tfbtn" onclick="startQuiz(true)">Start Quiz</button><div id="quizScore"></div></div>
+<div class="tfcard"><h3>🍅 Pomodoro Timer</h3><div style="font-size:44px;text-align:center" id="pomoTime">25:00</div>
+<button class="tfbtn" onclick="pomo(25)">25 min Focus</button><button class="tfbtn blue" onclick="pomo(5)">5 min Break</button><button class="tfbtn gray" onclick="pomoStop()">Stop</button></div>
+<div class="tfcard"><h3>📝 Shared Notes</h3><textarea id="studyNotes" rows="4" placeholder="Type notes — partner sees them" oninput="syncSend('notes',this.value)"></textarea>
+<input id="studyQ" placeholder="Ask a question…"><button class="tfbtn blue" onclick="askStudy()">Ask Partner ❓</button><div id="studyQA"></div></div>
+<div class="tfcard"><h3>🎨 Whiteboard</h3><canvas id="wb" width="600" height="400"></canvas>
+<button class="tfbtn gray" onclick="wbClear(true)">Clear</button><input type="color" id="wbColor" value="#007aff" style="width:60px"></div></section>
+
+<section class="view" id="view-watch"><div class="tfcard"><h2>▶️ Watch Together</h2><p class="sub">Native in-app YouTube — no screen sharing. Paste a YouTube link or search, play syncs with call partner.</p>
+<input id="ytInput" placeholder="Paste YouTube link or search words"><button class="tfbtn" onclick="ytLoad(true)">▶️ Watch</button><button class="tfbtn blue" onclick="ytSearch()">🔍 Search YouTube</button>
+<iframe id="ytFrame" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>
+<button class="tfbtn" onclick="ytSync('play')">▶ Play Together</button><button class="tfbtn gray" onclick="ytSync('pause')">⏸ Pause Together</button>
+<input type="range" id="ytSeek" min="0" max="600" value="0" onchange="ytSync('seek',this.value)"><div class="sub">Seek slider (seconds) syncs too.</div></div></section>
+
+<section class="view" id="view-games"><div class="tfcard"><h2>🎮 Games</h2><p class="sub">Solo vs bot or vs call partner — moves & scores sync.</p>
+<div class="tfgrid"><button onclick="gameQuiz('battle')">🏆 Quiz Battle</button><button onclick="gameQuiz('race')">🏁 Quiz Race</button>
+<button onclick="startGolf()">⛳ Mini Golf Orbit</button><button onclick="startRace()">🏎️ Drive Racing</button>
+<button onclick="startTTT()">❌ TicTacToe</button><button onclick="startC4()">🔴 Connect 4</button>
+<button onclick="startChess()">♟️ Mini Chess</button><button onclick="go('study')">📚 Study Quiz</button></div></div>
+<div class="tfcard" id="gameBox"><h3>Pick a game 🎮</h3></div>
+<canvas id="gameCanvas" width="600" height="400" style="display:none"></canvas>
+<div id="gameControls"></div></section>
+
+<section class="view" id="view-sports"><div class="tfcard"><h2>🏀 Watch Sports</h2><p class="sub">Official embeds & links only — no pirated streams. Watch inside TechFace, no screen sharing.</p>
+<div class="tfgrid"><button onclick="sport('basketball')">🏀 Basketball</button><button onclick="sport('football')">🏈 Football</button>
+<button onclick="sport('soccer')">⚽ Soccer</button><button onclick="sport('mma')">🥊 MMA</button><button onclick="sport('wrestling')">🤼 Wrestling</button>
+<button onclick="sport('scores')">📊 Scores</button></div><div id="sportBox"></div></div></section>
 </main>
 <nav>
  <button data-v="home" class="on" onclick="go('home',this)"><span class="ic">📹</span>FaceTime</button>
@@ -273,7 +322,7 @@ main{max-width:620px}
  <button data-v="recents" onclick="go('recents',this)"><span class="ic">🕘</span>Recents</button>
  <button data-v="messages" onclick="go('messages',this)"><span class="ic">💬</span>Messages <span class="badge" id="msgBadge" style="display:none">0</span></button>
  <button data-v="music" onclick="go('music',this)"><span class="ic">🎵</span>Music</button>
- <button data-v="settings" onclick="go('settings',this)"><span class="ic">⚙️</span>Settings</button>
+ <button data-v="study" onclick="go('study',this)"><span class="ic">📚</span>Study</button><button data-v="watch" onclick="go('watch',this)"><span class="ic">▶️</span>Watch</button><button data-v="games" onclick="go('games',this)"><span class="ic">🎮</span>Games</button><button data-v="sports" onclick="go('sports',this)"><span class="ic">🏀</span>Sports</button><button data-v="settings" onclick="go('settings',this)"><span class="ic">⚙️</span>Settings</button>
 </nav>
 
 <!-- sheets -->
@@ -292,7 +341,7 @@ main{max-width:620px}
   <button id="camBtn" onclick="toggleCam()" title="Camera">📹</button>
   <button id="endBtn" onclick="endCall(true)" title="End">📞</button>
   <button onclick="flipCam()" title="Flip camera">🔄</button><button id="speakerBtn" onclick="toggleSpeaker()" title="Speaker">🔊</button><button onclick="addToCall()" title="Add to Call">➕👥</button><button onclick="minimizeCall()" title="Minimize / descend to PiP">⬇️</button>
-  <button onclick="shareCurrent()" title="Share">↗️</button><button onclick="inCallChat()" title="Message">💬</button><button onclick="cycleFilter()" title="Filter">✨</button><button onclick="rotateVideo()" title="Rotate">🔃</button><button onclick="shareScreen()" title="Share screen">🖥️</button><button onclick="screenshotCall()" title="Screenshot">📸</button><button onclick="toggleRecord()" id="recBtn" title="Record">⏺️</button><button onclick="bluetoothAudio()" title="Bluetooth">🎧</button><button onclick="retryCamera()" title="Retry camera">🎥</button>
+  <button onclick="shareCurrent()" title="Share">↗️</button><button onclick="inCallChat()" title="Message">💬</button><button onclick="cycleFilter()" title="Filter">✨</button><button onclick="rotateVideo()" title="Rotate">🔃</button><button onclick="shareScreen()" title="Share screen">🖥️</button><button onclick="screenshotCall()" title="Screenshot">📸</button><button onclick="toggleRecord()" id="recBtn" title="Record">⏺️</button><button onclick="bluetoothAudio()" title="Bluetooth">🎧</button><button onclick="retryCamera()" title="Retry camera">🎥</button><button onclick="openStudy()" title="Study Room">📚</button><button onclick="openWatch()" title="Watch Together">▶️</button><button onclick="openGames()" title="Games">🎮</button>
  </div>
 </div>
 <div id="incoming">
@@ -328,10 +377,13 @@ if(!contacts){contacts=[
  {name:'Arya',code:'TECHVR0890',phone:'',color:'green'},
  {name:'Mom',code:'MOM',phone:'',color:'pink'},
  {name:'Dad',code:'DAD',phone:'',color:'orange'},
+ {name:'Sister',code:'SISTER',phone:'',color:'purple'},
+ {name:'David',code:'DAVID',phone:'',color:''},
+ {name:'Emmanuel',code:'EMMANUEL',phone:'',color:'orange'},
  {name:'Music Hotline',code:'HOTLINE',phone:'2545884107',color:'purple'}];LS.set('contacts',contacts)}
 contacts.forEach(c=>{if(c.name==='Arya'&&(c.tfid==='ARYA'||c.code==='ARYA'||!c.tfid)){c.code='TECHVR0890';c.tfid='TECHVR0890'}if(!c.tfid)c.tfid=c.code||''});LS.set('contacts',contacts);
 let myId=cleanCode(LS.get('myid',''));
-if(!myId||myId.length<4){myId='KINGSTON';LS.set('myid',myId)}
+if(!myId||myId.length<4){myId='KINGSTON';LS.set('myid',myId)};[{name:'David',code:'DAVID',phone:'',color:''},{name:'Emmanuel',code:'EMMANUEL',phone:'',color:'orange'},{name:'Sister',code:'SISTER',phone:'',color:'purple'}].forEach(p=>{if(p.code!==myId&&!contacts.some(c=>(c.tfid||c.code)===p.code))contacts.push(p)});LS.set('contacts',contacts);
 let recents=LS.get('recents',[]);
 let myName=LS.get('name','Kingston');
 let current=null,callStart=0,timer=null,phoneContacts=[],phoneContactsState='',recentFilter='all',selfStream=null,selfPreviewOn=false,selfPreviewWanted=false;
@@ -345,7 +397,7 @@ function cleanCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'
 function roomUrl(code){return 'https://techvr0890.github.io/techface.html?call='+encodeURIComponent(code)+'&invite=1'}
 function go(v,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('view-'+v).classList.add('on');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- $('title').textContent={home:'FaceTime',contacts:'Contacts',recents:'Recents',messages:'Messages',music:'Music',settings:'Settings'}[v];window.scrollTo(0,0)}
+ $('title').textContent={home:'FaceTime',contacts:'Contacts',recents:'Recents',messages:'Messages',music:'Music',settings:'Settings',study:'Study Room',watch:'Watch Together',games:'Games',sports:'Watch Sports'}[v];window.scrollTo(0,0)}
 
 function contactRow(c,i){
  const pres=c.tfid&&presence[c.tfid];
@@ -470,7 +522,7 @@ function renderPhoneContacts(q){
  if(nc){const nq=(($('ncSearch')||{}).value||'').toLowerCase();
   const nl=phoneContacts.map((c,i)=>[c,i]).filter(([c])=>!nq||c.name.toLowerCase().includes(nq)||c.phone.includes(nq));
   nc.innerHTML=phoneContacts.length?(nl.length?nl.map(([c,i])=>phoneContactRow(c,i)).join(''):'<div class="empty">No phone contacts match</div>')
-   :'<div class="empty">'+(phoneContactsState==='denied'?'Contacts permission is off. Tap Load Phone Contacts and allow it, or add/import contacts.':'No phone contacts loaded yet. Tap Load Phone Contacts.')+'</div>'}
+   :'<div class="empty">'+(phoneContactsState==='denied'?'Contacts permission is off. Tap Import Contacts and allow it, or add/import contacts.':'No phone contacts loaded yet. Tap Import Contacts.')+'</div>'}
 }
 function setPhoneContacts(list){
  const seen=new Set();phoneContacts=[];
@@ -799,6 +851,7 @@ function handleRingMsg(topic,msg){
  else if(o.type==='msg-ack'){markDelivered(o);return}
  else if(o.type==='typing'){showTyping(o);return}
  else if(o.type==='reaction'){receiveReaction(o);return}
+ else if(o.type==='tf-sync'){handleSync(o);return}
  else if(o.type==='music-sync'){playSharedSong(o);return}
  else if(o.type==='ring'){handleRing(o)}
  else if(o.type==='cancel'&&waiting&&waiting.from===o.from&&waiting.room===o.room){addRecent({name:waiting.name||waiting.from,code:waiting.from,audio:!!waiting.audio,dir:'incoming',status:'missed'});clearWaiting();toast('Missed call')}
@@ -953,7 +1006,7 @@ function handleRing(o){
 function wakeTopic(id){let h1=0x811c9dc5,h2=0x01000193;const str='techface-wake-v31|'+String(id).toUpperCase();
  for(let r=0;r<3;r++)for(let i=0;i<str.length;i++){h1^=str.charCodeAt(i)+r;h1=Math.imul(h1,0x01000193);h2=Math.imul(h2^str.charCodeAt(i),0x85ebca6b)}
  return 'techface-'+(h1>>>0).toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0')}
-function pageForId(id){const m={KINGSTON:'techface-kingston.html',MOM:'techface-mom.html',DAD:'techface-dad.html',SISTER:'techface-sister.html',TECHVR0890:'techface.html'};return 'https://techvr0890.github.io/'+(m[String(id).toUpperCase()]||'techface.html')}
+function pageForId(id){const m={KINGSTON:'techface-kingston.html',MOM:'techface-mom.html',DAD:'techface-dad.html',SISTER:'techface-sister.html',DAVID:'techface-david.html',EMMANUEL:'techface-emmanuel.html',TECHVR0890:'techface.html'};return 'https://techvr0890.github.io/'+(m[String(id).toUpperCase()]||'techface.html')}
 async function wakeNtfy(id,name){try{
  const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'text/plain'},
   body:JSON.stringify({topic:wakeTopic(id),title:'Incoming TechFace call 📹',message:myName+' is calling you on TechFace 📹 Tap to open TechFace and answer with the green camera.',priority:5,tags:['video_camera','telephone_receiver'],click:pageForId(id)+'?wake=1'})});
@@ -1395,4 +1448,115 @@ if(callParam){const cid=cleanCode(callParam);
   conns.forEach(c=>{try{c.ws.close()}catch(e){}});connectRing();
   toast('Joining TechFace call with '+_cname+' 📹');setTimeout(()=>ringId(cid,_cname,false),1600);
  }else if(cid&&cid!==myId)setTimeout(()=>ringId(cid,_cname,false),900)}
-</script></body></html>
+</script><script>
+/* TechFace v3.4 Study/Watch/Games/Sports/Import */
+function syncSend(kind,data){if(callPeer)sendTo(callPeer,{type:'tf-sync',kind,data,from:myId,ts:Date.now()})}
+function handleSync(o){const k=o.kind,d=o.data;
+ if(k==='notes')$('studyNotes').value=d;
+ else if(k==='ask'){$('studyQA').innerHTML+='<p>❓ <b>'+esc(o.from)+':</b> '+esc(d)+'</p>';toast('Study question ❓')}
+ else if(k==='flash'){flashIdx=d.i;flashFlip=d.f;renderFlash()}
+ else if(k==='quiz'){quiz=d;renderQuiz()}
+ else if(k==='quizScore'){$('quizScore').textContent='Partner score: '+d}
+ else if(k==='wb'){wbDraw(d.x1,d.y1,d.x2,d.y2,d.c,false)}
+ else if(k==='wbClear')wbClear(false);
+ else if(k==='yt'){ytLoadId(d.id,false);setTimeout(()=>ytCmd(d.act,d.t),800)}
+ else if(k==='game'){gameState=d;renderGame()}
+ else if(k==='studyJoin'){toast(o.from+' joined Study Room 📚');$('studyStatus').textContent='Studying with '+o.from}
+}
+function openStudy(){if(callPeer||current)minimizeCall();go('study');joinStudy()}
+function joinStudy(){$('studyStatus').textContent=callPeer?('Studying with '+callPeer+' 📚'):'Solo study — call a friend, then tap 📚';syncSend('studyJoin',1)}
+let focusOn=false;function toggleFocus(){focusOn=!focusOn;document.body.classList.toggle('focusMode',focusOn);$('focusBtn').textContent=focusOn?'🎯 Focus ON (alerts muted)':'🎯 Focus Mode';toast(focusOn?'Focus mode ON 🎯':'Focus off')}
+const FLASH={Math:[['7 × 8 = ?','56'],['√144 = ?','12'],['15% of 200 = ?','30'],['3² + 4² = ?','25']],Science:[['H₂O is…','Water'],['Planet closest to Sun?','Mercury'],['Powerhouse of cell?','Mitochondria'],['Speed of light?','~300,000 km/s']],English:[['Synonym of happy?','Joyful'],['Past tense of run?','Ran'],['Noun = ?','Person, place or thing'],['Antonym of brave?','Cowardly']],History:[['First US President?','George Washington'],['WW2 ended?','1945'],['Ancient Egypt river?','Nile'],['Moon landing year?','1969']]};
+let flashIdx=0,flashFlip=false;
+function studySetSubject(){flashIdx=0;flashFlip=false;renderFlash()}
+function renderFlash(){const c=FLASH[$('studySubject').value][flashIdx%4];$('flashCard').textContent=flashFlip?c[1]:c[0]}
+function flipFlash(){flashFlip=!flashFlip;renderFlash();syncSend('flash',{i:flashIdx,f:flashFlip})}
+function nextFlash(sync){flashIdx++;flashFlip=false;renderFlash();if(sync)syncSend('flash',{i:flashIdx,f:false})}
+let quiz=null;
+function genQuiz(){const subj=$('studySubject').value;let qs=[];
+ if(subj==='Math'){for(let i=0;i<5;i++){const a=3+Math.floor(Math.random()*40),b=2+Math.floor(Math.random()*12),op=['+','−','×'][i%3];const ans=op==='+'?a+b:op==='−'?a-b:a*b;qs.push({q:a+' '+op+' '+b+' = ?',opts:shuffle([ans,ans+2,ans-3,ans+10]),ans})}}
+ else qs=FLASH[subj].map(c=>({q:c[0],opts:shuffle([c[1],...FLASH[subj].filter(x=>x[1]!==c[1]).map(x=>x[1]).slice(0,3)]),ans:c[1]}));
+ return {qs,i:0,score:0,subj}}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function startQuiz(sync){quiz=genQuiz();renderQuiz();if(sync)syncSend('quiz',quiz)}
+function renderQuiz(){if(!quiz)return;const q=quiz.qs[quiz.i];
+ if(!q){$('quizBox').innerHTML='<h3>Done! Score '+quiz.score+'/'+quiz.qs.length+' 🎉</h3>';syncSend('quizScore',quiz.score+'/'+quiz.qs.length);return}
+ $('quizBox').innerHTML='<b>'+esc(quiz.subj)+' Q'+(quiz.i+1)+'/'+quiz.qs.length+'</b><h3>'+esc(q.q)+'</h3>'+q.opts.map(o=>'<button class="quizopt" onclick="answerQuiz(this.dataset.v)" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')}
+function answerQuiz(v){const q=quiz.qs[quiz.i];if(String(v)===String(q.ans)){quiz.score++;toast('✅ Correct!')}else toast('❌ Answer: '+q.ans);quiz.i++;renderQuiz();syncSend('quiz',quiz)}
+let pomoTimer=null;function pomo(min){pomoStop();let s=min*60;const tick=()=>{$('pomoTime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s--<=0){pomoStop();toast('🍅 Timer done!');try{dingTone(880,0,.4,.08)}catch(e){}}};tick();pomoTimer=setInterval(tick,1000)}
+function pomoStop(){clearInterval(pomoTimer)}
+function askStudy(){const q=$('studyQ').value.trim();if(!q)return;$('studyQA').innerHTML+='<p>❓ <b>Me:</b> '+esc(q)+'</p>';syncSend('ask',q);$('studyQ').value=''}
+let wbLast=null;function wbPos(e){const r=$('wb').getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*600/r.width,y:(t.clientY-r.top)*400/r.height}}
+function wbDraw(x1,y1,x2,y2,c,sync){const x=$('wb').getContext('2d');x.strokeStyle=c;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();if(sync)syncSend('wb',{x1,y1,x2,y2,c})}
+function wbClear(sync){$('wb').getContext('2d').clearRect(0,0,600,400);if(sync)syncSend('wbClear',1)}
+document.addEventListener('DOMContentLoaded',()=>{const wb=$('wb');if(!wb)return;
+ const down=e=>{wbLast=wbPos(e)};const move=e=>{if(!wbLast)return;const p=wbPos(e);wbDraw(wbLast.x,wbLast.y,p.x,p.y,$('wbColor').value,true);wbLast=p;e.preventDefault()};
+ wb.addEventListener('pointerdown',down);wb.addEventListener('pointermove',move);wb.addEventListener('pointerup',()=>wbLast=null);renderFlash()});
+/* Watch Together native YouTube */
+let ytId='';
+function ytExtract(s){const m=String(s).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(s.trim())?s.trim():'')}
+function ytLoadId(id,sync){if(!id)return;ytId=id;$('ytFrame').src='https://www.youtube-nocookie.com/embed/'+id+'?enablejsapi=1&rel=0&playsinline=1';if(sync)syncSend('yt',{id,act:'load'})}
+function ytLoad(sync){const v=$('ytInput').value.trim();const id=ytExtract(v);if(id)ytLoadId(id,sync);else ytSearch()}
+function ytSearch(){const q=encodeURIComponent($('ytInput').value.trim()||'basketball highlights');$('ytFrame').src='https://www.youtube-nocookie.com/embed?listType=search&list='+q+'&rel=0';toast('YouTube search in app ▶️')}
+function ytCmd(act,t){const f=$('ytFrame');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:act==='play'?'playVideo':act==='pause'?'pauseVideo':'seekTo',args:act==='seek'?[+t,true]:[]}),'*')}catch(e){}}
+function ytSync(act,t){ytCmd(act,t);syncSend('yt',{id:ytId,act,t})}
+function openWatch(){if(callPeer||current)minimizeCall();go('watch')}
+/* Sports official only */
+function sport(kind){const box=$('sportBox');
+ const yt={basketball:'NBA highlights',football:'NFL highlights',soccer:'soccer highlights',mma:'UFC highlights',wrestling:'WWE highlights'};
+ if(kind==='scores'){box.innerHTML='<p>📊 Official scores:</p><button class="tfbtn blue" onclick="window.open(\'https://www.espn.com/scores\',\'_blank\')">ESPN Scores</button><button class="tfbtn" onclick="window.open(\'https://www.nba.com/games\',\'_blank\')">NBA Games</button>';return}
+ go('watch');$('ytInput').value=yt[kind];ytSearch();toast('Watching '+kind+' in app 🏀 — official YouTube embeds only');
+ box.innerHTML='<button class="tfbtn blue" onclick="window.open(\'https://www.espn.com/\',\'_blank\')">ESPN Official</button>'+(kind==='basketball'?'<button class="tfbtn" onclick="window.open(\'https://www.nba.com/\',\'_blank\')">NBA Official</button>':'')}
+/* Games */
+let gameState=null;
+function openGames(){if(callPeer||current)minimizeCall();go('games')}
+function gameQuiz(mode){quiz=genQuiz();gameState={game:mode,score:0,i:0};$('gameBox').innerHTML='<h3>'+(mode==='battle'?'🏆 Quiz Battle':'🏁 Quiz Race')+'</h3><div id="gq"></div>';renderGameQuiz()}
+function renderGameQuiz(){const q=quiz.qs[quiz.i];if(!q){$('gq').innerHTML='<h3>Finished! '+quiz.score+'/'+quiz.qs.length+' 🎉</h3>';syncSend('game',{game:'quizDone',score:quiz.score});return}
+ $('gq').innerHTML='<b>Q'+(quiz.i+1)+'</b><h3>'+esc(q.q)+'</h3>'+q.opts.map(o=>'<button class="quizopt" onclick="gameAnswer(this.dataset.v)" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')}
+function gameAnswer(v){if(String(v)===String(quiz.qs[quiz.i].ans))quiz.score++;quiz.i++;renderGameQuiz();syncSend('game',{game:'quizScore',score:quiz.score,i:quiz.i})}
+function startTTT(){gameState={game:'ttt',board:Array(9).fill(''),turn:'X'};renderGame();syncSend('game',gameState)}
+function startC4(){gameState={game:'c4',board:Array(42).fill(''),turn:'🔴'};renderGame();syncSend('game',gameState)}
+function startChess(){gameState={game:'chess',board:'♜♞♝♛♚♝♞♜♟♟♟♟♟♟♟♟                                ♙♙♙♙♙♙♙♙♖♘♗♕♔♗♘♖'.split(''),sel:-1};renderGame();syncSend('game',gameState)}
+function renderGame(){const g=gameState;if(!g)return;
+ if(g.game==='ttt'){$('gameBox').innerHTML='<h3>❌ TicTacToe — turn '+g.turn+'</h3><div class="ttt">'+g.board.map((c,i)=>'<button onclick="tttMove('+i+')">'+c+'</button>').join('')+'</div>'}
+ else if(g.game==='c4'){$('gameBox').innerHTML='<h3>🔴 Connect 4 — turn '+g.turn+'</h3><div class="c4">'+g.board.map((c,i)=>'<button onclick="c4Move('+(i%7)+')">'+(c||'⚪')+'</button>').join('')+'</div>'}
+ else if(g.game==='chess'){$('gameBox').innerHTML='<h3>♟️ Mini Chess — tap piece, tap square</h3><div class="c4" style="grid-template-columns:repeat(8,1fr)">'+g.board.map((c,i)=>'<button style="border-radius:8px;background:'+(g.sel===i?'#ffd60a':((Math.floor(i/8)+i)%2?'#b58863':'#f0d9b5'))+'" onclick="chessMove('+i+')">'+(c===' '?'':c)+'</button>').join('')+'</div>'}
+ else if(g.game==='quizScore')toast('Partner quiz score '+g.score);
+ else if(g.game==='quizDone')toast('Partner finished quiz: '+g.score)}
+function tttWin(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const l of L)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];return b.every(x=>x)?'Draw':''}
+function tttMove(i){const g=gameState;if(g.board[i]||tttWin(g.board))return;g.board[i]=g.turn;g.turn=g.turn==='X'?'O':'X';renderGame();syncSend('game',g);
+ const w=tttWin(g.board);if(w){toast(w==='Draw'?'Draw!':w+' wins 🎉');return}
+ if(!callPeer&&g.turn==='O')setTimeout(()=>{const e=g.board.map((c,j)=>c?'':j).filter(x=>x!=='');if(e.length)tttMove(e[Math.floor(Math.random()*e.length)])},500)}
+function c4Move(col){const g=gameState;for(let r=5;r>=0;r--){const i=r*7+col;if(!g.board[i]){g.board[i]=g.turn;g.turn=g.turn==='🔴'?'🟡':'🔴';renderGame();syncSend('game',g);return}}}
+function chessMove(i){const g=gameState;if(g.sel<0){if(g.board[i]!==' ')g.sel=i}else{g.board[i]=g.board[g.sel];g.board[g.sel]=' ';g.sel=-1;syncSend('game',g)}renderGame()}
+/* Canvas golf + racing */
+let anim=null;
+function showCanvas(){$('gameCanvas').style.display='block'}
+function startGolf(){showCanvas();let bx=60,by=340,vx=0,vy=0,strokes=0;const cv=$('gameCanvas'),x=cv.getContext('2d');
+ $('gameBox').innerHTML='<h3>⛳ Mini Golf Orbit — drag back & release to shoot. Strokes: <span id="strokes">0</span></h3>';
+ let drag=null;cv.onpointerdown=e=>drag={x:e.offsetX,y:e.offsetY};cv.onpointerup=e=>{if(!drag)return;vx=(drag.x-e.offsetX)/8;vy=(drag.y-e.offsetY)/8;strokes++;$('strokes').textContent=strokes;drag=null};
+ cancelAnimationFrame(anim);const loop=()=>{bx+=vx;by+=vy;vx*=.98;vy*=.98;if(bx<15||bx>585)vx*=-1;if(by<15||by>385)vy*=-1;
+  x.fillStyle='#34c759';x.fillRect(0,0,600,400);x.fillStyle='#000';x.beginPath();x.arc(520,80,16,0,7);x.fill();x.fillStyle='#ff3b30';x.fillRect(518,20,4,60);
+  x.fillStyle='#fff';x.beginPath();x.arc(bx,by,12,0,7);x.fill();
+  if(Math.hypot(bx-520,by-80)<18){x.fillStyle='#000';x.font='bold 36px sans-serif';x.fillText('HOLE IN '+strokes+'! 🎉',150,200);syncSend('game',{game:'golf',score:strokes});return}
+  anim=requestAnimationFrame(loop)};loop()}
+function startRace(){showCanvas();let px=300,speed=0,dist=0,obs=[];const cv=$('gameCanvas'),x=cv.getContext('2d');
+ $('gameBox').innerHTML='<h3>🏎️ Drive Racing — ◀ ▶ steer, hold GAS. Distance <span id="dist">0</span>m</h3>';
+ $('gameControls').innerHTML='<button class="tfbtn blue" onpointerdown="window._steer=-6" onpointerup="window._steer=0">◀</button><button class="tfbtn" onpointerdown="window._gas=1" onpointerup="window._gas=0">GAS 🏎️</button><button class="tfbtn blue" onpointerdown="window._steer=6" onpointerup="window._steer=0">▶</button>';
+ cancelAnimationFrame(anim);const loop=()=>{speed=Math.max(0,Math.min(10,speed+(window._gas?.2:-.1)));px+=window._steer||0;px=Math.max(130,Math.min(470,px));dist+=speed/10;$('dist').textContent=Math.floor(dist);
+  if(Math.random()<.02)obs.push({x:150+Math.random()*300,y:-40});obs.forEach(o=>o.y+=speed+2);obs=obs.filter(o=>o.y<440);
+  x.fillStyle='#555';x.fillRect(100,0,400,400);x.fillStyle='#fff';for(let y=0;y<400;y+=40)x.fillRect(295,y+(dist*10%40),10,22);
+  obs.forEach(o=>{x.fillStyle='#007aff';x.fillRect(o.x,o.y,44,70)});x.fillStyle='#ff3b30';x.fillRect(px-22,300,44,70);
+  if(obs.some(o=>Math.abs(o.x-px)<42&&Math.abs(o.y-300)<66)){x.fillStyle='#000';x.font='bold 34px sans-serif';x.fillText('CRASH! '+Math.floor(dist)+'m',170,200);syncSend('game',{game:'race',score:Math.floor(dist)});return}
+  anim=requestAnimationFrame(loop)};loop()}
+/* Import Contacts: native permission, no VCF */
+async function importContacts(){toast('Importing contacts 📇 Allow permission…');
+ if(window.AndroidShare&&AndroidShare.requestContacts){AndroidShare.requestContacts();return}
+ return loadPhoneContacts(true)}
+const _origSetPhone=setPhoneContacts;
+setPhoneContacts=function(list){_origSetPhone(list);const h=$('phoneContactsHead');if(h){h.textContent='From This Phone ('+phoneContacts.length+' contacts 📇)';h.style.display='block'}
+ if(phoneContacts.length)toast(phoneContacts.length+' contacts imported 📇 Search, call, text or message them');go('contacts')};
+window.onPhoneContacts=function(json){try{setPhoneContacts(typeof json==='string'?JSON.parse(json):json)}catch(e){}};
+</script>
+<!--/TF34-->
+</body></html>

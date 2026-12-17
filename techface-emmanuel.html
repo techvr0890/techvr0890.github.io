@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TechFace — For Emmanuel</title>
+<meta name="description" content="TechFace for Emmanuel: ring Arya and friends, FaceTime-style video calls.">
+<link rel="manifest" href="manifest-techface-emmanuel.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TechFace">
+<link rel="apple-touch-icon" href="techface-icon-192.png">
+<meta name="theme-color" content="#34c759">
+<link rel="icon" href="techface-icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#f2f2f7;color:#000}
+button{font-family:inherit;cursor:pointer;border:0;background:none}
+input{font-family:inherit}
+#statusbar{display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 22px 4px;font-weight:600;font-size:15px}
+#statusbar .icons{letter-spacing:2px;font-size:13px}
+header{padding:8px 20px 4px;display:flex;justify-content:space-between;align-items:flex-end}
+h1{font-size:34px;margin:0;letter-spacing:-.5px}
+#editBtn{color:#007aff;font-size:17px;padding:6px}
+main{padding:8px 16px 110px;max-width:560px;margin:auto}
+.card{background:#fff;border-radius:14px;overflow:hidden;margin:14px 0}
+.row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 16px;font-size:17px;background:#fff}
+.row+.row{border-top:.5px solid #e5e5ea}
+.row:active{background:#e9e9ee}
+.avatar{width:46px;height:46px;border-radius:50%;flex:0 0 46px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;background:linear-gradient(135deg,#8e8e93,#c7c7cc)}
+.avatar.green{background:linear-gradient(135deg,#5be584,#34c759)}
+.avatar.blue{background:linear-gradient(135deg,#64d2ff,#007aff)}
+.avatar.purple{background:linear-gradient(135deg,#da8fff,#af52de)}
+.avatar.orange{background:linear-gradient(135deg,#ffb340,#ff9500)}
+.avatar.pink{background:linear-gradient(135deg,#ff6482,#ff2d55)}
+.grow{flex:1;min-width:0}.sub{color:#8e8e93;font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:#c7c7cc;font-size:20px}
+.vidbtn{width:38px;height:38px;border-radius:50%;background:#e9f9ee;color:#248a3d;font-size:18px;flex:0 0 38px}
+.search{display:flex;align-items:center;gap:7px;background:#e3e3e8;border-radius:11px;padding:9px 12px;margin:10px 0 4px;color:#8e8e93}
+.search input{border:0;outline:0;background:none;font-size:17px;width:100%}
+.section{color:#6d6d72;font-size:13px;text-transform:uppercase;letter-spacing:.4px;margin:22px 4px 2px}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.bigbtn{background:#fff;border-radius:14px;padding:16px 12px;font-size:16px;font-weight:600;color:#248a3d}
+.bigbtn .ic{display:block;font-size:26px;margin-bottom:7px}
+.bigbtn.blue{color:#007aff}
+.note{color:#6d6d72;font-size:13px;line-height:1.45;margin:16px 4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(249,249,249,.92);backdrop-filter:blur(18px);border-top:.5px solid #d1d1d6;display:flex;padding:7px 8px calc(env(safe-area-inset-bottom) + 7px);z-index:20}
+nav button{flex:1;color:#8e8e93;font-size:11px;padding:2px}
+nav button .ic{display:block;font-size:24px;line-height:1.15}
+nav button.on{color:#248a3d}
+.view{display:none}.view.on{display:block}
+.sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:40;align-items:flex-end}
+.sheetwrap.on{display:flex}
+.sheet{background:#f2f2f7;width:100%;max-width:560px;margin:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:92vh;overflow:auto}
+.grab{width:38px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 14px}
+.sheet h2{margin:4px 0 14px;font-size:22px;text-align:center}
+.field{background:#fff;border-radius:11px;padding:12px 14px;margin:10px 0}
+.field label{display:block;color:#8e8e93;font-size:13px;margin-bottom:4px}
+.field input{border:0;outline:0;font-size:17px;width:100%}
+.act{display:block;width:100%;background:#fff;border-radius:13px;padding:16px;font-size:17px;font-weight:600;margin:10px 0;color:#007aff}
+.act.green{background:#34c759;color:#fff}.act.red{color:#ff3b30}.act.gray{color:#000}
+#call{position:fixed;inset:0;background:#000;z-index:60;display:none;flex-direction:column}
+#call.on{display:flex}
+#callTop{color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 14px) 16px 8px}
+#callTop b{font-size:22px}#callTop div{color:#aeaeb2;font-size:14px;margin-top:3px}
+#callStage{position:relative;flex:1;background:#000;overflow:hidden}
+#remoteVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+#localVid{position:absolute;top:14px;right:14px;width:104px;height:148px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.65);background:#222;z-index:3;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#callAvatar{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:16px}
+#callBar button.off{background:#ff3b30}
+#callBar button{font-size:23px}
+#callBar{display:flex;justify-content:center;gap:18px;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);background:#000}
+#callBar button{width:62px;height:62px;border-radius:50%;background:#2c2c2e;color:#fff;font-size:25px}
+#callBar #endBtn{background:#ff3b30;transform:rotate(135deg)}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);background:rgba(28,28,30,.94);color:#fff;padding:11px 18px;border-radius:22px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#previewVid{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover;display:none}
+.empty{color:#8e8e93;text-align:center;padding:26px 16px;font-size:16px}
+.codebig{font-size:30px;font-weight:800;letter-spacing:3px;text-align:center;padding:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff9500;margin-right:6px}.dot.on{background:#34c759}
+#incoming,#outgoing{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;color:#fff;padding:calc(env(safe-area-inset-top) + 70px) 24px calc(env(safe-area-inset-bottom) + 54px);background:linear-gradient(160deg,#3a3a3c,#000 65%)}
+#incoming.on,#outgoing.on{display:flex}
+.bigavatar{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;color:#fff;background:linear-gradient(135deg,#64d2ff,#007aff);margin:0 auto 22px;box-shadow:0 12px 44px rgba(0,0,0,.5)}
+#incoming h2,#outgoing h2{font-size:38px;margin:0 0 8px}#incoming .sub2,#outgoing .sub2{color:#c7c7cc;font-size:18px}
+.callbtns{display:flex;gap:74px;justify-content:center}
+.callbtn{text-align:center;color:#fff;font-size:15px}.callbtn span{display:flex;width:74px;height:74px;border-radius:50%;align-items:center;justify-content:center;font-size:32px;margin:0 auto}
+.accept span{background:#34c759;animation:pulse 1s infinite}.decline span{background:#ff3b30;color:#fff;font-weight:800}
+.inbanner{display:flex;align-items:center;gap:10px;background:rgba(44,44,46,.92);border-radius:22px;padding:12px 18px;font-size:17px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.inbanner .cam{font-size:24px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,199,89,.55)}100%{box-shadow:0 0 0 26px rgba(52,199,89,0)}}
+/* iPhone 17 / Dynamic Island */
+#statusbar{padding-top:calc(env(safe-area-inset-top) + 14px)}
+main{max-width:620px}
+@media(min-width:430px){h1{font-size:38px}.row{font-size:18px;padding:14px 18px}.bigbtn{font-size:17px;padding:20px 12px}}
+
+/* TechFace v3 iOS FaceTime-style */
+.bigbtn{background:#e9e9ee;color:#000;text-align:left;display:flex;align-items:center;gap:10px;border-radius:12px;padding:14px}
+.bigbtn .ic{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#34c759;color:#fff;align-items:center;justify-content:center;font-size:18px;margin:0;flex:0 0 34px}
+.bigbtn.blue{color:#000}.bigbtn.blue .ic{background:#fff;color:#007aff;border:1px solid #d1d1d6}
+.bigbtn small{display:block;color:#6d6d72;font-weight:400;font-size:12px;margin-top:2px}
+#selfCard{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:12px;margin:14px 0;overflow:hidden}
+#selfTile{position:relative;width:104px;height:138px;flex:0 0 104px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#3a3a3c,#111);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#selfVid{width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1)}
+#selfPlaceholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:8px;text-align:center;padding:8px}
+#selfPlaceholder .avatar{width:56px;height:56px;flex-basis:56px;font-size:22px}
+#selfPlaceholder span{font-size:12px;color:#d1d1d6;line-height:1.25}
+#selfToggle{position:absolute;right:7px;bottom:7px;width:34px;height:34px;border-radius:50%;background:rgba(28,28,30,.82);color:#fff;font-size:16px;z-index:2}
+.selfmeta{flex:1;min-width:0}.selfmeta b{font-size:20px}.selfmeta .sub{white-space:normal;line-height:1.35}
+.pillbtn{display:inline-block;background:#e9f9ee;color:#248a3d;border-radius:999px;padding:8px 13px;font-weight:700;font-size:14px;margin-top:10px}
+.segmented{display:flex;background:#e3e3e8;border-radius:10px;padding:2px;margin:8px 0 4px}
+.segmented button{flex:1;border-radius:8px;padding:7px;font-size:14px;font-weight:600;color:#000}
+.segmented button.on{background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.18)}
+.missed{color:#ff3b30!important;font-weight:600}
+.infobtn{width:34px;height:34px;border-radius:50%;color:#007aff;font-size:22px;flex:0 0 34px}
+.sheet.tall{height:94vh;max-height:94vh;border-radius:18px 18px 0 0}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheethead h2{text-align:left;margin:2px 0}
+.cancelbtn{color:#007aff;font-size:17px;padding:8px 2px}
+.nc-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.nc-actions button{background:#fff;border-radius:12px;padding:12px 8px;font-weight:650;color:#248a3d;font-size:14px}
+.nc-actions button.blue{color:#007aff}
+.phone-note{font-size:12.5px;color:#6d6d72;line-height:1.4;margin:10px 4px}
+@media(prefers-color-scheme:dark){.bigbtn{background:#2c2c2e;color:#fff}.bigbtn small{color:#aeaeb2}#selfCard{background:#1c1c1e}.segmented{background:#2c2c2e}.segmented button{color:#fff}.segmented button.on{background:#48484a}.nc-actions button{background:#2c2c2e}}
+@media(prefers-color-scheme:dark){body{background:#000;color:#fff}.card,.row,.bigbtn,.field,.act{background:#1c1c1e}.row+.row{border-color:#38383a}.search{background:#1c1c1e}.search input{color:#fff}.field input{background:none;color:#fff}nav{background:rgba(28,28,30,.92);border-color:#38383a}.sheet{background:#1c1c1e}.act.gray{color:#fff}}
+
+.badge{display:inline-block;min-width:18px;padding:1px 5px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:800;vertical-align:top}
+.chatwrap{display:flex;flex-direction:column;height:78vh}.chathead{display:flex;align-items:center;gap:10px;padding:4px 0 10px}.chathead b{font-size:20px;flex:1}
+.chatmsgs{flex:1;overflow:auto;padding:10px 2px}.bubble{max-width:78%;padding:9px 13px;border-radius:19px;margin:5px 0;width:fit-content;line-height:1.35;word-break:break-word}
+.bubble.me{margin-left:auto;background:#34c759;color:#fff;border-bottom-right-radius:5px}.bubble.them{background:#e9e9ee;color:#000;border-bottom-left-radius:5px}
+.bubble small{display:block;opacity:.72;font-size:11px;margin-top:3px}.chatbar{display:flex;gap:8px;padding-top:10px}.chatbar input{flex:1;border:0;border-radius:20px;padding:12px 15px;font-size:16px;background:#fff}
+.chatbar button{background:#34c759;color:#fff;border-radius:50%;width:46px;height:46px;font-size:19px}.iconrow{display:flex;gap:8px}.iconrow button{width:42px;height:42px;border-radius:50%;background:#e9f9ee;font-size:19px}
+.songrow img{width:52px;height:52px;border-radius:8px}.diag{font-size:13px;color:#6d6d72;line-height:1.5}
+#callBar{overflow-x:auto;justify-content:flex-start}#callBar button{flex:0 0 56px;width:56px;height:56px;font-size:21px}
+@media(prefers-color-scheme:dark){.bubble.them{background:#2c2c2e;color:#fff}.chatbar input{background:#2c2c2e;color:#fff}}
+
+ /* v3.3 FaceTime ringing + call waiting */
+ #incoming,#outgoing{overflow:hidden}
+ .ringSelf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;filter:brightness(.72)}
+ #incoming>div,#outgoing>div{position:relative;z-index:2}
+#incoming>.ringSelf,#outgoing>.ringSelf{position:absolute;inset:0;z-index:0}
+ .ringSelfPiP{position:absolute!important;top:calc(env(safe-area-inset-top) + 18px);right:16px;width:92px;height:132px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.7);transform:scaleX(-1);display:none;z-index:3!important;box-shadow:0 8px 28px rgba(0,0,0,.5);background:#222}
+ .selfLabel{position:absolute!important;top:calc(env(safe-area-inset-top) + 156px);right:16px;width:92px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 6px #000;z-index:3}
+ .bigavatar{position:relative;overflow:visible}
+ .bigavatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;position:relative;z-index:2}
+ .bigavatar:before,.bigavatar:after{content:'';position:absolute;inset:-14px;border:2px solid rgba(52,199,89,.75);border-radius:50%;animation:ringPulse 1.8s ease-out infinite;z-index:0}
+ .bigavatar:after{animation-delay:.9s}
+ @keyframes ringPulse{0%{transform:scale(.82);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+ #callWaiting{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:90;display:none;background:rgba(28,28,30,.96);color:#fff;border-radius:26px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px)}
+ #callWaiting.on{display:block;animation:waitDrop .35s ease}
+ @keyframes waitDrop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+ .waitTop{display:flex;align-items:center;gap:14px;text-align:left}
+ .waitAvatar{width:72px;height:72px;flex:0 0 72px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;background:linear-gradient(135deg,#64d2ff,#007aff);box-shadow:0 0 0 3px rgba(52,199,89,.65)}
+ .waitAvatar img{width:100%;height:100%;object-fit:cover}
+ .waitTop b{font-size:24px;display:block}.waitTop small{color:#c7c7cc;font-size:15px;line-height:1.35;display:block}
+ .waitBtns{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:14px}
+ .waitBtns button{border-radius:16px;padding:15px 8px;font-size:17px;font-weight:800;color:#fff}
+ #waitDecline{background:#ff3b30}#waitAccept{background:#34c759}
+ .waitNote{text-align:center;color:#aeaeb2;font-size:13px;margin-top:9px}
+
+ /* v3.3 in-call PiP minimize + group tiles */
+ #call.minimized{inset:auto;right:14px;bottom:calc(env(safe-area-inset-bottom) + 92px);width:156px;height:224px;border-radius:24px;overflow:hidden;z-index:65;box-shadow:0 18px 55px rgba(0,0,0,.65);border:2px solid rgba(255,255,255,.75);cursor:pointer}
+ #call.minimized #callTop,#call.minimized #callBar{display:none}
+ #call.minimized #localVid{width:48px;height:66px;top:8px;right:8px;border-radius:10px}
+ #call.minimized #groupTiles{display:none}
+ #pipLabel{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.78));padding:22px 8px 8px;text-align:center;font-size:13px;font-weight:800}
+ #call.minimized #pipLabel{display:block}
+ #groupTiles{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;gap:8px;max-width:72%}
+ .groupTile{width:92px;height:128px;border-radius:16px;overflow:hidden;position:relative;background:#222;border:2px solid rgba(255,255,255,.65)}
+ .groupTile video{width:100%;height:100%;object-fit:cover}
+ .groupTile span{position:absolute;left:0;right:0;bottom:0;color:#fff;font-size:12px;font-weight:800;text-align:center;background:rgba(0,0,0,.55);padding:3px}
+ .ctlLabel{font-size:10px;display:block;margin-top:1px}
+</style></head><body>
+<div id="statusbar"><span id="clock">9:41</span><span class="icons">▂▄▆ 📶 🔋</span></div>
+<header><div><h1 id="title">FaceTime</h1><div style="color:#8e8e93;font-size:15px;margin-top:2px">For Emmanuel 📹</div></div><button id="editBtn" onclick="openAdd()">＋</button></header>
+<main>
+ <!-- FACETIME HOME -->
+ <section class="view on" id="view-home">
+  <div class="search">🔍<input id="searchHome" placeholder="Search" oninput="renderAll()"></div>
+  <div class="bigbtns">
+   <button class="bigbtn blue" onclick="createLink()"><span class="ic">🔗</span><span>Create Link<small>Invite anyone</small></span></button>
+   <button class="bigbtn" onclick="newCall()"><span class="ic">📹</span><span>New Call<small>New FaceTime</small></span></button>
+  </div>
+  <div id="selfCard">
+   <div id="selfTile"><video id="selfVid" autoplay playsinline muted></video>
+    <div id="selfPlaceholder"><span class="avatar green" id="selfAvatar">?</span><span>Your face<br>tap 📹 to show</span></div>
+    <button id="selfToggle" onclick="toggleSelfPreview()" aria-label="Toggle my camera preview">📹</button>
+   </div>
+   <div class="selfmeta"><b id="selfName">TechFace</b><div class="sub">This is how you look on the call. Your camera preview stays on this phone until you call.</div>
+   <button class="pillbtn" id="selfBtn" onclick="toggleSelfPreview()">Show My Face</button></div>
+  </div>
+
+  <div class="card">
+   <button class="row" onclick="joinPrompt()"><span class="avatar green">⌨</span><span class="grow">Call by ID<div class="sub">Type their TechFace ID and ring them</div></span><span class="chev">›</span></button>
+  </div>
+  <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdHome">…</b><div class="sub"><span class="dot" id="ringDot"></span><span id="ringStatus">Ringing connecting…</span> • tap to share</div></span><span class="chev">›</span></button></div>
+  <div class="card"><button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusHome">Tap to allow — pops up “Incoming call from TechFace”</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button></div>
+  <div class="card"><div class="row"><span class="avatar blue">🩺</span><span class="grow">Connection Test<div class="sub diag" id="diagStatus">PeerJS … • MQTT …/5 • Presence checking…</div></span></div></div>
+  <div class="section">Recents</div>
+  <div class="segmented"><button id="segAll" class="on" onclick="setRecentFilter('all')">All</button><button id="segMissed" onclick="setRecentFilter('missed')">Missed</button></div>
+  <div class="card" id="homeRecents"></div>
+  <div class="section">Contacts</div>
+  <div class="card" id="homeContacts"></div>
+  <p class="note">TechFace v3.4.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+ </section>
+ <!-- CONTACTS -->
+ <section class="view" id="view-contacts">
+  <div class="search">🔍<input id="searchContacts" placeholder="Search contacts" oninput="renderAll()"></div>
+  <div class="card" id="contactList"></div>
+  <button class="act green" onclick="openAdd()">＋ Add Contact</button>
+  <button class="act green" onclick="importContacts()">📇 Import Contacts</button><div class="sub" id="importStatus">Tap Import → Allow → all your phone/tablet contacts show here. No file needed.</div>
+  
+  <input type="file" id="vcardInput" accept=".vcf,text/vcard" style="display:none" onchange="importVCard(this)">
+  <div class="section" id="phoneContactsHead" style="display:none">From This Phone</div>
+  <div class="card" id="phoneContactList" style="display:none"></div>
+  <p class="note">TechFace contacts are saved only on this phone. Android app: Import Contacts reads your phone contacts after you allow it. iPhone/Safari: Apple blocks websites from reading all contacts, so tap Import Contacts and Allow in the contact picker if your browser offers it. Tap 📹 to ring a TechFace ID; contacts without the app get a Create Link text/share.</p>
+ </section>
+ <!-- RECENTS -->
+ <section class="view" id="view-recents">
+  <div class="segmented"><button id="segAll2" class="on" onclick="setRecentFilter('all')">All</button><button id="segMissed2" onclick="setRecentFilter('missed')">Missed</button></div>
+  <div class="card" id="recentList"></div>
+  <button class="act red" onclick="clearRecents()">Clear All Recents</button>
+ </section>
+
+ <section class="view" id="view-messages">
+  <div class="search">🔍<input id="searchMsgs" placeholder="Search messages" oninput="renderMessages()"></div>
+  <div class="nc-actions"><button onclick="newChatPrompt()">💬 New Chat by ID</button><button class="blue" onclick="createGroup()">👥 New Group Chat</button><button onclick="showMyQR()">🔗 Invite People</button><button class="blue" onclick="setMyStatus()">💭 My Status</button></div><div class="card" id="msgList"></div>
+  <p class="note">TechFace Messages 💬 Text anyone with a TechFace ID. Messages send over PeerJS/MQTT when they're online and retry from this phone when they're not. Saved only on this phone.</p>
+ </section>
+ <section class="view" id="view-music">
+  <div class="card"><div class="row"><span class="avatar green">🎵</span><span class="grow"><b>TechMusic 🎵</b><div class="sub" id="musicStatus">Search songs, play 30s previews, share in chat/call</div></span></div>
+  <button class="row" onclick="spotifyConnect()"><span class="avatar green">🟢</span><span class="grow">Connect Spotify<div class="sub" id="spotifyStatus">Needs your Spotify login + Premium for full songs</div></span><span class="chev">›</span></button>
+  <button class="row" onclick="bluetoothAudio()"><span class="avatar blue">🎧</span><span class="grow">Bluetooth / Audio Output<div class="sub" id="btStatus">Headphones, AirPods, speaker</div></span><span class="chev">›</span></button></div>
+  <div class="search">🔍<input id="musicSearch" placeholder="Search any song or artist" onkeydown="if(event.key==='Enter')searchMusic()"></div>
+  <button class="act green" onclick="searchMusic()">🎵 Search Music</button>
+  <audio id="musicAudio" controls style="width:100%;margin:10px 0"></audio>
+  <div id="spotifyEmbed"></div>
+  <div class="nc-actions"><button onclick="musicConnect('spotify')">🟢 Spotify</button><button onclick="musicConnect('apple')">🍎 Apple Music</button><button onclick="musicConnect('youtube')">▶️ YouTube Music</button><button onclick="musicConnect('soundcloud')">☁️ SoundCloud</button></div>
+  <button class="act" onclick="addSongUrl()">🔗 Add Song by URL (YouTube/Spotify/Apple/SoundCloud/MP3)</button>
+  <button class="act" onclick="document.getElementById('mp3Input').click()">⬆️ Upload MP3 From Phone</button>
+  <input type="file" id="mp3Input" accept="audio/*,.mp3" style="display:none" onchange="uploadMp3(this)">
+  <div class="section">My Playlists / Favorites / Queue</div><div class="card" id="myMusic"></div>
+  <div class="section">Arya / Tech VR Songs</div><div class="card" id="aryaSongs"></div>
+  <div class="section">Search Results</div><div class="card" id="musicResults"><div class="empty">Search a song above 🎧</div></div>
+  <p class="note">Real talk: full Spotify songs need Spotify Premium + your own Spotify login — TechFace cannot bypass that. Free previews here are 30 seconds. Share a song in a chat/call and both phones play the preview together.</p>
+ </section>
+ <!-- SETTINGS -->
+ <section class="view" id="view-settings">
+  <div class="card">
+   <div class="row"><span class="avatar blue" id="meAvatar">E</span><span class="grow"><span id="meName">Emmanuel</span><div class="sub">TechFace • For Emmanuel</div></span></div>
+  </div>
+  <div class="field"><label>Your name on calls</label><input id="nameInput" placeholder="Emmanuel" onchange="saveName()"></div>
+  <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdSet">…</b><div class="sub" id="ringStatus2">Ringing connecting…</div></span><span class="chev">›</span></button>
+  <button class="row" onclick="editMyId()"><span class="avatar blue">✏️</span><span class="grow">Change My ID<div class="sub">Yours is EMMANUEL — change it if you want</div></span><span class="chev">›</span></button></div>
+  <div class="card">
+   <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
+   <div class="field"><label>Spotify Client ID (optional, yours — no secret)</label><input id="spotifyClientId" placeholder="Paste Client ID" onchange="saveSpotifyClient()"></div>
+   <button class="row" onclick="bluetoothAudio()"><span class="avatar blue">🎧</span><span class="grow">Bluetooth / Audio Output<div class="sub">Headphones / AirPods / speaker</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="setMyStatus()"><span class="avatar purple">💭</span><span class="grow">My Status / Story<div class="sub" id="myStatusSub">Tap to set status text</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="document.getElementById('faceInput').click()"><span class="avatar pink">🙂</span><span class="grow">My Face Photo<div class="sub">Friends see it on your profile</div></span><span class="chev">›</span></button>
+   <input type="file" id="faceInput" accept="image/*" style="display:none" onchange="setFacePhoto(this)">
+   <button class="row" onclick="showMyQR()"><span class="avatar blue">🔳</span><span class="grow">My QR Code / Invite People<div class="sub">Scan, share link, add by ID</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="scanQR()"><span class="avatar orange">📷</span><span class="grow">Scan QR to Add Person<div class="sub">Camera scan if browser supports it</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="testCamera()"><span class="avatar blue">📷</span><span class="grow">Test Camera &amp; Mic<div class="sub">Allow permissions when asked</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="createLink()"><span class="avatar purple">🔗</span><span class="grow">My Call ID<div class="sub">Share your ID — they tap and ring you</div></span><span class="chev">›</span></button>
+   <a class="row" style="text-decoration:none;color:inherit" href="https://techvr0890.github.io/"><span class="avatar orange">▶</span><span class="grow">TechVR0890<div class="sub">techvr0890.github.io</div></span><span class="chev">›</span></a>
+   <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
+  </div>
+  <video id="previewVid" autoplay playsinline muted></video>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.4.0 for Emmanuel — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+ </section>
+<style>
+nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:64px}
+.tfgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tfgrid button{padding:16px;border:0;border-radius:16px;background:var(--card,#fff);font-size:16px;font-weight:700;box-shadow:0 1px 4px #0002}
+.tfcard{background:var(--card,#fff);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0002}
+.tfcard input,.tfcard textarea,.tfcard select{width:100%;padding:11px;border-radius:10px;border:1px solid #ccc;margin:6px 0;box-sizing:border-box}
+.tfbtn{background:#34c759;color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:800;margin:4px}.tfbtn.blue{background:#007aff}.tfbtn.gray{background:#8e8e93}.tfbtn.red{background:#ff3b30}
+#ytFrame{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+#wb{width:100%;height:260px;background:#fff;border:2px solid #ddd;border-radius:14px;touch-action:none}
+#gameCanvas{width:100%;height:320px;background:#87ceeb;border-radius:14px;touch-action:none}
+.flash{font-size:24px;text-align:center;padding:28px;background:linear-gradient(135deg,#007aff,#af52de);color:#fff;border-radius:18px;min-height:90px}
+.quizopt{display:block;width:100%;text-align:left;padding:14px;margin:6px 0;border-radius:12px;border:2px solid #ddd;background:#fff;font-size:17px}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ttt button{height:72px;font-size:36px;border-radius:14px;border:0;background:#f2f2f7}
+.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.c4 button{height:44px;border-radius:50%;border:0;background:#e5e5ea;font-size:22px}
+body.focusMode nav{opacity:.25}
+</style>
+<section class="view" id="view-study"><div class="tfcard"><h2>📚 Study Room</h2><p class="sub">Study solo or with your call partner. In a call tap 📚 — call goes PiP, study opens.</p>
+<select id="studySubject" onchange="studySetSubject()"><option>Math</option><option>Science</option><option>English</option><option>History</option></select>
+<button class="tfbtn" onclick="joinStudy()">Join Study Room</button><button class="tfbtn blue" onclick="toggleFocus()" id="focusBtn">🎯 Focus Mode</button>
+<div id="studyStatus" class="sub"></div></div>
+<div class="tfcard"><h3>🃏 Flashcards</h3><div class="flash" id="flashCard" onclick="flipFlash()">Tap Start</div>
+<button class="tfbtn" onclick="nextFlash(true)">Next Card ▶</button><button class="tfbtn gray" onclick="flipFlash()">Flip</button></div>
+<div class="tfcard"><h3>🧮 Quiz / Math Test Practice</h3><div id="quizBox">Pick subject, tap Start Quiz. Score syncs with partner.</div>
+<button class="tfbtn" onclick="startQuiz(true)">Start Quiz</button><div id="quizScore"></div></div>
+<div class="tfcard"><h3>🍅 Pomodoro Timer</h3><div style="font-size:44px;text-align:center" id="pomoTime">25:00</div>
+<button class="tfbtn" onclick="pomo(25)">25 min Focus</button><button class="tfbtn blue" onclick="pomo(5)">5 min Break</button><button class="tfbtn gray" onclick="pomoStop()">Stop</button></div>
+<div class="tfcard"><h3>📝 Shared Notes</h3><textarea id="studyNotes" rows="4" placeholder="Type notes — partner sees them" oninput="syncSend('notes',this.value)"></textarea>
+<input id="studyQ" placeholder="Ask a question…"><button class="tfbtn blue" onclick="askStudy()">Ask Partner ❓</button><div id="studyQA"></div></div>
+<div class="tfcard"><h3>🎨 Whiteboard</h3><canvas id="wb" width="600" height="400"></canvas>
+<button class="tfbtn gray" onclick="wbClear(true)">Clear</button><input type="color" id="wbColor" value="#007aff" style="width:60px"></div></section>
+
+<section class="view" id="view-watch"><div class="tfcard"><h2>▶️ Watch Together</h2><p class="sub">Native in-app YouTube — no screen sharing. Paste a YouTube link or search, play syncs with call partner.</p>
+<input id="ytInput" placeholder="Paste YouTube link or search words"><button class="tfbtn" onclick="ytLoad(true)">▶️ Watch</button><button class="tfbtn blue" onclick="ytSearch()">🔍 Search YouTube</button>
+<iframe id="ytFrame" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>
+<button class="tfbtn" onclick="ytSync('play')">▶ Play Together</button><button class="tfbtn gray" onclick="ytSync('pause')">⏸ Pause Together</button>
+<input type="range" id="ytSeek" min="0" max="600" value="0" onchange="ytSync('seek',this.value)"><div class="sub">Seek slider (seconds) syncs too.</div></div></section>
+
+<section class="view" id="view-games"><div class="tfcard"><h2>🎮 Games</h2><p class="sub">Solo vs bot or vs call partner — moves & scores sync.</p>
+<div class="tfgrid"><button onclick="gameQuiz('battle')">🏆 Quiz Battle</button><button onclick="gameQuiz('race')">🏁 Quiz Race</button>
+<button onclick="startGolf()">⛳ Mini Golf Orbit</button><button onclick="startRace()">🏎️ Drive Racing</button>
+<button onclick="startTTT()">❌ TicTacToe</button><button onclick="startC4()">🔴 Connect 4</button>
+<button onclick="startChess()">♟️ Mini Chess</button><button onclick="go('study')">📚 Study Quiz</button></div></div>
+<div class="tfcard" id="gameBox"><h3>Pick a game 🎮</h3></div>
+<canvas id="gameCanvas" width="600" height="400" style="display:none"></canvas>
+<div id="gameControls"></div></section>
+
+<section class="view" id="view-sports"><div class="tfcard"><h2>🏀 Watch Sports</h2><p class="sub">Official embeds & links only — no pirated streams. Watch inside TechFace, no screen sharing.</p>
+<div class="tfgrid"><button onclick="sport('basketball')">🏀 Basketball</button><button onclick="sport('football')">🏈 Football</button>
+<button onclick="sport('soccer')">⚽ Soccer</button><button onclick="sport('mma')">🥊 MMA</button><button onclick="sport('wrestling')">🤼 Wrestling</button>
+<button onclick="sport('scores')">📊 Scores</button></div><div id="sportBox"></div></div></section>
+</main>
+<nav>
+ <button data-v="home" class="on" onclick="go('home',this)"><span class="ic">📹</span>FaceTime</button>
+ <button data-v="contacts" onclick="go('contacts',this)"><span class="ic">👤</span>Contacts</button>
+ <button data-v="recents" onclick="go('recents',this)"><span class="ic">🕘</span>Recents</button>
+ <button data-v="messages" onclick="go('messages',this)"><span class="ic">💬</span>Messages <span class="badge" id="msgBadge" style="display:none">0</span></button>
+ <button data-v="music" onclick="go('music',this)"><span class="ic">🎵</span>Music</button>
+ <button data-v="study" onclick="go('study',this)"><span class="ic">📚</span>Study</button><button data-v="watch" onclick="go('watch',this)"><span class="ic">▶️</span>Watch</button><button data-v="games" onclick="go('games',this)"><span class="ic">🎮</span>Games</button><button data-v="sports" onclick="go('sports',this)"><span class="ic">🏀</span>Sports</button><button data-v="settings" onclick="go('settings',this)"><span class="ic">⚙️</span>Settings</button>
+</nav>
+
+<!-- sheets -->
+<div class="sheetwrap" id="sheetWrap" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+
+<!-- call -->
+<div id="call">
+ <div id="callTop"><b id="callName">TechFace</b><div id="callSub">Connecting…</div></div>
+ <div id="callStage">
+  <video id="remoteVid" autoplay playsinline></video>
+  <div id="callAvatar"><div class="bigavatar" id="callAvatarInit">?</div><div id="callAvatarSub">Connecting…</div></div>
+  <video id="localVid" autoplay playsinline muted></video><div id="groupTiles"></div><div id="pipLabel">📹 Tap to return to call</div>
+ </div>
+ <div id="callBar">
+  <button id="muteBtn" onclick="toggleMute()" title="Mute">🎤</button>
+  <button id="camBtn" onclick="toggleCam()" title="Camera">📹</button>
+  <button id="endBtn" onclick="endCall(true)" title="End">📞</button>
+  <button onclick="flipCam()" title="Flip camera">🔄</button><button id="speakerBtn" onclick="toggleSpeaker()" title="Speaker">🔊</button><button onclick="addToCall()" title="Add to Call">➕👥</button><button onclick="minimizeCall()" title="Minimize / descend to PiP">⬇️</button>
+  <button onclick="shareCurrent()" title="Share">↗️</button><button onclick="inCallChat()" title="Message">💬</button><button onclick="cycleFilter()" title="Filter">✨</button><button onclick="rotateVideo()" title="Rotate">🔃</button><button onclick="shareScreen()" title="Share screen">🖥️</button><button onclick="screenshotCall()" title="Screenshot">📸</button><button onclick="toggleRecord()" id="recBtn" title="Record">⏺️</button><button onclick="bluetoothAudio()" title="Bluetooth">🎧</button><button onclick="retryCamera()" title="Retry camera">🎥</button><button onclick="openStudy()" title="Study Room">📚</button><button onclick="openWatch()" title="Watch Together">▶️</button><button onclick="openGames()" title="Games">🎮</button>
+ </div>
+</div>
+<div id="incoming">
+ <video class="ringSelf" id="inSelfVid" autoplay playsinline muted></video><video class="ringSelfPiP" id="inSelfPiP" autoplay playsinline muted></video><div class="selfLabel" id="inSelfLabel" style="display:none">You</div>
+ <div class="inbanner"><span class="cam">📹</span><span>Incoming call from TechFace</span></div>
+ <div><div class="bigavatar" id="inAvatar">?</div><h2 id="inName">TechFace</h2><div class="sub2" id="inSub">TechFace Video…</div></div>
+ <div class="callbtns">
+  <button class="callbtn decline" onclick="declineIncoming()" aria-label="Decline"><span>✕</span></button>
+  <button class="callbtn accept" onclick="acceptIncoming()" aria-label="Accept"><span>📹</span></button>
+ </div>
+</div>
+<div id="outgoing">
+ <video class="ringSelf" id="outSelfVid" autoplay playsinline muted></video><video class="ringSelfPiP" id="outSelfPiP" autoplay playsinline muted></video><div class="selfLabel" id="outSelfLabel" style="display:none">You</div>
+ <div><div class="bigavatar" id="outAvatar">?</div><h2 id="outName">TechFace</h2><div class="sub2" id="outSub">Ringing…</div></div>
+ <div>
+  <div class="callbtns" style="margin-top:22px"><button class="callbtn decline" onclick="cancelOutgoing()"><span>📞</span>Cancel</button></div><button id="smsFallback" class="act" style="display:none;max-width:340px;margin:18px auto 0" onclick="smsFallback()">💬 Text them to open TechFace</button><div class="sub2" id="wakeSub" style="margin-top:10px"></div>
+ </div>
+</div>
+<div id="callWaiting" role="alertdialog" aria-label="Call waiting">
+ <div class="waitTop"><div class="waitAvatar" id="waitAvatar">?</div><div><small>📹 Call waiting • TechFace Video</small><b id="waitName">TechFace</b><small id="waitSub">ID …</small></div></div>
+ <div class="waitBtns"><button id="waitDecline" onclick="declineWaiting()">✕ Decline</button><button id="waitAccept" onclick="acceptWaiting()">📹 Accept &amp; End</button></div>
+ <div class="waitNote">Accept &amp; End hangs up your current call, then answers — ding, faces, talk.</div>
+</div>
+<div id="toast"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('techface-emmanuel:'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('techface-emmanuel:'+k,JSON.stringify(v))}};
+const COLORS=['green','blue','purple','orange','pink',''];
+let contacts=LS.get('contacts',null);
+if(!contacts){contacts=[
+ {name:'Arya',code:'TECHVR0890',phone:'',color:'green'},
+ {name:'Kingston',code:'KINGSTON',phone:'',color:'blue'},
+ {name:'Mom',code:'MOM',phone:'',color:'pink'},
+ {name:'Dad',code:'DAD',phone:'',color:'orange'},
+ {name:'Sister',code:'SISTER',phone:'',color:'purple'},
+ {name:'David',code:'DAVID',phone:'',color:''},
+ {name:'Music Hotline',code:'HOTLINE',phone:'2545884107',color:'purple'}];LS.set('contacts',contacts)}
+contacts.forEach(c=>{if(c.name==='Arya'&&(c.tfid==='ARYA'||c.code==='ARYA'||!c.tfid)){c.code='TECHVR0890';c.tfid='TECHVR0890'}if(!c.tfid)c.tfid=c.code||''});LS.set('contacts',contacts);
+let myId=cleanCode(LS.get('myid',''));
+if(!myId||myId.length<4){myId='EMMANUEL';LS.set('myid',myId)};[{name:'David',code:'DAVID',phone:'',color:''},{name:'Emmanuel',code:'EMMANUEL',phone:'',color:'orange'},{name:'Sister',code:'SISTER',phone:'',color:'purple'}].forEach(p=>{if(p.code!==myId&&!contacts.some(c=>(c.tfid||c.code)===p.code))contacts.push(p)});LS.set('contacts',contacts);
+let recents=LS.get('recents',[]);
+let myName=LS.get('name','Emmanuel');
+let current=null,callStart=0,timer=null,phoneContacts=[],phoneContactsState='',recentFilter='all',selfStream=null,selfPreviewOn=false,selfPreviewWanted=false;
+
+function clock(){try{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:false,timeZone:'America/Chicago'})}catch(e){}}
+clock();setInterval(clock,20000);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initials(n){return esc((n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}
+function cleanCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24)}
+function roomUrl(code){return 'https://techvr0890.github.io/techface.html?call='+encodeURIComponent(code)+'&invite=1'}
+function go(v,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('view-'+v).classList.add('on');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('title').textContent={home:'FaceTime',contacts:'Contacts',recents:'Recents',messages:'Messages',music:'Music',settings:'Settings',study:'Study Room',watch:'Watch Together',games:'Games',sports:'Watch Sports'}[v];window.scrollTo(0,0)}
+
+function contactRow(c,i){
+ const pres=c.tfid&&presence[c.tfid];
+ return `<div class="row"><span class="avatar ${c.color||''}">${initials(c.name)}</span>
+ <button class="grow" style="text-align:left;font-size:17px;color:inherit" onclick="openContact(${i})">${esc(c.name)}<div class="sub">${c.tfid?'ID '+esc(c.tfid)+(pres?' • 🟢 online':' • ⚪ not seen online'):'No TechFace ID yet — tap to add'}</div></button>
+ <button class="vidbtn" onclick="ringContact(${i},false)" title="Ring video">📹</button>
+ <button class="vidbtn" onclick="ringContact(${i},true)" title="Ring audio">📞</button></div>`;
+}
+function recentLabel(r){return r.status==='missed'?'Missed':r.status==='declined'?'Declined':r.status==='cancelled'?'Cancelled':r.status==='noanswer'?'No answer':r.dir==='incoming'?'Incoming':'Outgoing'}
+function recentRow(r,idx){
+ const d=new Date(r.t),when=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ const missed=r.status==='missed'||r.status==='declined';
+ return `<div class="row"><span class="avatar ${r.color||''}">${initials(r.name)}</span>
+ <button class="grow" style="text-align:left;font-size:17px;color:inherit" onclick="callBackRecent(${idx})"><span class="${missed?'missed':''}">${esc(r.name)}</span><div class="sub">${r.audio?'📞':'📹'} ${recentLabel(r)} • ${when}${r.dur?' • '+esc(r.dur):''}</div></button>
+ <button class="vidbtn" onclick="callBackRecent(${idx})" title="Call back">📹</button>
+ <button class="infobtn" onclick="recentInfo(${idx})" title="Call details">ⓘ</button></div>`;
+}
+function filteredRecents(){return recents.map((r,i)=>[r,i]).filter(([r])=>recentFilter==='all'||r.status==='missed'||r.status==='declined')}
+function setRecentFilter(f){recentFilter=f;renderAll()}
+function addRecent(r){recents.unshift(Object.assign({t:Date.now()},r));recents=recents.slice(0,80);LS.set('recents',recents);renderAll()}
+function callBackRecent(i){const r=recents[i];if(!r)return;if(r.code)ringId(r.code,r.name,!!r.audio);else if(r.phone)location.href='tel:'+r.phone}
+function recentInfo(i){const r=recents[i];if(!r)return;const d=new Date(r.t);
+ const c=contacts.find(x=>x.tfid&&x.tfid===r.code)||contacts.find(x=>x.phone&&r.phone&&x.phone===r.phone);
+ const phone=r.phone||(c&&c.phone)||'';
+ sheet(`<div style="text-align:center"><span class="avatar ${r.color||''}" style="width:84px;height:84px;font-size:32px;margin:auto">${initials(r.name)}</span><h2>${esc(r.name)}</h2>
+ <div class="sub" style="margin-bottom:8px">${recentLabel(r)} ${r.audio?'audio':'video'} call<br>${d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${r.dur?' • '+esc(r.dur):''}${r.code?'<br>TechFace ID '+esc(r.code):''}${phone?'<br>'+esc(phone):''}</div></div>
+ ${r.code?`<button class="act green" onclick="closeSheet();ringId('${esc(r.code)}','${esc(r.name)}',false)">📹 Call Back — Video</button>
+ <button class="act" onclick="closeSheet();ringId('${esc(r.code)}','${esc(r.name)}',true)">📞 Call Back — Audio</button>`:''}
+ ${phone?`<a class="act" style="text-decoration:none;text-align:center" href="tel:${esc(phone)}">📱 Call Phone Number</a>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:${esc(phone)}?&body=${encodeURIComponent(inviteText())}">🔗 Create Link &amp; Text</a>`:''}
+ <button class="act red" onclick="deleteRecent(${i})">Delete This Recent</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>`)}
+function deleteRecent(i){recents.splice(i,1);LS.set('recents',recents);closeSheet();renderAll();toast('Recent deleted')}
+function renderAll(){
+ const q1=($('searchHome').value||'').toLowerCase(),q2=($('searchContacts').value||'').toLowerCase();
+ const list=contacts.map((c,i)=>[c,i]).filter(([c])=>!q2||c.name.toLowerCase().includes(q2));
+ $('contactList').innerHTML=list.length?list.map(([c,i])=>contactRow(c,i)).join(''):'<div class="empty">No contacts found</div>';
+ const rec=filteredRecents().filter(([r])=>!q1||r.name.toLowerCase().includes(q1));
+ $('homeRecents').innerHTML=rec.length?rec.slice(0,6).map(([r,i])=>recentRow(r,i)).join(''):'<div class="empty">'+(recentFilter==='missed'?'No missed calls':'No recent calls yet.<br>Tap New Call to start 📹')+'</div>';
+ $('recentList').innerHTML=rec.length?rec.map(([r,i])=>recentRow(r,i)).join(''):'<div class="empty">'+(recentFilter==='missed'?'No missed calls':'No recent calls')+'</div>';
+ ['segAll','segAll2'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('on',recentFilter==='all')});
+ ['segMissed','segMissed2'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('on',recentFilter==='missed')});
+ const hc=contacts.map((c,i)=>[c,i]).filter(([c])=>c.tfid!==myId&&(!q1||c.name.toLowerCase().includes(q1))).slice(0,5);
+ $('homeContacts').innerHTML=(hc.length?hc.map(([c,i])=>contactRow(c,i)).join(''):'<div class="empty">No contacts yet</div>')+'<button class="row" onclick="go(\'contacts\')"><span class="grow" style="color:#007aff">See All Contacts</span><span class="chev">›</span></button>';
+ renderPhoneContacts(q2);
+ renderMessages();updateMsgBadge();renderAryaSongs();const sc=$('spotifyClientId');if(sc&&document.activeElement!==sc)sc.value=LS.get('spotifyClient','');$('selfName').textContent=myName;$('selfAvatar').textContent=initials(myName);$('myIdHome').textContent=myId;$('myIdSet').textContent=myId;$('meName').textContent=myName;$('meAvatar').textContent=initials(myName);$('nameInput').value=myName;
+}
+function sheet(html,tall){$('sheet').className='sheet'+(tall?' tall':'');$('sheet').innerHTML='<div class="grab"></div>'+html;$('sheetWrap').classList.add('on')}
+function closeSheet(){$('sheetWrap').classList.remove('on')}
+
+function inviteText(){return 'Join my TechFace video call 📹 Tap this link and it rings me: '+roomUrl(myId)+'  (my TechFace ID: '+myId+')'}
+function contactActions(name,tfid,phone,idx){
+ return `${tfid?`<button class="act green" onclick="openChat('${esc(tfid)}','${esc(name)}')">💬 Message</button>
+ <button class="act green" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',false)">📹 TechFace Video Call</button>
+ <button class="act" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',true)">📞 TechFace Audio Call</button>`:''}
+ ${phone?`<a class="act" style="text-decoration:none;text-align:center" href="tel:${esc(phone)}">📱 Call Phone Number</a>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:${esc(phone)}">💬 Text Them</a>
+ <a class="act green" style="text-decoration:none;text-align:center" href="sms:${esc(phone)}?&body=${encodeURIComponent(inviteText())}">🔗 Create Link &amp; Text It</a>`:''}
+ <button class="act" onclick="shareInvite()">↗️ Create Link &amp; Share</button>
+ <button class="act" onclick="copyText(roomUrl(myId))">📋 Copy My Call Link</button>
+ ${phone?'<p class="phone-note">Create Link &amp; Text opens Messages with the link already typed — you tap Send. Phones do not let apps silently send texts.</p>':''}`;
+}
+function openContact(i){const c=contacts[i];
+ sheet(`<div style="text-align:center"><span class="avatar ${c.color||''}" style="width:84px;height:84px;font-size:32px;margin:auto">${initials(c.name)}</span>
+ <h2>${esc(c.name)}</h2><div class="sub" style="margin-bottom:8px">${c.tfid?'TechFace ID '+esc(c.tfid):'No TechFace ID yet — send them a link'}${c.phone?'<br>'+esc(c.phone):''}</div></div>
+ ${contactActions(c.name,c.tfid,c.phone,i)}
+ <button class="act gray" onclick="openEdit(${i})">✏️ Edit Contact</button>
+ <button class="act red" onclick="delContact(${i})">Delete Contact</button>
+ <button class="act gray" onclick="closeSheet()">Cancel</button>`);
+}
+function openPhoneContact(i){const c=phoneContacts[i];if(!c)return;
+ const saved=contacts.find(x=>x.phone&&normPhone(x.phone)===normPhone(c.phone));
+ sheet(`<div style="text-align:center"><span class="avatar" style="width:84px;height:84px;font-size:32px;margin:auto">${initials(c.name)}</span>
+ <h2>${esc(c.name)}</h2><div class="sub" style="margin-bottom:8px">${esc(c.phone)}${saved&&saved.tfid?'<br>TechFace ID '+esc(saved.tfid):'<br>From your phone contacts'}</div></div>
+ ${contactActions(c.name,saved?saved.tfid:'',c.phone,-1)}
+ ${saved?'':`<button class="act" onclick="savePhoneContact(${i})">＋ Save to TechFace Contacts</button>`}
+ <button class="act gray" onclick="closeSheet()">Cancel</button>`);
+}
+function savePhoneContact(i){const c=phoneContacts[i];if(!c)return;
+ if(!contacts.some(x=>x.phone&&normPhone(x.phone)===normPhone(c.phone)))
+  contacts.push({name:c.name,code:'',tfid:'',phone:c.phone,color:COLORS[contacts.length%COLORS.length],source:'phone'});
+ contacts.sort((a,b)=>a.name.localeCompare(b.name));LS.set('contacts',contacts);renderAll();toast('Saved '+c.name);openPhoneContact(i)}
+function normPhone(p){return String(p||'').replace(/[^0-9]/g,'').replace(/^1(?=\d{10}$)/,'')}
+function shareInvite(){const text=inviteText();
+ if(window.AndroidShare&&AndroidShare.share){AndroidShare.share(text);return}
+ if(navigator.share){navigator.share({title:'TechFace call link',text,url:roomUrl(myId)}).catch(()=>{})}else copyText(text)}
+function contactForm(c,i){return `<h2>${i<0?'New Contact':'Edit Contact'}</h2>
+ <div class="field"><label>Name</label><input id="fName" value="${esc(c.name)}" placeholder="Name"></div>
+ <div class="field"><label>Their TechFace ID (optional — top of their TechFace)</label><input id="fCode" value="${esc(c.tfid||c.code||'')}" placeholder="e.g. EMMANUEL" autocapitalize="characters"></div>
+ <div class="field"><label>Phone (for call / text / Create Link)</label><input id="fPhone" value="${esc(c.phone)}" placeholder="Optional" inputmode="tel"></div>
+ <button class="act green" onclick="saveContact(${i})">Save</button>
+ <button class="act gray" onclick="closeSheet()">Cancel</button>`}
+function openAdd(){sheet(contactForm({name:'',code:'',phone:''},-1))}
+function openEdit(i){sheet(contactForm(contacts[i],i))}
+function saveContact(i){
+ const name=$('fName').value.trim(),code=cleanCode($('fCode').value),phone=$('fPhone').value.replace(/[^0-9+]/g,'');
+ if(!name||(!code&&!phone)){toast('Add a name plus a TechFace ID or phone');return}
+ const c={name,code,tfid:code,phone,color:i>=0?contacts[i].color:COLORS[contacts.length%COLORS.length]};
+ if(i>=0)contacts[i]=c;else contacts.push(c);
+ LS.set('contacts',contacts);closeSheet();renderAll();subscribePresence();toast('Saved '+name);
+}
+function delContact(i){contacts.splice(i,1);LS.set('contacts',contacts);closeSheet();renderAll();toast('Deleted')}
+function clearRecents(){recents=[];LS.set('recents',recents);renderAll();toast('Recents cleared')}
+function saveName(){myName=$('nameInput').value.trim()||'Arya';LS.set('name',myName);renderAll();toast('Name saved')}
+
+function randCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function phoneContactRow(c,i){
+ const saved=contacts.find(x=>x.phone&&normPhone(x.phone)===normPhone(c.phone));
+ return `<div class="row"><span class="avatar">${initials(c.name)}</span>
+ <button class="grow" style="text-align:left;font-size:17px;color:inherit" onclick="openPhoneContact(${i})">${esc(c.name)}<div class="sub">${esc(c.phone)}${saved&&saved.tfid?' • TechFace '+esc(saved.tfid):''}</div></button>
+ ${saved&&saved.tfid?`<button class="vidbtn" onclick="ringId('${esc(saved.tfid)}','${esc(c.name)}',false)" title="TechFace video">📹</button>`
+ :`<a class="vidbtn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="sms:${esc(c.phone)}?&body=${encodeURIComponent(inviteText())}" title="Create Link and text">🔗</a>`}
+ <a class="vidbtn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="tel:${esc(c.phone)}" title="Call phone">📞</a></div>`;
+}
+function renderPhoneContacts(q){
+ q=(q||'').toLowerCase();
+ const list=phoneContacts.map((c,i)=>[c,i]).filter(([c])=>!q||c.name.toLowerCase().includes(q)||c.phone.includes(q));
+ const head=$('phoneContactsHead'),box=$('phoneContactList');
+ if(head&&box){const show=phoneContacts.length>0;head.style.display=show?'block':'none';box.style.display=show?'block':'none';
+  if(show)box.innerHTML=list.length?list.map(([c,i])=>phoneContactRow(c,i)).join(''):'<div class="empty">No phone contacts match</div>'}
+ const nc=$('ncPhoneList');
+ if(nc){const nq=(($('ncSearch')||{}).value||'').toLowerCase();
+  const nl=phoneContacts.map((c,i)=>[c,i]).filter(([c])=>!nq||c.name.toLowerCase().includes(nq)||c.phone.includes(nq));
+  nc.innerHTML=phoneContacts.length?(nl.length?nl.map(([c,i])=>phoneContactRow(c,i)).join(''):'<div class="empty">No phone contacts match</div>')
+   :'<div class="empty">'+(phoneContactsState==='denied'?'Contacts permission is off. Tap Import Contacts and allow it, or add/import contacts.':'No phone contacts loaded yet. Tap Import Contacts.')+'</div>'}
+}
+function setPhoneContacts(list){
+ const seen=new Set();phoneContacts=[];
+ (list||[]).forEach(c=>{const name=String(c.name||'').trim(),phone=String(c.phone||c.tel||'').replace(/[^0-9+]/g,'');
+  const k=normPhone(phone);if(!name||!phone||seen.has(k))return;seen.add(k);phoneContacts.push({name,phone})});
+ phoneContacts.sort((a,b)=>a.name.localeCompare(b.name));phoneContactsState='loaded';renderAll();renderNewCallList();
+}
+window.onPhoneContacts=function(json){try{setPhoneContacts(typeof json==='string'?JSON.parse(json):json)}catch(e){}};
+async function loadPhoneContacts(ask){
+ // Android app bridge: real device contacts
+ try{if(window.AndroidShare&&AndroidShare.getPhoneContacts){
+   const raw=AndroidShare.getPhoneContacts();
+   if(raw&&raw!=='denied'){setPhoneContacts(JSON.parse(raw));if(ask)toast(phoneContacts.length+' phone contacts loaded 📇');return}
+   phoneContactsState='denied';renderPhoneContacts('');
+   if(AndroidShare.requestContacts){AndroidShare.requestContacts();toast('Allow contacts so TechFace can show them 📇')}return;
+ }}catch(e){}
+ // Browser Contact Picker (some Android browsers; iPhone Safari does not offer it)
+ try{if(navigator.contacts&&navigator.contacts.select){
+   const picked=await navigator.contacts.select(['name','tel'],{multiple:true});
+   setPhoneContacts(picked.map(c=>({name:(c.name||[])[0]||'Contact',phone:(c.tel||[])[0]||''})));
+   toast(phoneContacts.length+' contacts picked 📇');return;
+ }}catch(e){if(e&&e.name==='AbortError')return}
+ if(ask)toast('This browser cannot read phone contacts — use Import (.vcf) or Add Contact');
+ const el=$('ncNote');if(el&&ask)el.textContent='iPhone/Safari blocks websites from reading all your contacts. Import a .vcf, add contacts here, or use tel/text/share on each contact. The Android TechFace app can load phone contacts after permission.';
+}
+function importVCard(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ f.text().then(text=>{
+  const cards=text.split(/BEGIN:VCARD/i).slice(1);let added=0;
+  cards.forEach(card=>{
+   const fn=(card.match(/^FN[^:]*:(.+)$/im)||[])[1];
+   const tel=(card.match(/^TEL[^:]*:(.+)$/im)||[])[1];
+   if(!fn||!tel)return;const name=fn.trim(),phone=tel.trim().replace(/[^0-9+]/g,'');
+   if(!contacts.some(x=>x.phone&&normPhone(x.phone)===normPhone(phone))){
+    contacts.push({name,code:'',tfid:'',phone,color:COLORS[contacts.length%COLORS.length],source:'vcf'});added++}
+  });
+  contacts.sort((a,b)=>a.name.localeCompare(b.name));LS.set('contacts',contacts);input.value='';renderAll();renderNewCallList();
+  toast(added?added+' contacts imported 📇':'No new contacts in that file');
+ }).catch(()=>toast('Could not read that file'));
+}
+function renderNewCallList(){
+ const box=$('ncTechList');if(!box)return;
+ const q=(($('ncSearch')||{}).value||'').toLowerCase();
+ const list=contacts.map((c,i)=>[c,i]).filter(([c])=>c.tfid!==myId&&(!q||c.name.toLowerCase().includes(q)||(c.tfid||'').toLowerCase().includes(q)||(c.phone||'').includes(q)));
+ box.innerHTML=list.length?list.map(([c,i])=>contactRow(c,i)).join(''):'<div class="empty">No TechFace contacts match</div>';
+ renderPhoneContacts('');
+}
+function newCall(){
+ sheet(`<div class="sheethead"><h2>New Call</h2><button class="cancelbtn" onclick="closeSheet()">Cancel</button></div>
+ <div class="search">🔍<input id="ncSearch" placeholder="Search contacts" oninput="renderNewCallList()"></div>
+ <div class="nc-actions">
+  <button onclick="joinPrompt()">⌨️ Call by ID</button>
+  <button class="blue" onclick="createLink()">🔗 Create Link</button>
+  <button onclick="loadPhoneContacts(true)">📇 Load Phone Contacts</button>
+  <button class="blue" onclick="openAdd()">＋ Add Contact</button>
+ </div>
+ <button class="act" onclick="document.getElementById('vcardInput').click()">⬆️ Import Contacts (.vcf)</button>
+ <p class="phone-note" id="ncNote">Tap 📹 to ring their TechFace. No app yet? Tap 🔗 — Messages opens with your Create Link invite typed, you tap Send.</p>
+ <div class="section">TechFace Contacts</div><div class="card" id="ncTechList"></div>
+ <div class="section">From This Phone</div><div class="card" id="ncPhoneList"></div>`,true);
+ renderNewCallList();loadPhoneContacts(false);
+ setTimeout(()=>$('ncSearch')&&$('ncSearch').focus(),200);
+}
+function startFromInput(audio){const code=cleanCode($('nCode').value);if(!code){toast('Type a code first');return}closeSheet();ringId(code,code,audio)}
+function joinPrompt(){
+ sheet(`<h2>Call by ID</h2>
+ <div class="field"><label>Call code</label><input id="jCode" placeholder="e.g. A1B2C3" autocapitalize="characters"></div>
+ <button class="act green" onclick="joinFromInput()">📹 Ring Them</button>
+ <button class="act gray" onclick="closeSheet()">Cancel</button>`);
+ setTimeout(()=>$('jCode')&&$('jCode').focus(),150);
+}
+function joinFromInput(){const code=cleanCode($('jCode').value);if(!code){toast('Type their ID');return}closeSheet();ringId(code,code,false)}
+function createLink(code){
+ code=myId;const link=roomUrl(code);
+ sheet(`<h2>Create Link 🔗</h2><div class="codebig">${esc(code)}</div>
+ <div class="field"><label>Your call link — anyone who taps it rings you</label><input readonly value="${link}" onclick="this.select()"></div>
+ <button class="act green" onclick="shareInvite()">↗️ Share Link</button>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:?&body=${encodeURIComponent(inviteText())}">💬 Text Link</a>
+ <button class="act" onclick="copyText('${link}')">📋 Copy Link</button>
+ <button class="act" onclick="closeSheet();toast('Keep TechFace open — they ring you 📹')">📹 Keep TechFace Open &amp; Wait</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>
+ <p class="note">Texting opens Messages with the link typed — you tap Send (apps cannot silently send texts). Anyone with the link can ring you while TechFace is open, so only send it to people you trust. This is TechFace, not Apple FaceTime.</p>`);
+}
+function copyText(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied ✓'));else toast(t)}
+function shareLink(code,name){
+ const text='Join my TechFace video call 📹 Tap to ring me: '+roomUrl(code)+'  (TechFace ID '+code+')';
+ if(window.AndroidShare&&AndroidShare.share){AndroidShare.share(text);return}
+ if(navigator.share){navigator.share({title:'TechFace call',text,url:roomUrl(code)}).catch(()=>{})}
+ else copyText(text);
+}
+function shareCurrent(){shareLink(myId,myName)}
+function copyCurrent(){copyText(roomUrl(myId))}
+
+/* ===== Direct 1-1 WebRTC (WhatsApp-style, no login, no meeting) ===== */
+let pc=null,localStream=null,remoteStream=null,pendingIce=[],facing='user',muted=false,camOff=false,callPeer=null,callId=null,isCaller=false;
+const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:4};
+let mediaError='',mediaPromise=null;
+async function getMedia(audio){
+ if(localStream&&localStream.getTracks().length)return localStream;
+ stopSelfPreview(true);
+ const tries=audio?[{audio:true,video:false}]:[
+  {audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}},
+  {audio:true,video:false},{audio:false,video:{facingMode:facing}}];
+ for(const c of tries){try{localStream=await navigator.mediaDevices.getUserMedia(c);mediaError='';
+  $('localVid').srcObject=localStream;$('localVid').style.display=localStream.getVideoTracks().length?'block':'none';
+  if(!localStream.getVideoTracks().length&&!audio)toast('Camera blocked — call continues, tap 🎥 in call to retry');
+  return localStream}catch(e){mediaError=e.name||'blocked'}}
+ localStream=new MediaStream();$('localVid').style.display='none';
+ toast('Camera/mic blocked — call continues with avatar. Tap 🎥 to retry');return localStream;
+}
+function getMediaSafe(audio){if(!mediaPromise)mediaPromise=getMedia(audio).catch(()=>localStream||new MediaStream()).finally(()=>setTimeout(()=>mediaPromise=null,500));return mediaPromise}
+async function retryCamera(){try{const st=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:facing}});
+  if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=st;$('localVid').srcObject=st;$('localVid').style.display='block';camOff=false;muted=false;updateCallBtns();
+  if(pc){for(const t of st.getTracks()){const snd=pc.getSenders().find(x=>x.track&&x.track.kind===t.kind);
+    if(snd)await snd.replaceTrack(t);else pc.addTrack(t,st)}await renegotiate()}
+  toast('Camera ON 🎥')}catch(e){toast('Camera still blocked — allow it in Settings, call stays on')}}
+async function renegotiate(){if(!pc||!callPeer||pc.signalingState!=='stable')return;
+ const offer=await pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});await pc.setLocalDescription(offer);
+ sendTo(callPeer,{type:'offer',from:myId,name:myName,room:callId,audio:current?current.audio:false,sdp:pc.localDescription.toJSON(),ts:Date.now()})}
+async function toggleSelfPreview(){if(selfPreviewOn){selfPreviewWanted=false;stopSelfPreview(false);updateSelfUI();return}
+ selfPreviewWanted=true;await startSelfPreview()}
+async function startSelfPreview(){
+ if(selfStream)return true;
+ try{selfStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
+  const v=$('selfVid');v.srcObject=selfStream;v.style.display='block';$('selfPlaceholder').style.display='none';
+  selfPreviewOn=true;updateSelfUI();return true;
+ }catch(e){selfPreviewOn=false;updateSelfUI('Camera blocked — allow camera to show your face');return false}
+}
+function stopSelfPreview(keepWanted){if(selfStream){selfStream.getTracks().forEach(t=>t.stop());selfStream=null}
+ selfPreviewOn=false;if(!keepWanted)selfPreviewWanted=false;
+ const v=$('selfVid');if(v){v.srcObject=null;v.style.display='none'}
+ const ph=$('selfPlaceholder');if(ph)ph.style.display='flex';updateSelfUI()}
+function updateSelfUI(msg){const b=$('selfBtn');if(b)b.textContent=selfPreviewOn?'Hide My Face':'Show My Face';
+ const t=$('selfToggle');if(t)t.textContent=selfPreviewOn?'🚫':'📹';if(msg)toast(msg)}
+async function autoSelfPreview(){
+ try{if(navigator.permissions&&navigator.permissions.query){
+  const st=await navigator.permissions.query({name:'camera'});
+  if(st.state==='granted'){selfPreviewWanted=true;startSelfPreview();return}
+ }}catch(e){}
+ // Android app already asked for camera permission; try quietly there.
+ if(window.AndroidShare){selfPreviewWanted=true;startSelfPreview()}
+}
+function showCallUI(name,audio,sub){
+ current={code:callPeer,name,audio:!!audio,dir:window.__tfDir||'outgoing',answered:false,t:Date.now()};callStart=Date.now();
+ $('callName').textContent=name;$('callSub').textContent=sub||'Connecting…';
+ $('callAvatarInit').textContent=initials(name);
+ $('callAvatar').style.display=audio?'flex':'none';$('remoteVid').style.display=audio?'none':'block';
+ $('call').classList.add('on');muted=false;camOff=false;updateCallBtns();
+ clearInterval(timer);timer=setInterval(()=>{if(!pc||pc.connectionState!=='connected')return;
+  const s=Math.floor((Date.now()-callStart)/1000);
+  $('callSub').textContent=(audio?'Audio':'Video')+' • '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
+}
+function updateCallBtns(){$('muteBtn').textContent=muted?'🔇':'🎤';$('muteBtn').classList.toggle('off',muted);
+ $('camBtn').textContent=camOff?'🚫':'📹';$('camBtn').classList.toggle('off',camOff)}
+function toggleMute(){muted=!muted;if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=!muted);updateCallBtns()}
+function toggleCam(){if(!localStream||!localStream.getVideoTracks().length){retryCamera();return}camOff=!camOff;if(localStream)localStream.getVideoTracks().forEach(t=>t.enabled=!camOff);updateCallBtns()}
+async function flipCam(){if(!localStream||!localStream.getVideoTracks().length)return;facing=facing==='user'?'environment':'user';
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});const nt=s.getVideoTracks()[0];
+  const sender=pc&&pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(sender)await sender.replaceTrack(nt);
+  localStream.getVideoTracks().forEach(t=>{t.stop();localStream.removeTrack(t)});localStream.addTrack(nt);$('localVid').srcObject=localStream;
+ }catch(e){toast('Could not flip camera')}}
+function makePC(){
+ pc=new RTCPeerConnection(RTC_CFG);pendingIce=[];
+ remoteStream=new MediaStream();$('remoteVid').srcObject=remoteStream;
+ if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+ ['audio','video'].forEach(k=>{if(!localStream||!localStream.getTracks().some(t=>t.kind===k))try{pc.addTransceiver(k,{direction:'sendrecv'})}catch(e){}});
+ if(current&&!current.audio&&(!localStream||!localStream.getVideoTracks().length))$('callAvatar').style.display='flex';
+ pc.ontrack=e=>{if(current)current.answered=true;playJoinDing();e.streams[0].getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t)});
+  $('remoteVid').srcObject=remoteStream;$('remoteVid').play().catch(()=>{});
+  if(current&&!current.audio)$('callAvatar').style.display='none'};
+ pc.onicecandidate=e=>{if(e.candidate)sendTo(callPeer,{type:'ice',from:myId,room:callId,cand:e.candidate.toJSON(),ts:Date.now()})};
+ pc.onconnectionstatechange=()=>{if(!pc)return;const st=pc.connectionState;
+  if(st==='connected'){if(current)current.answered=true;playJoinDing();callStart=Date.now();$('callSub').textContent='Connected ✓';toast('Connected 📹')}
+  else if(st==='disconnected')$('callSub').textContent='Reconnecting…';
+  else if(st==='failed'){$('callSub').textContent='Connection failed — check Wi-Fi';toast('Call connection failed')}
+  else if(st==='closed'&&current)endCall(false)};
+ pc.oniceconnectionstatechange=()=>{if(pc&&pc.iceConnectionState==='failed')try{pc.restartIce()}catch(e){}};
+ return pc;
+}
+async function flushIce(){for(const c of pendingIce){try{await pc.addIceCandidate(c)}catch(e){}}pendingIce=[]}
+async function callerOffer(){
+ makePC();const offer=await pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});
+ await pc.setLocalDescription(offer);
+ sendTo(callPeer,{type:'offer',from:myId,name:myName,room:callId,audio:current.audio,sdp:pc.localDescription.toJSON(),ts:Date.now()});
+ $('callSub').textContent='Connecting…';
+}
+async function handleOffer(o){
+ if(o.room!==callId)return;
+ if(!localStream||!localStream.getTracks().length)await getMediaSafe(o.audio);
+ if(!pc)makePC();
+ if(pc.signalingState!=='stable')return;
+ await pc.setRemoteDescription(o.sdp);await flushIce();
+ const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+ sendTo(callPeer,{type:'answer',from:myId,room:callId,sdp:pc.localDescription.toJSON(),ts:Date.now()});
+}
+async function handleAnswer(o){if(o.room!==callId||!pc||pc.signalingState!=='have-local-offer')return;
+ await pc.setRemoteDescription(o.sdp);await flushIce()}
+async function handleIce(o){if(o.room!==callId||!o.cand)return;
+ if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(o.cand)}catch(e){}}else pendingIce.push(o.cand)}
+function cleanupCall(){
+ if(pc){try{pc.close()}catch(e){}pc=null}
+ if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
+ remoteStream=null;$('remoteVid').srcObject=null;$('localVid').srcObject=null;
+ clearInterval(timer);$('call').classList.remove('on');$('call').classList.remove('minimized');closeGroupPeers();callPeer=null;callId=null;isCaller=false;
+}
+function endCall(notify){
+ if(notify&&callPeer)sendTo(callPeer,{type:'bye',from:myId,room:callId,ts:Date.now()});
+ if(current){const s=Math.max(1,Math.round((Date.now()-callStart)/1000));
+  const dur=current.answered?(s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s'):'';
+  const found=contacts.find(c=>c.tfid===current.code);
+  addRecent({name:current.name,code:current.code,phone:found?found.phone:'',audio:current.audio,dir:current.dir,status:current.answered?'answered':(current.dir==='incoming'?'missed':'noanswer'),dur,color:found?found.color:''})}
+ if(current&&current.answered)playEndTone();
+ current=null;cleanupCall();renderAll();if(selfPreviewWanted)startSelfPreview();
+}
+async function testCamera(){
+ try{const st=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+  const v=$('previewVid');v.srcObject=st;v.style.display='block';toast('Camera & mic work ✓');
+  setTimeout(()=>{st.getTracks().forEach(t=>t.stop());v.style.display='none'},12000);
+ }catch(e){toast('Camera/mic blocked — allow permissions in Settings')}
+}
+
+/* ===== TechFace ringing + WebRTC signaling (MQTT over WebSocket) =====
+   Connects to ALL brokers at once and publishes to all of them: previously each
+   phone picked one broker and rotated on failure, so two phones could sit on
+   different brokers and never hear each other's ring. Messages carry a unique
+   mid and are deduped, so multi-broker delivery is safe. */
+let presence={},incoming=null,outgoing=null,waiting=null,waitTimer=null,waitBeepTimer=null,selfRingTimer=null,ringTimer=null,outTimer=null,inTimer=null,smsTimer=null,wakeTimer=null,audioCtx=null,ringOsc=null;
+/* Join ding: synthesized two-tone (no audio file). Answer = in the call, ding once. */
+let joinDingFor=null,endToneFor=null;
+function ensureCallAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch(e){return null}}
+['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()},{passive:true}));
+function dingTone(freq,delay,dur,vol){const ctx=ensureCallAudio();if(!ctx)return;const t=ctx.currentTime+delay;
+ [[freq,vol],[freq*2,vol*.35]].forEach(([f,v])=>{const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+.05)})}
+function playJoinDing(){if(!callId||joinDingFor===callId)return;joinDingFor=callId;
+ dingTone(1046.5,0,.55,.16);dingTone(1568,.14,.7,.14);
+ try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
+function playEndTone(){if(!callId||endToneFor===callId||joinDingFor!==callId)return;endToneFor=callId;
+ dingTone(880,0,.4,.09);dingTone(659.25,.13,.55,.08)}
+
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.connectmq.com:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+let conns=[],mqttReady=false,subId=1,seenMsg=new Map();
+function encStr(str){const b=new TextEncoder().encode(str);return [b.length>>8,b.length&255,...b]}
+function encPacket(type,payload){let len=payload.length,head=[type];do{let d=len%128;len=Math.floor(len/128);if(len>0)d|=128;head.push(d)}while(len>0);return new Uint8Array([...head,...payload])}
+function readyConns(){return conns.filter(c=>c.ready&&c.ws.readyState===1)}
+function mqttPublish(topic,msg,retain){const pkt=encPacket(0x30|(retain?1:0),[...encStr(topic),...new TextEncoder().encode(msg)]);
+ readyConns().forEach(c=>{try{c.ws.send(pkt)}catch(e){}})}
+function mqttSubscribe(topic){conns.forEach(c=>{if(c.ready)subOn(c,topic);c.topics.add(topic)})}
+function subOn(c,topic){const id=subId++;try{c.ws.send(encPacket(0x82,[id>>8,id&255,...encStr(topic),0]))}catch(e){}}
+function setRingStatus(){const n=readyConns().length;mqttReady=n>0||peerReady;
+ const t='Ringing '+(mqttReady?'ON ✓':'connecting…')+' (PeerJS '+(peerReady?'ON ✓':'…')+' + MQTT '+n+'/'+BROKERS.length+') — keep TechFace open';
+ $('ringStatus').textContent=t;$('ringStatus2').textContent=t;$('ringDot').className='dot'+(mqttReady?' on':'');
+ const d=$('diagStatus');if(d)d.textContent='PeerJS '+(peerReady?'ON ✓ (primary)':'connecting…')+' • MQTT '+n+'/'+BROKERS.length+' servers'+(n===0?' (blocked on this network — PeerJS still rings)':'')+' • My ID '+myId+' • Presence: PeerJS hello checks';}
+function connectRing(){connectPeer();conns=BROKERS.map(url=>({url,ws:null,buf:new Uint8Array(0),ready:false,backoff:1500,ping:null,topics:new Set(['techface/'+myId])}));conns.forEach(connectOne);setRingStatus()}
+function connectOne(c){
+ try{c.ws=new WebSocket(c.url,'mqtt')}catch(e){retryOne(c);return}
+ c.ws.binaryType='arraybuffer';c.buf=new Uint8Array(0);
+ c.ws.onopen=()=>{
+  const payload=[...encStr('MQTT'),4,0x26,0,45,...encStr('techface-'+myId+'-'+Math.random().toString(36).slice(2,10)),
+   ...encStr('techface/'+myId+'/presence'),...encStr(JSON.stringify({online:false,id:myId,name:myName,ts:Date.now()}))];
+  try{c.ws.send(encPacket(0x10,payload))}catch(e){}
+ };
+ c.ws.onmessage=ev=>{const chunk=new Uint8Array(ev.data);const buf=new Uint8Array(c.buf.length+chunk.length);
+  buf.set(c.buf);buf.set(chunk,c.buf.length);c.buf=buf;parseMqtt(c)};
+ c.ws.onclose=()=>{c.ready=false;clearInterval(c.ping);setRingStatus();retryOne(c)};
+ c.ws.onerror=()=>{try{c.ws.close()}catch(e){}};
+}
+function retryOne(c){setTimeout(()=>connectOne(c),c.backoff);c.backoff=Math.min(20000,c.backoff*1.7)}
+function parseMqtt(c){
+ while(c.buf.length>=2){
+  let mult=1,len=0,idx=1,digit;
+  do{if(idx>=c.buf.length)return;digit=c.buf[idx++];len+=(digit&127)*mult;mult*=128}while(digit&128);
+  if(c.buf.length<idx+len)return;
+  const type=c.buf[0]>>4,body=c.buf.slice(idx,idx+len);c.buf=c.buf.slice(idx+len);
+  if(type===2){
+   if(body[1]!==0){try{c.ws.close()}catch(e){}continue}
+   c.ready=true;c.backoff=1500;setRingStatus();
+   c.topics.forEach(t=>subOn(c,t));subscribePresence();
+   mqttPublish('techface/'+myId+'/presence',JSON.stringify({online:true,id:myId,name:myName,ts:Date.now()}),true);
+   clearInterval(c.ping);c.ping=setInterval(()=>{try{c.ws.send(new Uint8Array([0xC0,0]))}catch(e){}},25000);
+  }else if(type===3){
+   const tlen=(body[0]<<8)|body[1];const topic=new TextDecoder().decode(body.slice(2,2+tlen));
+   const msg=new TextDecoder().decode(body.slice(2+tlen));handleRingMsg(topic,msg);
+  }
+ }
+}
+function subscribePresence(){contacts.forEach(ct=>{if(ct.tfid)mqttSubscribe('techface/'+ct.tfid+'/presence')})}
+function sendTo(id,obj){obj.mid=obj.mid||(myId+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));obj.peer=myPeerId||peerIdFor(myId);
+ mqttPublish('techface/'+id,JSON.stringify(obj),false);peerSend(id,obj)}
+/* PeerJS cloud signaling fallback (443, works where nonstandard MQTT ports blocked) */
+let peer=null,peerReady=false,myPeerId=null,peerConns={},peerMap={},peerRetry=null;
+function peerIdFor(id){return 'techface-v31-'+String(id).toLowerCase().replace(/[^a-z0-9-]/g,'-')}
+function connectPeer(suffix){if(typeof Peer==='undefined'){setTimeout(()=>connectPeer(suffix),2000);return}
+ try{if(peer)peer.destroy()}catch(e){}
+ const want=peerIdFor(myId)+(suffix||'');myPeerId=want;
+ try{peer=new Peer(want,{host:'0.peerjs.com',port:443,secure:true,path:'/',debug:0})}catch(e){return}
+ peer.on('open',id=>{myPeerId=id;peerReady=true;setRingStatus();presence[myId]=true;setTimeout(probeAllPresence,600)});
+ peer.on('connection',conn=>{peerConns[conn.peer]=conn;conn.on('data',o=>{try{if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;handleRingMsg('techface/'+myId,typeof o==='string'?o:JSON.stringify(o))}catch(e){}})});
+ peer.on('disconnected',()=>{peerReady=false;setRingStatus();try{peer.reconnect()}catch(e){}});
+ peer.on('error',err=>{if(err&&err.type==='unavailable-id'&&!suffix){connectPeer('-'+Math.random().toString(36).slice(2,7));return}
+  if(err&&err.type==='peer-unavailable'){const m=String(err.message||'');contacts.forEach(c=>{if(c.tfid&&m.includes(peerIdFor(c.tfid)))presence[c.tfid]=false});renderAll();return}peerReady=false;setRingStatus();
+  clearTimeout(peerRetry);peerRetry=setTimeout(()=>{if(!peerReady)connectPeer(suffix)},8000)});
+ peer.on('close',()=>{peerReady=false;setRingStatus()});
+}
+function peerSend(id,obj){if(!peer||!peerReady&&!peer.open)return;const target=peerMap[id]||peerIdFor(id);
+ try{let conn=peerConns[target];
+  if(!conn||!conn.open){conn=peer.connect(target,{reliable:true});peerConns[target]=conn;
+   conn.on('data',o=>{try{if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;handleRingMsg('techface/'+myId,typeof o==='string'?o:JSON.stringify(o))}catch(e){}});
+   conn.on('open',()=>{try{conn.send(obj)}catch(e){}});return}
+  conn.send(obj)}catch(e){}}
+function dedupe(o){if(!o.mid)return false;const now=Date.now();
+ if(seenMsg.has(o.mid))return true;seenMsg.set(o.mid,now);
+ if(seenMsg.size>300)for(const[k,v]of seenMsg)if(now-v>120000)seenMsg.delete(k);
+ return false}
+function handleRingMsg(topic,msg){
+ let o;try{o=JSON.parse(msg)}catch(e){return}
+ if(topic.endsWith('/presence')){if(o.id&&o.id!==myId){presence[o.id]=!!o.online;renderAll()}return}
+ if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;
+ if(!o||o.from===myId||Date.now()-(o.ts||0)>90000||dedupe(o))return;
+ if(o.type==='hello'||o.type==='hello-ack'){presence[o.from]=true;if(o.name)peerNames[o.from]=o.name;if(o.status)peerStatus[o.from]=o.status;if(o.face)peerFaces[o.from]=o.face;
+  if(o.type==='hello')sendTo(o.from,{type:'hello-ack',from:myId,name:myName,status:myStatus,face:myFace,ts:Date.now()});renderAll();return}
+ else if(o.type==='msg'||o.type==='group-msg'){receiveChat(o);return}
+ else if(o.type==='msg-ack'){markDelivered(o);return}
+ else if(o.type==='typing'){showTyping(o);return}
+ else if(o.type==='reaction'){receiveReaction(o);return}
+ else if(o.type==='tf-sync'){handleSync(o);return}
+ else if(o.type==='music-sync'){playSharedSong(o);return}
+ else if(o.type==='ring'){handleRing(o)}
+ else if(o.type==='cancel'&&waiting&&waiting.from===o.from&&waiting.room===o.room){addRecent({name:waiting.name||waiting.from,code:waiting.from,audio:!!waiting.audio,dir:'incoming',status:'missed'});clearWaiting();toast('Missed call')}
+ else if(o.type==='cancel'&&incoming&&incoming.from===o.from){addRecent({name:incoming.name||incoming.from,code:incoming.from,audio:!!incoming.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;clearTimeout(inTimer);$('incoming').classList.remove('on');toast('Missed call')}
+ else if(o.type==='accept'&&outgoing&&outgoing.room===o.room){const out=outgoing;clearOutgoing();
+  callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');playJoinDing();Promise.race([getMediaSafe(out.audio),new Promise(r=>setTimeout(r,1200))]).then(()=>callerOffer())}
+ else if(o.type==='waiting'&&outgoing&&outgoing.room===o.room){$('outSub').textContent='FaceTime '+(outgoing.audio?'audio':'video')+'… '+outgoing.name+' is on another call — call waiting 📹'}
+ else if((o.type==='busy'||o.type==='unavailable')&&outgoing&&outgoing.room===o.room){$('outSub').textContent='Ringing… waiting for '+outgoing.name+' to open TechFace 📹'}
+ else if(o.type==='decline'&&o.manual&&outgoing&&outgoing.room===o.room){const n=outgoing.name;addRecent({name:n,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'declined'});clearOutgoing();
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast(n+' declined')}
+ else if(o.type==='group-invite')showGroupInvite(o);
+ else if(o.type==='group-join')hostGroupJoin(o);
+ else if(o.type==='group-offer')handleGroupOffer(o);
+ else if(o.type==='group-answer')handleGroupAnswer(o);
+ else if(o.type==='group-ice')handleGroupIce(o);
+ else if(o.type==='group-bye')closeGroupPeer(o.from);
+ else if(o.type==='offer')handleOffer(o);
+ else if(o.type==='answer')handleAnswer(o);
+ else if(o.type==='ice')handleIce(o);
+ else if(o.type==='bye'&&o.room===callId){toast('Call ended');endCall(false)}
+}
+
+
+
+/* v3.3 in-call controls: speaker, minimize PiP (descend), Add to Call group mesh */
+let speakerOn=true,groupPeers={},groupInvite=null;
+function toggleSpeaker(){speakerOn=!speakerOn;const v=$('remoteVid');v.muted=!speakerOn;v.volume=speakerOn?1:0;
+ const b=$('speakerBtn');if(b){b.textContent=speakerOn?'🔊':'🔈';b.classList.toggle('off',!speakerOn)}
+ toast(speakerOn?'🔊 Speaker ON':'🔈 Speaker OFF — tap 🎧 for headphones/Bluetooth');
+ if(speakerOn&&v.setSinkId)v.setSinkId('').catch(()=>{})}
+function minimizeCall(){if(!current&&!callId){toast('No call to minimize');return}
+ $('call').classList.add('minimized');toast('⬇️ Call minimized — use Messages/Music, tap PiP to return')}
+function expandCall(){$('call').classList.remove('minimized')}
+document.addEventListener('click',e=>{const c=$('call');
+ if(c&&c.classList.contains('minimized')&&c.contains(e.target)){e.stopPropagation();expandCall()}},true);
+function addToCall(){
+ if(!current&&!callId){toast('Start a call first, then Add to Call ➕👥');return}
+ const rows=contacts.filter(c=>c.tfid&&c.tfid!==myId&&c.tfid!==callPeer&&c.tfid!=='HOTLINE')
+  .map(c=>`<button class="row" onclick="inviteToCall('${esc(c.tfid)}','${esc(c.name)}')"><span class="avatar ${esc(c.color||'blue')}">${initials(c.name)}</span><span class="grow">${esc(c.name)}<div class="sub">ID ${esc(c.tfid)} ${presence[c.tfid]?'• 🟢 online':''}</div></span><span>➕ Invite</span></button>`).join('');
+ sheet(`<h2>➕👥 Add to Call</h2><p class="note">Invite another person into this call (group mesh). They get a Join invite in TechFace; their face appears as a tile. Best on Wi-Fi.</p>
+ <div class="card">${rows||'<div class="empty">No other contacts</div>'}</div>
+ <button class="act" onclick="inviteLinkToCall()">🔗 Send Invite Link / Message Instead</button>
+ <button class="act gray" onclick="closeSheet()">Cancel</button>`)}
+function inviteToCall(id,name){closeSheet();
+ sendTo(id,{type:'group-invite',from:myId,name:myName,room:callId,host:myId,withName:current?current.name:'',ts:Date.now()});
+ toast('➕ Invited '+name+' to the call…');wakeNtfy(id,name)}
+function inviteLinkToCall(){closeSheet();const text='📹 Join my TechFace call! Open TechFace and ring me: '+myId+' — '+pageForId(myId)+'?call='+myId+'&invite=1';
+ if(navigator.share)navigator.share({title:'Join my TechFace call',text}).catch(()=>copyText(text));else copyText(text);
+ toast('Invite link ready to send 🔗')}
+function showGroupInvite(o){groupInvite=o;dingTone(988,0,.3,.1);
+ sheet(`<h2>📹 Group Call Invite</h2><p class="note"><b>${esc(o.name||o.from)}</b> invited you to join their TechFace call${o.withName?' with '+esc(o.withName):''}.</p>
+ <button class="act green" onclick="joinGroupCall()">📹 Join Group Call</button>
+ <button class="act gray" onclick="closeSheet()">Not now</button>`)}
+function makeGroupPC(peerId,name){
+ if(groupPeers[peerId])return groupPeers[peerId];
+ const gpc=new RTCPeerConnection(RTC_CFG);const entry={pc:gpc,stream:new MediaStream(),ice:[],name:name||peerId};
+ groupPeers[peerId]=entry;
+ if(localStream)localStream.getTracks().forEach(t=>gpc.addTrack(t,localStream));
+ ['audio','video'].forEach(k=>{if(!localStream||!localStream.getTracks().some(t=>t.kind===k))try{gpc.addTransceiver(k,{direction:'sendrecv'})}catch(e){}});
+ gpc.ontrack=e=>{e.streams[0].getTracks().forEach(t=>{if(!entry.stream.getTracks().includes(t))entry.stream.addTrack(t)});renderGroupTiles();playJoinDing()};
+ gpc.onicecandidate=e=>{if(e.candidate)sendTo(peerId,{type:'group-ice',from:myId,room:callId,cand:e.candidate.toJSON(),ts:Date.now()})};
+ gpc.onconnectionstatechange=()=>{if(gpc.connectionState==='connected')toast('👥 '+(name||peerId)+' joined the call')};
+ renderGroupTiles();return entry}
+function renderGroupTiles(){const box=$('groupTiles');if(!box)return;box.innerHTML='';
+ Object.entries(groupPeers).forEach(([id,e])=>{const d=document.createElement('div');d.className='groupTile';
+  const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=e.stream;
+  const sp=document.createElement('span');sp.textContent=e.name||id;d.appendChild(v);d.appendChild(sp);box.appendChild(d);
+  v.play().catch(()=>{})})}
+async function joinGroupCall(){if(!groupInvite)return;closeSheet();const o=groupInvite;groupInvite=null;
+ callId=o.room;callPeer=o.from;window.__tfDir='incoming';
+ showCallUI(o.name||o.from,false,'Joining group call…');expandCall();
+ await getMediaSafe(false);makeGroupPC(o.from,o.name);
+ sendTo(o.from,{type:'group-join',from:myId,name:myName,room:o.room,ts:Date.now()});toast('Joining group call… 👥')}
+async function hostGroupJoin(o){if(o.room!==callId)return;const e=makeGroupPC(o.from,o.name);
+ const offer=await e.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});
+ await e.pc.setLocalDescription(offer);
+ sendTo(o.from,{type:'group-offer',from:myId,name:myName,room:callId,sdp:e.pc.localDescription.toJSON(),ts:Date.now()})}
+async function handleGroupOffer(o){const e=makeGroupPC(o.from,o.name);
+ if(e.pc.signalingState!=='stable')return;
+ await e.pc.setRemoteDescription(o.sdp);
+ for(const c of e.ice){try{await e.pc.addIceCandidate(c)}catch(err){}}e.ice=[];
+ const ans=await e.pc.createAnswer();await e.pc.setLocalDescription(ans);
+ sendTo(o.from,{type:'group-answer',from:myId,room:callId,sdp:e.pc.localDescription.toJSON(),ts:Date.now()});
+ if(current)current.answered=true}
+async function handleGroupAnswer(o){const e=groupPeers[o.from];if(!e||e.pc.signalingState!=='have-local-offer')return;
+ await e.pc.setRemoteDescription(o.sdp);
+ for(const c of e.ice){try{await e.pc.addIceCandidate(c)}catch(err){}}e.ice=[]}
+async function handleGroupIce(o){const e=groupPeers[o.from];if(!e||!o.cand)return;
+ if(e.pc.remoteDescription){try{await e.pc.addIceCandidate(o.cand)}catch(err){}}else e.ice.push(o.cand)}
+function closeGroupPeer(id){const e=groupPeers[id];if(e){try{e.pc.close()}catch(err){}delete groupPeers[id];renderGroupTiles()}}
+function closeGroupPeers(){Object.keys(groupPeers).forEach(closeGroupPeer);const b=$('groupTiles');if(b)b.innerHTML=''}
+
+/* v3.3 caller/callee faces + own face while ringing */
+function faceFor(id,face){return face||(typeof peerFaces!=='undefined'?peerFaces[id]:'')||''}
+function setBigAvatar(id,name,face){const el=$(id);if(!el)return;const f=faceFor('',face);
+ if(f&&String(f).startsWith('data:image'))el.innerHTML='<img alt="" src="'+f+'">';else el.textContent=initials(name)}
+function attachRingSelf(prefix){
+ const stream=(localStream&&localStream.getVideoTracks&&localStream.getVideoTracks().length)?localStream:((typeof selfStream!=='undefined'&&selfStream)?selfStream:null);
+ const bg=$(prefix+'SelfVid'),pip=$(prefix+'SelfPiP'),lab=$(prefix+'SelfLabel');
+ if(stream){[bg,pip].forEach(v=>{if(v&&v.srcObject!==stream)v.srcObject=stream;if(v)v.style.display='block'});if(lab)lab.style.display='block'}
+ else{[bg,pip].forEach(v=>{if(v)v.style.display='none'});if(lab)lab.style.display='none'}
+}
+function watchRingSelf(prefix){attachRingSelf(prefix);clearInterval(selfRingTimer);
+ selfRingTimer=setInterval(()=>{const on=$(prefix==='out'?'outgoing':'incoming').classList.contains('on');
+  if(!on){clearInterval(selfRingTimer);return}attachRingSelf(prefix)},500)}
+function stopRingSelf(){clearInterval(selfRingTimer);['inSelfVid','inSelfPiP','outSelfVid','outSelfPiP'].forEach(id=>{const v=$(id);if(v){v.style.display='none'}});
+ ['inSelfLabel','outSelfLabel'].forEach(id=>{const e=$(id);if(e)e.style.display='none'})}
+/* v3.3 Call waiting: 1 waiting caller while on a call. Never auto-decline. */
+function showCallWaiting(o){
+ const repeat=waiting&&waiting.room===o.room;
+ waiting=o;
+ if(o.face&&typeof peerFaces!=='undefined')peerFaces[o.from]=o.face;
+ setBigAvatar('waitAvatar',o.name||o.from,faceFor(o.from,o.face));
+ $('waitName').textContent=o.name||o.from;
+ $('waitSub').textContent='ID '+o.from+' • '+(o.audio?'TechFace Audio':'TechFace Video 📹')+' • waiting…';
+ $('callWaiting').classList.add('on');
+ sendTo(o.from,{type:'waiting',from:myId,room:o.room,ts:Date.now()});
+ if(!repeat){toast('📹 Call waiting: '+(o.name||o.from));try{if(navigator.vibrate)navigator.vibrate([180,120,180])}catch(e){}}
+ clearInterval(waitBeepTimer);
+ const beep=()=>{if(!waiting)return;dingTone(740,0,.16,.045);dingTone(988,.18,.18,.04)};
+ if(!repeat)beep();waitBeepTimer=setInterval(beep,4000);
+ clearTimeout(waitTimer);waitTimer=setTimeout(()=>{
+   if(waiting&&waiting.room===o.room){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});
+    clearWaiting();toast('Missed call waiting from '+(o.name||o.from))}},60000);
+}
+function clearWaiting(){waiting=null;clearTimeout(waitTimer);clearInterval(waitBeepTimer);$('callWaiting').classList.remove('on')}
+function declineWaiting(){if(!waiting)return false;const o=waiting;clearWaiting();
+ addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});
+ sendTo(o.from,{type:'decline',manual:true,from:myId,room:o.room,ts:Date.now()});
+ toast('Declined '+(o.name||o.from)+' — current call continues');return true}
+async function acceptWaiting(){ensureCallAudio();if(!waiting)return false;const o=waiting;clearWaiting();
+ if(incoming){const old=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');clearTimeout(inTimer);
+   sendTo(old.from,{type:'decline',manual:true,from:myId,room:old.room,ts:Date.now()})}
+ if(outgoing)cancelOutgoing();
+ if(current||callId)endCall(true); // clean bye + cleanup, then answer waiting
+ incoming=o;return acceptIncoming()}
+
+/* v3.1: NEVER auto-decline. Only red X (manual:true) or 60s timeout ends ringing. */
+function handleRing(o){
+ if(waiting&&waiting.room===o.room){showCallWaiting(o);return} // repeat refreshes 60s
+ if(incoming&&incoming.room===o.room){showIncoming(o);return}
+ if(outgoing&&outgoing.id===o.from&&!current){clearOutgoing();showIncoming(o);return} // glare
+ if(outgoing&&Date.now()-outgoing.t>65000&&!current)clearOutgoing();
+ const busyNow=(current&&callId&&callId!==o.room)||incoming||outgoing;
+ if(busyNow){
+   if(waiting){sendTo(o.from,{type:'busy',from:myId,room:o.room,ts:Date.now()});return} // queue full (1)
+   showCallWaiting(o);return;
+ }
+ showIncoming(o);
+}
+/* Out-of-app wake via free ntfy.sh. Topic is hashed from ID (obscured, not secret). */
+function wakeTopic(id){let h1=0x811c9dc5,h2=0x01000193;const str='techface-wake-v31|'+String(id).toUpperCase();
+ for(let r=0;r<3;r++)for(let i=0;i<str.length;i++){h1^=str.charCodeAt(i)+r;h1=Math.imul(h1,0x01000193);h2=Math.imul(h2^str.charCodeAt(i),0x85ebca6b)}
+ return 'techface-'+(h1>>>0).toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0')}
+function pageForId(id){const m={EMMANUEL:'techface-emmanuel.html',MOM:'techface-mom.html',DAD:'techface-dad.html',SISTER:'techface-sister.html',DAVID:'techface-david.html',EMMANUEL:'techface-emmanuel.html',TECHVR0890:'techface.html'};return 'https://techvr0890.github.io/'+(m[String(id).toUpperCase()]||'techface.html')}
+async function wakeNtfy(id,name){try{
+ const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'text/plain'},
+  body:JSON.stringify({topic:wakeTopic(id),title:'Incoming TechFace call 📹',message:myName+' is calling you on TechFace 📹 Tap to open TechFace and answer with the green camera.',priority:5,tags:['video_camera','telephone_receiver'],click:pageForId(id)+'?wake=1'})});
+ const el=$('wakeSub');if(el&&outgoing)el.textContent=r.ok?'Wake alert sent — if they set up Out-of-App Alerts, their phone buzzes now 🔔':'Ringing in TechFace…';
+ }catch(e){const el=$('wakeSub');if(el&&outgoing)el.textContent='Ringing in TechFace…'}}
+function enableOutOfAppAlerts(){enableNotifications();const topic=wakeTopic(myId);
+ sheet(`<h2>🚨 Out-of-App Call Alerts</h2>
+ <p class="note">This makes TechFace ring you in other apps / when TechFace is closed. Free, one-time setup:</p>
+ <p class="note"><b>1.</b> Install the free <b>ntfy</b> app (App Store / Play Store).<br><b>2.</b> Tap the button below — it opens your private alert topic.<br><b>3.</b> In ntfy tap <b>Subscribe</b> and allow notifications.<br><b>4.</b> When someone calls, you get an urgent alert — tap it, TechFace opens, tap the green camera 📹.</p>
+ <div class="field"><label>Your alert topic (only for you)</label><input readonly value="${topic}" onclick="this.select()"></div>
+ <button class="act green" onclick="window.open('https://ntfy.sh/${topic}','_blank')">🔔 Open My Alert Topic &amp; Subscribe</button>
+ <button class="act" onclick="copyText('${topic}')">Copy Topic</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>
+ <p class="note">Real talk: an iPhone web-clip cannot wake itself when fully closed — Apple blocks it. ntfy is the free wake-up bell. In TechFace, calls already ring full-screen.</p>`)}
+function smsFallback(){if(!outgoing)return;const name=outgoing.name,id=outgoing.id;
+ let c=contacts.find(x=>(x.tfid||x.code)===id);let phone=c&&c.phone?String(c.phone).replace(/[^0-9+]/g,''):'';
+ if(!phone){phone=prompt('Text '+name+' — type their phone number (saved only on this phone):','')||'';phone=phone.replace(/[^0-9+]/g,'');
+  if(!phone)return;if(c){c.phone=phone}else{contacts.push({name,code:id,tfid:id,phone,color:'blue'})}LS.set('contacts',contacts);renderAll()}
+ const body=encodeURIComponent('📹 I am calling you on TechFace right now! Open TechFace to answer: '+pageForId(id));
+ location.href='sms:'+phone+'?&body='+body}
+function ringContact(i,audio){const c=contacts[i];
+ if(!c.tfid){openContact(i);return}
+ ringId(c.tfid,c.name,audio);
+}
+function ringFromInput(audio){const id=cleanCode($('nCode').value);if(!id){toast('Type their TechFace ID');return}closeSheet();ringId(id,id,audio)}
+async function ringId(id,name,audio){ensureCallAudio();
+ if(id===myId){toast('That is your own ID');return}
+ if(!mqttReady&&!peerReady)toast('Ringing connecting… sending ring + wake alert anyway 📹');
+ getMediaSafe(!!audio); // parallel — ring NEVER waits for camera
+ const room='R'+randCode()+randCode();
+ outgoing={id,name,audio:!!audio,room,t:Date.now()};window.__tfDir='outgoing';
+ setBigAvatar('outAvatar',name,faceFor(id));$('outName').textContent=name;
+ $('outSub').textContent='FaceTime '+(audio?'audio':'video')+'… Ringing '+name+' • ID '+id;
+ $('outgoing').classList.add('on');watchRingSelf('out');getMediaSafe(!!audio).then(()=>attachRingSelf('out'));
+ $('smsFallback').style.display='none';$('smsFallback').textContent='💬 Text '+name+' to open TechFace';$('wakeSub').textContent='Sending out-of-app wake alert…';
+ wakeNtfy(id,name);
+ let n=0;const send=()=>sendTo(id,{type:'ring',from:myId,name:myName,face:(typeof myFace!=='undefined'&&myFace&&myFace.length<60000)?myFace:'',room,audio:!!audio,ts:Date.now(),mid:room+'-ring-'+(++n)});
+ send();clearInterval(ringTimer);ringTimer=setInterval(()=>{if(outgoing&&outgoing.room===room)send()},3000);
+ clearTimeout(smsTimer);smsTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){$('smsFallback').style.display='block';$('outSub').textContent='FaceTime video… still ringing '+name+' 📹'}},12000);
+ clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room)wakeNtfy(id,name)},20000);
+ clearTimeout(outTimer);outTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){addRecent({name,code:id,audio:!!audio,dir:'outgoing',status:'noanswer'});sendTo(id,{type:'cancel',from:myId,room,ts:Date.now()});clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast('No answer — '+name+' did not pick up')}},60000);
+}
+function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);clearTimeout(smsTimer);clearTimeout(wakeTimer);outgoing=null;$('outgoing').classList.remove('on');stopRingSelf()}
+function cancelOutgoing(){if(outgoing){addRecent({name:outgoing.name,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'cancelled'});sendTo(outgoing.id,{type:'cancel',from:myId,room:outgoing.room,ts:Date.now()})}clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}}
+let callNotif=null;
+function notifState(){try{if(window.AndroidShare&&AndroidShare.notificationStatus)return AndroidShare.notificationStatus()}catch(e){}
+ if(!('Notification' in window))return 'unsupported';return Notification.permission}
+function updateNotifUI(){const st=notifState(),t=st==='granted'?'ON ✓ — incoming calls pop up':st==='denied'?'Blocked — allow notifications in phone Settings':'Tap to allow — pops up “Incoming call from TechFace”';
+ ['notifStatusHome','notifStatusSet'].forEach(id=>{const e=$(id);if(e)e.textContent=t})}
+async function enableNotifications(){
+ if(notifState()==='granted'){updateNotifUI();toast('Call notifications already ON 🔔');return}
+ try{if(window.AndroidShare&&AndroidShare.requestNotifications){AndroidShare.requestNotifications();setTimeout(updateNotifUI,800);toast('Allow notifications so calls pop up 🔔');return}}catch(e){}
+ if(!('Notification' in window)){toast('Notifications not supported here — keep TechFace open');return}
+ try{const r=await Notification.requestPermission();updateNotifUI();
+  if(r==='granted'){toast('Call notifications ON 🔔');new Notification('TechFace notifications on 📹',{body:'Incoming calls will pop up here.',icon:'techface-icon-192.png',tag:'techface-test'})}
+  else toast('Notifications blocked — allow them in Settings')}catch(e){toast('Could not ask for notifications')}
+}
+let tfSwReg=null;
+function registerCallSW(){try{if(window.AndroidShare)return;if(!('serviceWorker' in navigator))return;
+ navigator.serviceWorker.register('techface-sw.js',{scope:location.pathname}).then(r=>{tfSwReg=r}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='techface-notif-action')return;
+  if(d.action==='accept')acceptIncoming();else if(d.action==='decline')declineIncoming()});
+}catch(e){}}
+function fireCallNotification(o){
+ const name=o.name||o.from,body=name+' is calling • '+(o.audio?'TechFace Audio':'TechFace Video 📹');
+ try{if(window.AndroidShare&&AndroidShare.showIncomingNotification){AndroidShare.showIncomingNotification(name,!!o.audio);return}}catch(e){}
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const opts={body,icon:'techface-icon-192.png',badge:'techface-icon-192.png',tag:'techface-incoming',requireInteraction:true,
+  vibrate:[700,400,700,400,700],data:{from:o.from,name,room:o.room,audio:!!o.audio,url:location.pathname},
+  actions:[{action:'decline',title:'✕'},{action:'accept',title:'📹'}]};
+ const plain=()=>{try{const o2={...opts};delete o2.actions;callNotif=new Notification('Incoming call from TechFace 📹',o2);
+  callNotif.onclick=()=>{try{window.focus()}catch(e){} if(callNotif)callNotif.close()}}catch(e){}};
+ // Notification action buttons: green camera / red X icons only, no words. Service worker where supported.
+ try{if('serviceWorker' in navigator){(tfSwReg?Promise.resolve(tfSwReg):navigator.serviceWorker.ready)
+   .then(r=>r.showNotification('Incoming call from TechFace 📹',opts)).catch(plain)}else plain()}catch(e){plain()}
+}
+function closeCallNotification(){try{if(callNotif)callNotif.close()}catch(e){}callNotif=null;
+ try{if(tfSwReg)tfSwReg.getNotifications({tag:'techface-incoming'}).then(ns=>ns.forEach(n=>n.close())).catch(()=>{})}catch(e){}
+ try{if(window.AndroidShare&&AndroidShare.cancelIncomingNotification)AndroidShare.cancelIncomingNotification()}catch(e){}}
+function showIncoming(o){
+ incoming=o;if(o.face&&typeof peerFaces!=='undefined')peerFaces[o.from]=o.face;setBigAvatar('inAvatar',o.name||o.from,faceFor(o.from,o.face));$('inName').textContent=o.name||o.from;
+ $('inSub').textContent='FaceTime '+(o.audio?'audio':'video')+'… • ID '+o.from;fireCallNotification(o);
+ $('incoming').classList.add('on');watchRingSelf('in');if(!o.audio)getMediaSafe(false).then(()=>attachRingSelf('in'));startRinging();
+ clearTimeout(inTimer);inTimer=setTimeout(()=>{if(incoming&&incoming.room===o.room){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});stopRinging();stopRingSelf();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},60000);
+}
+async function acceptIncoming(){ensureCallAudio();if(!incoming)return false;window.__tfDir='incoming';const o=incoming;incoming=null;stopRinging();stopRingSelf();$('incoming').classList.remove('on');
+ callPeer=o.from;callId=o.room;isCaller=false;
+ showCallUI(o.name||o.from,!!o.audio,'Connecting…');playJoinDing();
+ sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});
+ getMediaSafe(!!o.audio);return true}
+function declineIncoming(){if(!incoming)return false;const o=incoming;addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});incoming=null;stopRinging();stopRingSelf();$('incoming').classList.remove('on');
+ clearTimeout(inTimer);sendTo(o.from,{type:'decline',manual:true,from:myId,room:o.room,ts:Date.now()});return true}
+function startRinging(){
+ try{if(navigator.vibrate)navigator.vibrate([700,400,700,400,700,400,700,400,700])}catch(e){}
+ try{if(window.AndroidShare&&AndroidShare.vibrate)AndroidShare.vibrate()}catch(e){}
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
+  const beep=()=>{if(!incoming)return;[880,659].forEach((f,i)=>{const osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+   osc.frequency.value=f;osc.type='sine';g.gain.setValueAtTime(.18,audioCtx.currentTime+i*.28);
+   g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+i*.28+.26);
+   osc.connect(g);g.connect(audioCtx.destination);osc.start(audioCtx.currentTime+i*.28);osc.stop(audioCtx.currentTime+i*.28+.28)})};
+  beep();ringOsc=setInterval(beep,1600);
+ }catch(e){}
+}
+function stopRinging(){closeCallNotification();try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}try{if(window.AndroidShare&&AndroidShare.stopVibrate)AndroidShare.stopVibrate()}catch(e){}clearInterval(ringOsc);ringOsc=null}
+function shareMyId(){
+ const text=inviteText();
+ if(window.AndroidShare&&AndroidShare.share){AndroidShare.share(text);return}
+ if(navigator.share){navigator.share({title:'My TechFace ID',text}).catch(()=>{})}else copyText(text);
+}
+function editMyId(){
+ sheet(`<h2>My TechFace ID</h2>
+ <div class="field"><label>Your ID (4–12 letters/numbers)</label><input id="myIdInput" value="${esc(myId)}" autocapitalize="characters"></div>
+ <button class="act green" onclick="saveMyId()">Save ID</button>
+ <button class="act gray" onclick="closeSheet()">Cancel</button>
+ <p class="note">Friends ring this ID. Anyone who knows it can ring you while TechFace is open, so only share it with people you trust. After changing, tell friends your new ID.</p>`);
+}
+function saveMyId(){const id=cleanCode($('myIdInput').value);
+ if(id.length<4||id.length>12){toast('ID must be 4–12 letters/numbers');return}
+ myId=id;LS.set('myid',myId);LS.set('idcustom',true);closeSheet();renderAll();toast('Your ID: '+myId);
+ conns.forEach(c=>{try{c.ws.close()}catch(e){}});connectRing(); // re-subscribe under new ID
+}
+document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
+/* ===== v3.3 Presence, Messages, TechMusic, Bluetooth, extras ===== */
+let peerNames={},peerStatus={},peerFaces={},myStatus=LS.get('status',''),myFace=LS.get('face','');
+let msgs=LS.get('msgs',{}),unread=LS.get('unread',{}),groups=LS.get('groups',[]),openChatId=null,openChatName='',typingUntil={};
+let favorites=LS.get('favSongs',[]),playlists=LS.get('playlists',[{name:'My Playlist',songs:[]}]),queue=LS.get('queue',[]),mySongs=LS.get('mySongs',[]),nowSong=null,filterIdx=0,videoRot=0,recorder=null,recChunks=[],screenStream=null;
+function probePresence(id){if(!peer||!peerReady||!id||id===myId||id==='HOTLINE')return;
+ try{const target=peerIdFor(id);let conn=peerConns[target];
+  if(conn&&conn.open){conn.send({type:'hello',from:myId,name:myName,status:myStatus,face:myFace,peer:myPeerId,ts:Date.now()});presence[id]=true;return}
+  conn=peer.connect(target,{reliable:true});peerConns[target]=conn;
+  conn.on('data',o=>{try{if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;handleRingMsg('techface/'+myId,typeof o==='string'?o:JSON.stringify(o))}catch(e){}});
+  conn.on('open',()=>{presence[id]=true;peerMap[id]=target;try{conn.send({type:'hello',from:myId,name:myName,status:myStatus,face:myFace,peer:myPeerId,ts:Date.now()})}catch(e){}renderAll()});
+  conn.on('error',()=>{presence[id]=false;renderAll()});
+ }catch(e){}}
+function probeAllPresence(){contacts.forEach((c,i)=>{if(c.tfid&&c.tfid!==myId)setTimeout(()=>probePresence(c.tfid),i*350)})}
+setInterval(()=>{if(peerReady)probeAllPresence()},25000);
+function saveMsgs(){LS.set('msgs',msgs);LS.set('unread',unread);updateMsgBadge()}
+function updateMsgBadge(){const n=Object.values(unread).reduce((a,b)=>a+(+b||0),0),b=$('msgBadge');if(b){b.textContent=n;b.style.display=n?'inline-block':'none'}}
+function convName(id){const g=groups.find(x=>x.id===id);if(g)return g.name;const c=contacts.find(x=>x.tfid===id);return c?c.name:(peerNames[id]||id)}
+function renderMessages(){const box=$('msgList');if(!box)return;const q=(($('searchMsgs')||{}).value||'').toLowerCase();
+ const ids=new Set([...contacts.filter(c=>c.tfid&&c.tfid!==myId&&c.tfid!=='HOTLINE').map(c=>c.tfid),...Object.keys(msgs),...groups.map(g=>g.id)]);
+ let rows=[...ids].map(id=>{const list=msgs[id]||[],last=list[list.length-1];return{id,name:convName(id),last,t:last?last.ts:0,un:unread[id]||0}})
+  .filter(r=>!q||r.name.toLowerCase().includes(q)||r.id.toLowerCase().includes(q)).sort((a,b)=>b.t-a.t);
+ box.innerHTML=rows.length?rows.map(r=>`<div class="row"><span class="avatar ${r.id.startsWith('GROUP')?'purple':'blue'}">${initials(r.name)}</span>
+ <button class="grow" style="text-align:left;font-size:17px;color:inherit" onclick="openChat('${esc(r.id)}','${esc(r.name)}')">${esc(r.name)} ${r.un?`<span class="badge">${r.un}</span>`:''}<div class="sub">${r.last?esc(r.last.text||'📎 Attachment'):'Tap to message'}${presence[r.id]?' • 🟢 online':''}</div></button>
+ ${r.id.startsWith('GROUP')?'':`<button class="vidbtn" onclick="ringId('${esc(r.id)}','${esc(r.name)}',false)">📹</button><button class="vidbtn" onclick="ringId('${esc(r.id)}','${esc(r.name)}',true)">📞</button>`}</div>`).join(''):'<div class="empty">No chats yet 💬</div>'}
+function openChat(id,name){openChatId=id;openChatName=name||convName(id);unread[id]=0;saveMsgs();probePresence(id);
+ const g=groups.find(x=>x.id===id);
+ sheet(`<div class="chatwrap"><div class="chathead"><button class="cancelbtn" onclick="closeSheet();openChatId=null">‹ Back</button>
+ <span class="avatar blue">${initials(openChatName)}</span><b>${esc(openChatName)}<div class="sub" id="chatSub">${g?'Group • '+g.members.join(', '):'ID '+esc(id)+(presence[id]?' • 🟢 online':' • ⚪ not seen online')+(peerStatus[id]?' • '+esc(peerStatus[id]):'')}</div></b>
+ <span class="iconrow">${g?'':`<button onclick="closeSheet();ringId('${esc(id)}','${esc(openChatName)}',false)">📹</button><button onclick="closeSheet();ringId('${esc(id)}','${esc(openChatName)}',true)">📞</button>`}</span></div>
+ <div class="chatmsgs" id="chatMsgs"></div>
+ <div style="display:flex;gap:6px;font-size:22px;padding:4px 2px">${['😂','❤️','🔥','👍','😮','🎉','📹','🎵'].map(e=>`<button onclick="sendChatText('${e}')">${e}</button>`).join('')}
+ <button onclick="document.getElementById('chatFile').click()" title="Photo/file">📎</button><button id="voiceBtn" onclick="voiceMessage()" title="Voice message">🎤</button>
+ <button onclick="shareSongToChat()" title="Share song">🎵</button></div>
+ <input type="file" id="chatFile" style="display:none" onchange="sendChatFile(this)">
+ <div class="chatbar"><input id="chatInput" placeholder="Message ${esc(openChatName)}…" oninput="sendTyping()" onkeydown="if(event.key==='Enter')sendChatText()">
+ <button onclick="sendChatText()">⬆️</button></div></div>`,true);
+ renderChat();setTimeout(()=>{const i=$('chatInput');if(i)i.focus()},200)}
+function renderChat(){const box=$('chatMsgs');if(!box||!openChatId)return;const list=msgs[openChatId]||[];
+ box.innerHTML=list.length?list.map(m=>`<div class="bubble ${m.fromMe?'me':'them'}" onclick="reactTo('${m.id}')">${m.img?`<img src="${m.img}" style="max-width:220px;border-radius:12px;display:block">`:''}${m.audio?`<audio controls src="${m.audio}" style="max-width:230px"></audio>`:''}${m.file?`📎 ${esc(m.file)}`:''}${esc(m.text||'')}
+ ${m.reaction?`<div>${esc(m.reaction)}</div>`:''}<small>${new Date(m.ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}${m.fromMe?' • '+(m.status||'sent'):''}</small></div>`).join(''):'<div class="empty">Say hi 👋</div>';
+ box.scrollTop=box.scrollHeight}
+function sendChatText(text){const inp=$('chatInput');text=(text||(inp?inp.value:'')).trim();if(!text||!openChatId)return;if(inp)inp.value='';
+ const m={id:'m'+Date.now()+Math.random().toString(36).slice(2,6),fromMe:true,text,ts:Date.now(),status:presence[openChatId]?'sent':'queued'};
+ (msgs[openChatId]=msgs[openChatId]||[]).push(m);saveMsgs();renderChat();renderMessages();dispatchChat(openChatId,m)}
+function dispatchChat(id,m){const g=groups.find(x=>x.id===id);
+ const payload={type:g?'group-msg':'msg',from:myId,name:myName,to:id,group:g?g.name:'',members:g?g.members:[],msgId:m.id,text:m.text||'',img:m.img||'',audio:m.audio||'',file:m.file||'',ts:m.ts};
+ if(g)g.members.filter(x=>x!==myId).forEach(x=>sendTo(x,payload));else sendTo(id,payload)}
+function receiveChat(o){const id=o.type==='group-msg'?o.to:o.from;
+ if(o.type==='group-msg'&&!groups.some(g=>g.id===id)){groups.push({id,name:o.group||'Group',members:o.members||[o.from,myId]});LS.set('groups',groups)}
+ const list=msgs[id]=msgs[id]||[];if(list.some(m=>m.id===o.msgId)){sendTo(o.from,{type:'msg-ack',from:myId,msgId:o.msgId,to:id,ts:Date.now()});return}
+ list.push({id:o.msgId,fromMe:false,from:o.from,text:(o.type==='group-msg'?(o.name||o.from)+': ':'')+(o.text||''),img:o.img,audio:o.audio,file:o.file,ts:o.ts||Date.now()});
+ if(openChatId!==id){unread[id]=(unread[id]||0)+1;toast('💬 '+(o.name||o.from)+': '+(o.text||'attachment'))}
+ saveMsgs();renderMessages();renderChat();sendTo(o.from,{type:'msg-ack',from:myId,msgId:o.msgId,to:id,ts:Date.now()})}
+function markDelivered(o){const list=msgs[o.to]||[];const m=list.find(x=>x.id===o.msgId);if(m){m.status='delivered ✓';saveMsgs();renderChat()}}
+setInterval(()=>{Object.keys(msgs).forEach(id=>(msgs[id]||[]).filter(m=>m.fromMe&&m.status==='queued').forEach(m=>{dispatchChat(id,m);if(presence[id])m.status='sent'}));saveMsgs()},15000);
+let typingSent=0;function sendTyping(){if(!openChatId||Date.now()-typingSent<2500)return;typingSent=Date.now();
+ const g=groups.find(x=>x.id===openChatId);(g?g.members.filter(x=>x!==myId):[openChatId]).forEach(x=>sendTo(x,{type:'typing',from:myId,name:myName,to:openChatId,ts:Date.now()}))}
+function showTyping(o){const el=$('chatSub');if(el&&(openChatId===o.from||openChatId===o.to))el.textContent=(o.name||o.from)+' is typing…';setTimeout(renderMessages,3000)}
+function reactTo(mid){const e=prompt('Reaction emoji:','❤️');if(!e||!openChatId)return;
+ const m=(msgs[openChatId]||[]).find(x=>x.id===mid);if(m)m.reaction=e;saveMsgs();renderChat();
+ const g=groups.find(x=>x.id===openChatId);(g?g.members.filter(x=>x!==myId):[openChatId]).forEach(x=>sendTo(x,{type:'reaction',from:myId,to:openChatId,msgId:mid,reaction:e,ts:Date.now()}))}
+function receiveReaction(o){const m=(msgs[o.to]||[]).find(x=>x.id===o.msgId);if(m){m.reaction=o.reaction;saveMsgs();renderChat()}}
+function sendChatFile(input){const f=input.files&&input.files[0];if(!f||!openChatId)return;
+ if(f.size>1800000){toast('File too big for TechFace chat (max ~1.8MB) — share a link instead');return}
+ const r=new FileReader();r.onload=()=>{const isImg=f.type.startsWith('image/');
+  const m={id:'m'+Date.now(),fromMe:true,text:isImg?'':f.name,img:isImg?r.result:'',file:isImg?'':f.name,ts:Date.now(),status:'sent'};
+  (msgs[openChatId]=msgs[openChatId]||[]).push(m);saveMsgs();renderChat();dispatchChat(openChatId,m)};r.readAsDataURL(f);input.value=''}
+let voiceRec=null,voiceChunks=[];
+async function voiceMessage(){const b=$('voiceBtn');
+ if(voiceRec&&voiceRec.state==='recording'){voiceRec.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];voiceRec=new MediaRecorder(st);
+  voiceRec.ondataavailable=e=>voiceChunks.push(e.data);
+  voiceRec.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(b)b.textContent='🎤';
+   const blob=new Blob(voiceChunks,{type:voiceRec.mimeType||'audio/webm'});const r=new FileReader();
+   r.onload=()=>{const m={id:'m'+Date.now(),fromMe:true,text:'🎤 Voice message',audio:r.result,ts:Date.now(),status:'sent'};
+    (msgs[openChatId]=msgs[openChatId]||[]).push(m);saveMsgs();renderChat();dispatchChat(openChatId,m)};r.readAsDataURL(blob)};
+  voiceRec.start();if(b)b.textContent='⏹️';toast('Recording… tap 🎤 again to send')}catch(e){toast('Mic blocked for voice message')}}
+function newChatPrompt(){const id=cleanCode(prompt('Their TechFace ID:',''));if(id)openChat(id,convName(id))}
+function createGroup(){const name=prompt('Group name:','');if(!name)return;
+ const picks=contacts.filter(c=>c.tfid&&c.tfid!==myId&&c.tfid!=='HOTLINE');
+ sheet(`<h2>👥 ${esc(name)}</h2><p class="note">Pick people. Group messages go to everyone. Calls stay 1-to-1.</p>
+ ${picks.map((c,i)=>`<label class="row"><input type="checkbox" class="grpPick" value="${esc(c.tfid)}" style="width:22px;height:22px"><span class="grow">${esc(c.name)}<div class="sub">ID ${esc(c.tfid)}</div></span></label>`).join('')}
+ <button class="act green" onclick="finishGroup('${esc(name)}')">Create Group</button><button class="act gray" onclick="closeSheet()">Cancel</button>`)}
+function finishGroup(name){const members=[myId,...[...document.querySelectorAll('.grpPick:checked')].map(x=>x.value)];
+ if(members.length<2){toast('Pick at least one person');return}
+ const g={id:'GROUP'+randCode(),name,members};groups.push(g);LS.set('groups',groups);openChat(g.id,name);
+ members.filter(x=>x!==myId).forEach(x=>sendTo(x,{type:'group-msg',from:myId,name:myName,to:g.id,group:name,members,msgId:'m'+Date.now(),text:'👥 '+myName+' made group '+name,ts:Date.now()}))}
+function setMyStatus(){const v=prompt('My status / story text:',myStatus);if(v===null)return;myStatus=v.slice(0,120);LS.set('status',myStatus);
+ const el=$('myStatusSub');if(el)el.textContent=myStatus||'Tap to set status text';probeAllPresence();toast('Status set 💭')}
+function setFacePhoto(input){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{myFace=r.result;LS.set('face',myFace);probeAllPresence();toast('Face photo saved 🙂')};r.readAsDataURL(f);input.value=''}
+function showMyQR(){const link=roomUrl(myId);
+ sheet(`<h2>Invite People 🔗</h2><div class="codebig">${esc(myId)}</div>
+ <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(link)}" style="display:block;margin:12px auto;border-radius:14px;background:#fff;padding:8px" alt="QR">
+ <div class="field"><label>My call link</label><input readonly value="${link}" onclick="this.select()"></div>
+ <button class="act green" onclick="shareInvite()">↗️ Share Invite</button>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:?&body=${encodeURIComponent(inviteText())}">💬 Text Invite</a>
+ <button class="act" onclick="copyText('${link}')">📋 Copy Link</button>
+ <button class="act" onclick="scanQR()">📷 Scan Someone's QR</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>`)}
+async function scanQR(){if(!('BarcodeDetector' in window)){toast('QR scan not supported in this browser — type their ID instead');joinPrompt();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  sheet(`<h2>Scan QR 📷</h2><video id="qrVid" autoplay playsinline style="width:100%;border-radius:14px"></video><button class="act gray" onclick="closeSheet()">Cancel</button>`);
+  const v=$('qrVid');v.srcObject=st;const det=new BarcodeDetector({formats:['qr_code']});
+  const tick=async()=>{if(!document.body.contains(v)){st.getTracks().forEach(t=>t.stop());return}
+   try{const codes=await det.detect(v);if(codes.length){st.getTracks().forEach(t=>t.stop());
+    const raw=codes[0].rawValue;let id='';try{id=cleanCode(new URL(raw).searchParams.get('call')||raw)}catch(e){id=cleanCode(raw)}
+    if(id){contacts.push({name:id,code:id,tfid:id,phone:'',color:'blue'});LS.set('contacts',contacts);renderAll();toast('Added '+id);openChat(id,id);return}}}catch(e){}
+   setTimeout(tick,400)};tick()}catch(e){toast('Camera blocked for QR scan')}}
+/* TechMusic */
+const ARYA_SONGS=[{title:'Christmas - Bandari',artist:'Tech VR',url:'https://techvr0890.github.io/christmas-song-bandari.mp3'},
+ {title:'Christmas - Fully Persian',artist:'Tech VR',url:'https://techvr0890.github.io/christmas-song-fully-persian.mp3'},
+ {title:'Christmas - Persian Style',artist:'Tech VR',url:'https://techvr0890.github.io/christmas-song-persian-style.mp3'},
+ {title:'Christmas Song for the World',artist:'Tech VR',url:'https://techvr0890.github.io/christmas-song-for-the-world.mp3'},
+ {title:'Sunlight on the Floorboards',artist:'Tech VR',url:'',note:'Spotify single — search it above'}];
+function songRow(s,i,src){return `<div class="row songrow">${s.art?`<img src="${esc(s.art)}">`:`<span class="avatar green">🎵</span>`}
+ <button class="grow" style="text-align:left;font-size:16px;color:inherit" onclick="playSong(${i},'${src}')"><b>${esc(s.title)}</b><div class="sub">${esc(s.artist||'')}${s.note?' • '+esc(s.note):''}</div></button>
+ <button class="vidbtn" onclick="favSong(${i},'${src}')" title="Favorite">❤️</button>
+ <button class="vidbtn" onclick="queueSong(${i},'${src}')" title="Queue">➕</button>
+ <button class="vidbtn" onclick="shareSong(${i},'${src}')" title="Share">↗️</button></div>`}
+let searchSongs=[];
+function renderAryaSongs(){const a=$('aryaSongs');if(a)a.innerHTML=ARYA_SONGS.map((s,i)=>songRow(s,i,'arya')).join('');
+ const m=$('myMusic');if(m){const all=[...mySongs,...favorites];
+  m.innerHTML=(all.length?all.map((s,i)=>songRow(s,i,'mine')).join(''):'<div class="empty">No favorites/my songs yet — tap ❤️ on a song</div>')
+  +`<button class="row" onclick="playQueue()"><span class="grow" style="color:#007aff">▶️ Play Queue (${queue.length})</span></button>
+    <button class="row" onclick="newPlaylist()"><span class="grow" style="color:#007aff">＋ New Playlist (${playlists.length})</span></button>`}}
+function getSong(i,src){return src==='now'?nowSong:src==='arya'?ARYA_SONGS[i]:src==='search'?searchSongs[i]:[...mySongs,...favorites][i]}
+function playSong(i,src){const s=getSong(i,src);if(!s)return;nowSong=s;
+ if(s.url){const a=$('musicAudio');a.src=s.url;a.play().catch(()=>toast('Tap play ▶️'));$('musicStatus').textContent='▶️ '+s.title+' — '+s.artist}
+ else searchMusic(s.title+' '+s.artist)}
+async function searchMusic(q){q=(q||($('musicSearch')||{}).value||'').trim();if(!q){toast('Type a song');return}
+ $('musicResults').innerHTML='<div class="empty">Searching 🎵…</div>';
+ if(spotifyToken()){try{const r=await fetch('https://api.spotify.com/v1/search?type=track&limit=15&q='+encodeURIComponent(q),{headers:{Authorization:'Bearer '+spotifyToken()}});
+  const d=await r.json();searchSongs=(d.tracks.items||[]).map(t=>({title:t.name,artist:t.artists.map(a=>a.name).join(', '),url:t.preview_url||'',art:t.album.images[2]&&t.album.images[2].url,spotify:t.id}));
+  $('musicResults').innerHTML=searchSongs.map((s,i)=>songRow(s,i,'search')).join('')||'<div class="empty">No Spotify results</div>';return}catch(e){}}
+ try{const r=await fetch('https://itunes.apple.com/search?media=music&limit=20&term='+encodeURIComponent(q));const d=await r.json();
+  searchSongs=(d.results||[]).filter(x=>x.previewUrl).map(x=>({title:x.trackName,artist:x.artistName,url:x.previewUrl,art:x.artworkUrl100}));
+  $('musicResults').innerHTML=searchSongs.length?searchSongs.map((s,i)=>songRow(s,i,'search')).join(''):'<div class="empty">No previews found</div>';
+ }catch(e){$('musicResults').innerHTML='<div class="empty">Search failed — check internet</div>'}}
+function favSong(i,src){const s=getSong(i,src);if(s&&!favorites.some(x=>x.title===s.title&&x.url===s.url)){favorites.push(s);LS.set('favSongs',favorites);renderAryaSongs();toast('❤️ Favorited '+s.title)}}
+function queueSong(i,src){const s=getSong(i,src);if(s){queue.push(s);LS.set('queue',queue);renderAryaSongs();toast('➕ Queued '+s.title)}}
+function playQueue(){if(!queue.length){toast('Queue empty');return}const s=queue.shift();LS.set('queue',queue);nowSong=s;
+ const a=$('musicAudio');a.src=s.url;a.play().catch(()=>{});a.onended=()=>playQueue();renderAryaSongs()}
+function newPlaylist(){const n=prompt('Playlist name:','');if(!n)return;playlists.push({name:n,songs:nowSong?[nowSong]:[]});LS.set('playlists',playlists);renderAryaSongs();toast('Playlist '+n+' 🎵')}
+function addSongUrl(){const u=prompt('Paste song URL (YouTube / Spotify / Apple Music / SoundCloud / MP3):','');if(!u)return;
+ const s={title:'My Song',artist:'Link',url:u};mySongs.push(s);LS.set('mySongs',mySongs);renderAryaSongs();embedSongUrl(u)}
+function embedSongUrl(u){const box=$('spotifyEmbed');let html='';
+ const yt=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/),sp=u.match(/spotify\.com\/(track|album|playlist)\/([\w]+)/);
+ if(yt)html=`<iframe width="100%" height="220" src="https://www.youtube.com/embed/${yt[1]}" allow="autoplay;encrypted-media" allowfullscreen style="border:0;border-radius:14px"></iframe>`;
+ else if(sp)html=`<iframe width="100%" height="180" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" allow="encrypted-media" style="border:0;border-radius:14px"></iframe>`;
+ else if(/music\.apple\.com/.test(u))html=`<iframe width="100%" height="180" src="${esc(u.replace('music.apple.com','embed.music.apple.com'))}" allow="encrypted-media" style="border:0;border-radius:14px"></iframe>`;
+ else if(/soundcloud\.com/.test(u))html=`<iframe width="100%" height="180" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}" style="border:0;border-radius:14px"></iframe>`;
+ else if(/\.mp3($|\?)/i.test(u)){$('musicAudio').src=u;$('musicAudio').play().catch(()=>{});return}
+ else{window.open(u,'_blank');return}
+ box.innerHTML=html;toast('Song loaded 🎵')}
+function uploadMp3(input){const f=input.files&&input.files[0];if(!f)return;const url=URL.createObjectURL(f);
+ nowSong={title:f.name,artist:'My upload',url};const a=$('musicAudio');a.src=url;a.play().catch(()=>{});
+ $('musicStatus').textContent='▶️ '+f.name+' (this phone only)';input.value='';toast('MP3 playing 🎵')}
+function musicConnect(app){const q=encodeURIComponent(($('musicSearch')||{}).value||'Tech VR');
+ if(app==='spotify'){spotifyConnect();return}
+ const urls={apple:'https://music.apple.com/us/search?term='+q,youtube:'https://music.youtube.com/search?q='+q,soundcloud:'https://soundcloud.com/search?q='+q};
+ window.open(urls[app],'_blank');toast('Opened '+app+' — paste a song link back with Add Song by URL 🎵')}
+function shareSong(i,src){const s=getSong(i,src);if(!s)return;nowSong=s;
+ const target=callPeer||openChatId;
+ if(target&&!String(target).startsWith('GROUP')){sendTo(target,{type:'music-sync',from:myId,name:myName,title:s.title,artist:s.artist,url:s.url,at:Date.now()+1500,ts:Date.now()});
+  toast('🎵 Playing together with '+convName(target));setTimeout(()=>playSong(i,src),1500);return}
+ const text='🎵 '+s.title+' — '+s.artist+' '+(s.url||'');
+ if(navigator.share)navigator.share({title:s.title,text}).catch(()=>{});else copyText(text)}
+function shareSongToChat(){if(!nowSong){toast('Play/search a song in TechMusic first 🎵');go('music');return}
+ if(openChatId){sendChatText('🎵 '+nowSong.title+' — '+nowSong.artist+' '+(nowSong.url||''));shareSong(0,'now')}}
+function playSharedSong(o){toast('🎵 '+(o.name||o.from)+' shared: '+o.title);
+ const delay=Math.max(0,(o.at||Date.now())-Date.now());
+ setTimeout(()=>{if(o.url){const a=$('musicAudio');a.src=o.url;a.play().catch(()=>toast('Tap ▶️ in TechMusic to hear the shared song'))}},delay)}
+/* Spotify PKCE (own Client ID, no secret) */
+function saveSpotifyClient(){LS.set('spotifyClient',$('spotifyClientId').value.trim());toast('Spotify Client ID saved')}
+function spotifyToken(){const t=sessionStorage.getItem('tfSpotifyToken'),e=+sessionStorage.getItem('tfSpotifyExp')||0;return t&&Date.now()<e?t:''}
+async function spotifyConnect(){if(spotifyToken()){toast('Spotify connected 🟢 Search in TechMusic');return}
+ const cid=LS.get('spotifyClient','')||(($('spotifyClientId')||{}).value||'').trim();
+ if(!cid){sheet(`<h2>Connect Spotify 🟢</h2><p class="note">Full Spotify needs <b>your</b> Spotify login + Premium. One-time free setup:<br>1. developer.spotify.com → Create app<br>2. Redirect URI: <b>${location.origin+location.pathname}</b><br>3. Copy Client ID, paste in Settings → Spotify Client ID<br>4. Tap Connect Spotify again and log in.</p>
+ <button class="act green" onclick="window.open('https://developer.spotify.com/dashboard','_blank')">Open Spotify Developer</button>
+ <button class="act" onclick="window.open('https://open.spotify.com/search/'+encodeURIComponent(($('musicSearch')||{}).value||'Tech VR'),'_blank')">Just Open Spotify Search</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>`);return}
+ const verifier=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now();
+ sessionStorage.setItem('tfSpotifyVerifier',verifier);
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+ const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ location.href='https://accounts.spotify.com/authorize?response_type=code&client_id='+encodeURIComponent(cid)
+  +'&scope='+encodeURIComponent('streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state')
+  +'&redirect_uri='+encodeURIComponent(location.origin+location.pathname)+'&code_challenge_method=S256&code_challenge='+challenge}
+async function spotifyCallback(){const code=new URLSearchParams(location.search).get('code');if(!code)return;
+ const cid=LS.get('spotifyClient',''),verifier=sessionStorage.getItem('tfSpotifyVerifier');if(!cid||!verifier)return;
+ try{const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:location.origin+location.pathname,client_id:cid,code_verifier:verifier})});
+  const d=await r.json();if(d.access_token){sessionStorage.setItem('tfSpotifyToken',d.access_token);
+   sessionStorage.setItem('tfSpotifyExp',Date.now()+(d.expires_in-60)*1000);toast('Spotify connected 🟢');
+   const el=$('spotifyStatus');if(el)el.textContent='Connected ✓ — search plays Spotify previews/embeds'}
+ }catch(e){}
+ history.replaceState({},'',location.pathname)}
+/* Bluetooth / audio output */
+async function bluetoothAudio(){let name='';
+ try{if(navigator.bluetooth&&navigator.bluetooth.requestDevice){
+  const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});
+  name=dev.name||'Bluetooth device';toast('🎧 '+name+' picked — set it as audio output below if asked');
+ }}catch(e){if(e&&e.name!=='NotFoundError')toast('Bluetooth picker cancelled/unavailable')}
+ let outs=[];try{const devs=await navigator.mediaDevices.enumerateDevices();outs=devs.filter(d=>d.kind==='audiooutput')}catch(e){}
+ sheet(`<h2>🎧 Bluetooth / Audio Output</h2>
+ ${name?`<p class="note">Picked: <b>${esc(name)}</b></p>`:''}
+ ${outs.length?outs.map((d,i)=>`<button class="act" onclick="setAudioOut('${esc(d.deviceId)}','${esc(d.label||'Speaker '+(i+1))}')">${esc(d.label||'Audio output '+(i+1))}</button>`).join('')
+ :'<p class="note">No audio outputs listed by this browser.</p>'}
+ <p class="note">iPhone/AirPods: connect in iOS Settings → Bluetooth, then swipe down → AirPlay/audio and pick your AirPods. Safari does not let websites switch AirPods directly. Android/Chrome: pick output above.</p>
+ <button class="act gray" onclick="closeSheet()">Done</button>`);
+ const el=$('btStatus');if(el&&name)el.textContent='🎧 '+name}
+async function setAudioOut(id,label){try{for(const el of[$('remoteVid'),$('musicAudio')])if(el&&el.setSinkId)await el.setSinkId(id);
+ toast('Audio → '+label+' 🎧');const el=$('btStatus');if(el)el.textContent='🎧 '+label}catch(e){toast('Could not switch output here')}closeSheet()}
+/* In-call extras */
+function inCallChat(){if(callPeer)openChat(callPeer,current?current.name:callPeer);else toast('No one in call')}
+const FILTERS=[['Normal','none'],['Beauty','brightness(1.12) contrast(1.05) saturate(1.25)'],['B&W','grayscale(1)'],['Warm','sepia(.45) saturate(1.4)'],['Cool','hue-rotate(25deg) saturate(1.2)'],['Neon','saturate(2.2) contrast(1.25) hue-rotate(-20deg)'],['Mirror','none']];
+function cycleFilter(){filterIdx=(filterIdx+1)%FILTERS.length;const[name,f]=FILTERS[filterIdx];
+ $('remoteVid').style.filter=f;$('localVid').style.filter=f;
+ $('localVid').style.transform=(name==='Mirror'?'scaleX(-1) ':'')+'rotate('+videoRot+'deg)';toast('✨ Filter: '+name)}
+function rotateVideo(){videoRot=(videoRot+90)%360;$('localVid').style.transform='rotate('+videoRot+'deg)';
+ $('remoteVid').style.transform='rotate('+videoRot+'deg)';toast('🔃 Rotated '+videoRot+'° — tap 📹 flip for front/back')}
+async function shareScreen(){if(screenStream){stopShare();return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Screen share not supported in this browser (iPhone Safari limits it)');return}
+ try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});const t=screenStream.getVideoTracks()[0];
+  t.onended=stopShare;
+  if(pc){const snd=pc.getSenders().find(x=>x.track&&x.track.kind==='video');
+   if(snd)await snd.replaceTrack(t);else{pc.addTrack(t,screenStream);await renegotiate()}}
+  $('localVid').srcObject=screenStream;$('localVid').style.display='block';toast('🖥️ Sharing screen — tap again to stop');
+ }catch(e){toast('Screen share cancelled/blocked')}}
+async function stopShare(){if(screenStream){screenStream.getTracks().forEach(t=>t.stop());screenStream=null}
+ if(localStream){$('localVid').srcObject=localStream;const vt=localStream.getVideoTracks()[0];
+  if(pc&&vt){const snd=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(snd)await snd.replaceTrack(vt)}}
+ toast('Screen share stopped')}
+function screenshotCall(){try{const v=$('remoteVid'),c=document.createElement('canvas');
+ c.width=v.videoWidth||720;c.height=v.videoHeight||1280;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='techface-screenshot.png';a.click();toast('📸 Screenshot saved')}
+ catch(e){toast('Screenshot failed — no video yet')}}
+function toggleRecord(){if(recorder&&recorder.state==='recording'){recorder.stop();return}
+ const stream=remoteStream&&remoteStream.getTracks().length?remoteStream:localStream;
+ if(!stream||!window.MediaRecorder){toast('Record not supported / no call video');return}
+ recChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>recChunks.push(e.data);
+ recorder.onstop=()=>{const blob=new Blob(recChunks,{type:recorder.mimeType||'video/webm'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='techface-call.webm';a.click();
+  $('recBtn').textContent='⏺️';toast('⏺️ Recording saved')};
+ recorder.start();$('recBtn').textContent='⏹️';toast('⏺️ Recording… tap again to save')}
+
+async function runSelfTest(){const out=[];const ok=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
+ const origGUM=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
+ try{if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('blocked'))}catch(e){}
+ localStream=null;mediaPromise=null;
+ await ringId(myId==='EMMANUEL'?'TECHVR0890':'EMMANUEL','Emmanuel',false);
+ ok('ring sent without camera',!!outgoing&&document.getElementById('outgoing').classList.contains('on'));
+ await new Promise(r=>setTimeout(r,300));
+ ok('no-media stream fallback',!!localStream&&localStream.getTracks().length===0);
+ cancelOutgoing();localStream=null;mediaPromise=null;
+ showIncoming({from:'EMMANUEL',name:'Emmanuel',room:'RTEST123',audio:false,ts:Date.now()});
+ const acc=await acceptIncoming();
+ ok('accept without camera (no decline)',acc===true&&callId==='RTEST123'&&document.getElementById('call').classList.contains('on'));
+ endCall(false);localStream=null;mediaPromise=null;
+ // v3.3 call waiting harness: simulate on-call, waiting caller, decline keeps call; accept&end answers
+ showCallUI('Emmanuel',false,'Connected');callPeer='EMMANUEL';callId='RCURRENT';current.answered=true;
+ handleRing({from:'MOM',name:'Mom',room:'RWAIT1',audio:false,ts:Date.now()});
+ ok('call waiting shows (no busy/decline)',!!waiting&&waiting.room==='RWAIT1'&&document.getElementById('callWaiting').classList.contains('on')&&callId==='RCURRENT');
+ ok('decline waiting keeps current call',declineWaiting()===true&&!waiting&&callId==='RCURRENT'&&document.getElementById('call').classList.contains('on'));
+ handleRing({from:'DAD',name:'Dad',room:'RWAIT2',audio:false,ts:Date.now()});
+ const accW=await acceptWaiting();
+ ok('accept&end answers waiting',accW===true&&callId==='RWAIT2'&&callPeer==='DAD'&&!waiting);
+ endCall(false);localStream=null;mediaPromise=null;
+ await ringId(myId==='EMMANUEL'?'TECHVR0890':'EMMANUEL','Emmanuel',false);
+ ok('outgoing ringing face UI',document.getElementById('outgoing').classList.contains('on')&&/FaceTime video/.test(document.getElementById('outSub').textContent)&&!!document.getElementById('outSelfPiP'));
+ cancelOutgoing();localStream=null;mediaPromise=null;
+ showCallUI('Emmanuel',false,'Connected');callPeer='EMMANUEL';callId='RPIP';current.answered=true;
+ minimizeCall();ok('minimize to PiP',document.getElementById('call').classList.contains('minimized'));
+ expandCall();ok('expand PiP',!document.getElementById('call').classList.contains('minimized'));
+ ok('in-call controls',!!document.getElementById('speakerBtn')&&typeof addToCall==='function'&&typeof toggleSpeaker==='function'&&typeof flipCam==='function');
+ endCall(false);localStream=null;mediaPromise=null;
+ openChat('EMMANUEL','Emmanuel');sendChatText('test hi');
+ ok('chat stored+queued/sent',(msgs['EMMANUEL']||[]).some(m=>m.text==='test hi'));
+ ok('music library',ARYA_SONGS.length>=5);ok('filters',FILTERS.length>=7);
+ ok('presence probe fn',typeof probePresence==='function');
+ try{if(navigator.mediaDevices&&origGUM)navigator.mediaDevices.getUserMedia=origGUM}catch(e){}
+ const pre=document.createElement('pre');pre.id='testResults';pre.textContent=out.join('\n');
+ pre.style.cssText='position:fixed;inset:0;background:#fff;color:#000;z-index:999;padding:30px;font-size:20px;white-space:pre-wrap';
+ document.body.appendChild(pre);return out}
+
+spotifyCallback();registerCallSW();connectRing();updateNotifUI();document.addEventListener('click',function once(){document.removeEventListener('click',once);if(notifState()==='default')enableNotifications()});
+
+renderAll();autoSelfPreview();
+// Deep link: ?call=ID rings that person directly (no login, no meeting)
+const _qs=new URLSearchParams(location.search);
+const callParam=_qs.get('call')||_qs.get('room');
+if(_qs.get('view'))go(_qs.get('view'));
+if(_qs.get('test'))setTimeout(runSelfTest,800);
+if(_qs.get('demo'))setTimeout(()=>{const d=_qs.get('demo');
+ const cv=document.createElement('canvas');cv.width=540;cv.height=960;const cx=cv.getContext('2d');
+ const grad=cx.createLinearGradient(0,0,0,960);grad.addColorStop(0,'#64d2ff');grad.addColorStop(1,'#5e5ce6');cx.fillStyle=grad;cx.fillRect(0,0,540,960);
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(270,380,120,0,7);cx.fill();cx.fillStyle='#111';cx.font='bold 90px sans-serif';cx.textAlign='center';cx.fillText('🙂',270,415);
+ cx.fillStyle='rgba(255,255,255,.92)';cx.font='bold 44px sans-serif';cx.fillText('YOUR FACE',270,620);
+ const drawDemo=()=>{cx.fillStyle=grad;cx.fillRect(0,0,540,960);cx.fillStyle='#fff';cx.beginPath();cx.arc(270,380,120,0,7);cx.fill();cx.font='90px sans-serif';cx.textAlign='center';cx.fillText('🙂',270,415);cx.fillStyle='rgba(255,255,255,.95)';cx.font='bold 44px sans-serif';cx.fillText('YOUR FACE',270,620)};drawDemo();setInterval(drawDemo,200);try{localStream=cv.captureStream(10)}catch(e){}
+ if(d==='outgoing'){outgoing={id:'EMMANUEL',name:'Emmanuel',audio:false,room:'RDEMO',t:Date.now()};
+  setBigAvatar('outAvatar','Emmanuel');$('outName').textContent='Emmanuel';
+  $('outSub').textContent='FaceTime video… Ringing Emmanuel • ID EMMANUEL';
+  $('outgoing').classList.add('on');watchRingSelf('out')}
+ else if(d==='incoming'){showIncoming({from:'EMMANUEL',name:'Emmanuel',room:'RDEMO',audio:false,ts:Date.now()});attachRingSelf('in')}
+ else if(d==='waiting'||d==='minimized'){callPeer='EMMANUEL';callId='RDEMO';showCallUI('Emmanuel',false,'Video • 2:34');
+  $('remoteVid').srcObject=localStream;$('remoteVid').style.display='block';$('remoteVid').play().catch(()=>{});$('localVid').srcObject=localStream;$('localVid').style.display='block';$('callAvatar').style.display='none';
+  if(d==='waiting')showCallWaiting({from:'MOM',name:'Mom',room:'RWAIT',audio:false,ts:Date.now()});
+  else{go('messages');minimizeCall()}}
+},700);
+if(_qs.get('chat'))setTimeout(()=>openChat(cleanCode(_qs.get('chat')),convName(cleanCode(_qs.get('chat')))),400);
+if(callParam){const cid=cleanCode(callParam);
+ const _cname=(contacts.find(c=>c.tfid===cid)||{}).name||cid;
+ if(cid&&_qs.get('invite')){ // invite recipient: join as guest so the ring can reach the host ID
+  myId='GUEST'+randCode();myName=(_qs.get('name')||'Guest').slice(0,40);renderAll();
+  conns.forEach(c=>{try{c.ws.close()}catch(e){}});connectRing();
+  toast('Joining TechFace call with '+_cname+' 📹');setTimeout(()=>ringId(cid,_cname,false),1600);
+ }else if(cid&&cid!==myId)setTimeout(()=>ringId(cid,_cname,false),900)}
+</script><script>
+/* TechFace v3.4 Study/Watch/Games/Sports/Import */
+function syncSend(kind,data){if(callPeer)sendTo(callPeer,{type:'tf-sync',kind,data,from:myId,ts:Date.now()})}
+function handleSync(o){const k=o.kind,d=o.data;
+ if(k==='notes')$('studyNotes').value=d;
+ else if(k==='ask'){$('studyQA').innerHTML+='<p>❓ <b>'+esc(o.from)+':</b> '+esc(d)+'</p>';toast('Study question ❓')}
+ else if(k==='flash'){flashIdx=d.i;flashFlip=d.f;renderFlash()}
+ else if(k==='quiz'){quiz=d;renderQuiz()}
+ else if(k==='quizScore'){$('quizScore').textContent='Partner score: '+d}
+ else if(k==='wb'){wbDraw(d.x1,d.y1,d.x2,d.y2,d.c,false)}
+ else if(k==='wbClear')wbClear(false);
+ else if(k==='yt'){ytLoadId(d.id,false);setTimeout(()=>ytCmd(d.act,d.t),800)}
+ else if(k==='game'){gameState=d;renderGame()}
+ else if(k==='studyJoin'){toast(o.from+' joined Study Room 📚');$('studyStatus').textContent='Studying with '+o.from}
+}
+function openStudy(){if(callPeer||current)minimizeCall();go('study');joinStudy()}
+function joinStudy(){$('studyStatus').textContent=callPeer?('Studying with '+callPeer+' 📚'):'Solo study — call a friend, then tap 📚';syncSend('studyJoin',1)}
+let focusOn=false;function toggleFocus(){focusOn=!focusOn;document.body.classList.toggle('focusMode',focusOn);$('focusBtn').textContent=focusOn?'🎯 Focus ON (alerts muted)':'🎯 Focus Mode';toast(focusOn?'Focus mode ON 🎯':'Focus off')}
+const FLASH={Math:[['7 × 8 = ?','56'],['√144 = ?','12'],['15% of 200 = ?','30'],['3² + 4² = ?','25']],Science:[['H₂O is…','Water'],['Planet closest to Sun?','Mercury'],['Powerhouse of cell?','Mitochondria'],['Speed of light?','~300,000 km/s']],English:[['Synonym of happy?','Joyful'],['Past tense of run?','Ran'],['Noun = ?','Person, place or thing'],['Antonym of brave?','Cowardly']],History:[['First US President?','George Washington'],['WW2 ended?','1945'],['Ancient Egypt river?','Nile'],['Moon landing year?','1969']]};
+let flashIdx=0,flashFlip=false;
+function studySetSubject(){flashIdx=0;flashFlip=false;renderFlash()}
+function renderFlash(){const c=FLASH[$('studySubject').value][flashIdx%4];$('flashCard').textContent=flashFlip?c[1]:c[0]}
+function flipFlash(){flashFlip=!flashFlip;renderFlash();syncSend('flash',{i:flashIdx,f:flashFlip})}
+function nextFlash(sync){flashIdx++;flashFlip=false;renderFlash();if(sync)syncSend('flash',{i:flashIdx,f:false})}
+let quiz=null;
+function genQuiz(){const subj=$('studySubject').value;let qs=[];
+ if(subj==='Math'){for(let i=0;i<5;i++){const a=3+Math.floor(Math.random()*40),b=2+Math.floor(Math.random()*12),op=['+','−','×'][i%3];const ans=op==='+'?a+b:op==='−'?a-b:a*b;qs.push({q:a+' '+op+' '+b+' = ?',opts:shuffle([ans,ans+2,ans-3,ans+10]),ans})}}
+ else qs=FLASH[subj].map(c=>({q:c[0],opts:shuffle([c[1],...FLASH[subj].filter(x=>x[1]!==c[1]).map(x=>x[1]).slice(0,3)]),ans:c[1]}));
+ return {qs,i:0,score:0,subj}}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function startQuiz(sync){quiz=genQuiz();renderQuiz();if(sync)syncSend('quiz',quiz)}
+function renderQuiz(){if(!quiz)return;const q=quiz.qs[quiz.i];
+ if(!q){$('quizBox').innerHTML='<h3>Done! Score '+quiz.score+'/'+quiz.qs.length+' 🎉</h3>';syncSend('quizScore',quiz.score+'/'+quiz.qs.length);return}
+ $('quizBox').innerHTML='<b>'+esc(quiz.subj)+' Q'+(quiz.i+1)+'/'+quiz.qs.length+'</b><h3>'+esc(q.q)+'</h3>'+q.opts.map(o=>'<button class="quizopt" onclick="answerQuiz(this.dataset.v)" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')}
+function answerQuiz(v){const q=quiz.qs[quiz.i];if(String(v)===String(q.ans)){quiz.score++;toast('✅ Correct!')}else toast('❌ Answer: '+q.ans);quiz.i++;renderQuiz();syncSend('quiz',quiz)}
+let pomoTimer=null;function pomo(min){pomoStop();let s=min*60;const tick=()=>{$('pomoTime').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s--<=0){pomoStop();toast('🍅 Timer done!');try{dingTone(880,0,.4,.08)}catch(e){}}};tick();pomoTimer=setInterval(tick,1000)}
+function pomoStop(){clearInterval(pomoTimer)}
+function askStudy(){const q=$('studyQ').value.trim();if(!q)return;$('studyQA').innerHTML+='<p>❓ <b>Me:</b> '+esc(q)+'</p>';syncSend('ask',q);$('studyQ').value=''}
+let wbLast=null;function wbPos(e){const r=$('wb').getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*600/r.width,y:(t.clientY-r.top)*400/r.height}}
+function wbDraw(x1,y1,x2,y2,c,sync){const x=$('wb').getContext('2d');x.strokeStyle=c;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();if(sync)syncSend('wb',{x1,y1,x2,y2,c})}
+function wbClear(sync){$('wb').getContext('2d').clearRect(0,0,600,400);if(sync)syncSend('wbClear',1)}
+document.addEventListener('DOMContentLoaded',()=>{const wb=$('wb');if(!wb)return;
+ const down=e=>{wbLast=wbPos(e)};const move=e=>{if(!wbLast)return;const p=wbPos(e);wbDraw(wbLast.x,wbLast.y,p.x,p.y,$('wbColor').value,true);wbLast=p;e.preventDefault()};
+ wb.addEventListener('pointerdown',down);wb.addEventListener('pointermove',move);wb.addEventListener('pointerup',()=>wbLast=null);renderFlash()});
+/* Watch Together native YouTube */
+let ytId='';
+function ytExtract(s){const m=String(s).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(s.trim())?s.trim():'')}
+function ytLoadId(id,sync){if(!id)return;ytId=id;$('ytFrame').src='https://www.youtube-nocookie.com/embed/'+id+'?enablejsapi=1&rel=0&playsinline=1';if(sync)syncSend('yt',{id,act:'load'})}
+function ytLoad(sync){const v=$('ytInput').value.trim();const id=ytExtract(v);if(id)ytLoadId(id,sync);else ytSearch()}
+function ytSearch(){const q=encodeURIComponent($('ytInput').value.trim()||'basketball highlights');$('ytFrame').src='https://www.youtube-nocookie.com/embed?listType=search&list='+q+'&rel=0';toast('YouTube search in app ▶️')}
+function ytCmd(act,t){const f=$('ytFrame');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:act==='play'?'playVideo':act==='pause'?'pauseVideo':'seekTo',args:act==='seek'?[+t,true]:[]}),'*')}catch(e){}}
+function ytSync(act,t){ytCmd(act,t);syncSend('yt',{id:ytId,act,t})}
+function openWatch(){if(callPeer||current)minimizeCall();go('watch')}
+/* Sports official only */
+function sport(kind){const box=$('sportBox');
+ const yt={basketball:'NBA highlights',football:'NFL highlights',soccer:'soccer highlights',mma:'UFC highlights',wrestling:'WWE highlights'};
+ if(kind==='scores'){box.innerHTML='<p>📊 Official scores:</p><button class="tfbtn blue" onclick="window.open(\'https://www.espn.com/scores\',\'_blank\')">ESPN Scores</button><button class="tfbtn" onclick="window.open(\'https://www.nba.com/games\',\'_blank\')">NBA Games</button>';return}
+ go('watch');$('ytInput').value=yt[kind];ytSearch();toast('Watching '+kind+' in app 🏀 — official YouTube embeds only');
+ box.innerHTML='<button class="tfbtn blue" onclick="window.open(\'https://www.espn.com/\',\'_blank\')">ESPN Official</button>'+(kind==='basketball'?'<button class="tfbtn" onclick="window.open(\'https://www.nba.com/\',\'_blank\')">NBA Official</button>':'')}
+/* Games */
+let gameState=null;
+function openGames(){if(callPeer||current)minimizeCall();go('games')}
+function gameQuiz(mode){quiz=genQuiz();gameState={game:mode,score:0,i:0};$('gameBox').innerHTML='<h3>'+(mode==='battle'?'🏆 Quiz Battle':'🏁 Quiz Race')+'</h3><div id="gq"></div>';renderGameQuiz()}
+function renderGameQuiz(){const q=quiz.qs[quiz.i];if(!q){$('gq').innerHTML='<h3>Finished! '+quiz.score+'/'+quiz.qs.length+' 🎉</h3>';syncSend('game',{game:'quizDone',score:quiz.score});return}
+ $('gq').innerHTML='<b>Q'+(quiz.i+1)+'</b><h3>'+esc(q.q)+'</h3>'+q.opts.map(o=>'<button class="quizopt" onclick="gameAnswer(this.dataset.v)" data-v="'+esc(o)+'">'+esc(o)+'</button>').join('')}
+function gameAnswer(v){if(String(v)===String(quiz.qs[quiz.i].ans))quiz.score++;quiz.i++;renderGameQuiz();syncSend('game',{game:'quizScore',score:quiz.score,i:quiz.i})}
+function startTTT(){gameState={game:'ttt',board:Array(9).fill(''),turn:'X'};renderGame();syncSend('game',gameState)}
+function startC4(){gameState={game:'c4',board:Array(42).fill(''),turn:'🔴'};renderGame();syncSend('game',gameState)}
+function startChess(){gameState={game:'chess',board:'♜♞♝♛♚♝♞♜♟♟♟♟♟♟♟♟                                ♙♙♙♙♙♙♙♙♖♘♗♕♔♗♘♖'.split(''),sel:-1};renderGame();syncSend('game',gameState)}
+function renderGame(){const g=gameState;if(!g)return;
+ if(g.game==='ttt'){$('gameBox').innerHTML='<h3>❌ TicTacToe — turn '+g.turn+'</h3><div class="ttt">'+g.board.map((c,i)=>'<button onclick="tttMove('+i+')">'+c+'</button>').join('')+'</div>'}
+ else if(g.game==='c4'){$('gameBox').innerHTML='<h3>🔴 Connect 4 — turn '+g.turn+'</h3><div class="c4">'+g.board.map((c,i)=>'<button onclick="c4Move('+(i%7)+')">'+(c||'⚪')+'</button>').join('')+'</div>'}
+ else if(g.game==='chess'){$('gameBox').innerHTML='<h3>♟️ Mini Chess — tap piece, tap square</h3><div class="c4" style="grid-template-columns:repeat(8,1fr)">'+g.board.map((c,i)=>'<button style="border-radius:8px;background:'+(g.sel===i?'#ffd60a':((Math.floor(i/8)+i)%2?'#b58863':'#f0d9b5'))+'" onclick="chessMove('+i+')">'+(c===' '?'':c)+'</button>').join('')+'</div>'}
+ else if(g.game==='quizScore')toast('Partner quiz score '+g.score);
+ else if(g.game==='quizDone')toast('Partner finished quiz: '+g.score)}
+function tttWin(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const l of L)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];return b.every(x=>x)?'Draw':''}
+function tttMove(i){const g=gameState;if(g.board[i]||tttWin(g.board))return;g.board[i]=g.turn;g.turn=g.turn==='X'?'O':'X';renderGame();syncSend('game',g);
+ const w=tttWin(g.board);if(w){toast(w==='Draw'?'Draw!':w+' wins 🎉');return}
+ if(!callPeer&&g.turn==='O')setTimeout(()=>{const e=g.board.map((c,j)=>c?'':j).filter(x=>x!=='');if(e.length)tttMove(e[Math.floor(Math.random()*e.length)])},500)}
+function c4Move(col){const g=gameState;for(let r=5;r>=0;r--){const i=r*7+col;if(!g.board[i]){g.board[i]=g.turn;g.turn=g.turn==='🔴'?'🟡':'🔴';renderGame();syncSend('game',g);return}}}
+function chessMove(i){const g=gameState;if(g.sel<0){if(g.board[i]!==' ')g.sel=i}else{g.board[i]=g.board[g.sel];g.board[g.sel]=' ';g.sel=-1;syncSend('game',g)}renderGame()}
+/* Canvas golf + racing */
+let anim=null;
+function showCanvas(){$('gameCanvas').style.display='block'}
+function startGolf(){showCanvas();let bx=60,by=340,vx=0,vy=0,strokes=0;const cv=$('gameCanvas'),x=cv.getContext('2d');
+ $('gameBox').innerHTML='<h3>⛳ Mini Golf Orbit — drag back & release to shoot. Strokes: <span id="strokes">0</span></h3>';
+ let drag=null;cv.onpointerdown=e=>drag={x:e.offsetX,y:e.offsetY};cv.onpointerup=e=>{if(!drag)return;vx=(drag.x-e.offsetX)/8;vy=(drag.y-e.offsetY)/8;strokes++;$('strokes').textContent=strokes;drag=null};
+ cancelAnimationFrame(anim);const loop=()=>{bx+=vx;by+=vy;vx*=.98;vy*=.98;if(bx<15||bx>585)vx*=-1;if(by<15||by>385)vy*=-1;
+  x.fillStyle='#34c759';x.fillRect(0,0,600,400);x.fillStyle='#000';x.beginPath();x.arc(520,80,16,0,7);x.fill();x.fillStyle='#ff3b30';x.fillRect(518,20,4,60);
+  x.fillStyle='#fff';x.beginPath();x.arc(bx,by,12,0,7);x.fill();
+  if(Math.hypot(bx-520,by-80)<18){x.fillStyle='#000';x.font='bold 36px sans-serif';x.fillText('HOLE IN '+strokes+'! 🎉',150,200);syncSend('game',{game:'golf',score:strokes});return}
+  anim=requestAnimationFrame(loop)};loop()}
+function startRace(){showCanvas();let px=300,speed=0,dist=0,obs=[];const cv=$('gameCanvas'),x=cv.getContext('2d');
+ $('gameBox').innerHTML='<h3>🏎️ Drive Racing — ◀ ▶ steer, hold GAS. Distance <span id="dist">0</span>m</h3>';
+ $('gameControls').innerHTML='<button class="tfbtn blue" onpointerdown="window._steer=-6" onpointerup="window._steer=0">◀</button><button class="tfbtn" onpointerdown="window._gas=1" onpointerup="window._gas=0">GAS 🏎️</button><button class="tfbtn blue" onpointerdown="window._steer=6" onpointerup="window._steer=0">▶</button>';
+ cancelAnimationFrame(anim);const loop=()=>{speed=Math.max(0,Math.min(10,speed+(window._gas?.2:-.1)));px+=window._steer||0;px=Math.max(130,Math.min(470,px));dist+=speed/10;$('dist').textContent=Math.floor(dist);
+  if(Math.random()<.02)obs.push({x:150+Math.random()*300,y:-40});obs.forEach(o=>o.y+=speed+2);obs=obs.filter(o=>o.y<440);
+  x.fillStyle='#555';x.fillRect(100,0,400,400);x.fillStyle='#fff';for(let y=0;y<400;y+=40)x.fillRect(295,y+(dist*10%40),10,22);
+  obs.forEach(o=>{x.fillStyle='#007aff';x.fillRect(o.x,o.y,44,70)});x.fillStyle='#ff3b30';x.fillRect(px-22,300,44,70);
+  if(obs.some(o=>Math.abs(o.x-px)<42&&Math.abs(o.y-300)<66)){x.fillStyle='#000';x.font='bold 34px sans-serif';x.fillText('CRASH! '+Math.floor(dist)+'m',170,200);syncSend('game',{game:'race',score:Math.floor(dist)});return}
+  anim=requestAnimationFrame(loop)};loop()}
+/* Import Contacts: native permission, no VCF */
+async function importContacts(){toast('Importing contacts 📇 Allow permission…');
+ if(window.AndroidShare&&AndroidShare.requestContacts){AndroidShare.requestContacts();return}
+ return loadPhoneContacts(true)}
+const _origSetPhone=setPhoneContacts;
+setPhoneContacts=function(list){_origSetPhone(list);const h=$('phoneContactsHead');if(h){h.textContent='From This Phone ('+phoneContacts.length+' contacts 📇)';h.style.display='block'}
+ if(phoneContacts.length)toast(phoneContacts.length+' contacts imported 📇 Search, call, text or message them');go('contacts')};
+window.onPhoneContacts=function(json){try{setPhoneContacts(typeof json==='string'?JSON.parse(json):json)}catch(e){}};
+</script>
+<!--/TF34-->
+</body></html>
