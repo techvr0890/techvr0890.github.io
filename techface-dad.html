@@ -150,7 +150,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. Keep TechFace open to receive rings.</p>
+  <p class="note">TechFace v3.0.1 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. Keep TechFace open to receive rings.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -186,7 +186,7 @@ main{max-width:620px}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.0 for Dad — not affiliated with Apple. Keep TechFace open to receive rings.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.0.1 for Dad — not affiliated with Apple. Keep TechFace open to receive rings.</p>
  </section>
 </main>
 <nav>
@@ -533,12 +533,12 @@ function makePC(){
  pc=new RTCPeerConnection(RTC_CFG);pendingIce=[];
  remoteStream=new MediaStream();$('remoteVid').srcObject=remoteStream;
  if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
- pc.ontrack=e=>{if(current)current.answered=true;e.streams[0].getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t)});
+ pc.ontrack=e=>{if(current)current.answered=true;playJoinDing();e.streams[0].getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t)});
   $('remoteVid').srcObject=remoteStream;$('remoteVid').play().catch(()=>{});
   if(current&&!current.audio)$('callAvatar').style.display='none'};
  pc.onicecandidate=e=>{if(e.candidate)sendTo(callPeer,{type:'ice',from:myId,room:callId,cand:e.candidate.toJSON(),ts:Date.now()})};
  pc.onconnectionstatechange=()=>{if(!pc)return;const st=pc.connectionState;
-  if(st==='connected'){if(current)current.answered=true;callStart=Date.now();$('callSub').textContent='Connected ✓';toast('Connected 📹')}
+  if(st==='connected'){if(current)current.answered=true;playJoinDing();callStart=Date.now();$('callSub').textContent='Connected ✓';toast('Connected 📹')}
   else if(st==='disconnected')$('callSub').textContent='Reconnecting…';
   else if(st==='failed'){$('callSub').textContent='Connection failed — check Wi-Fi';toast('Call connection failed')}
   else if(st==='closed'&&current)endCall(false)};
@@ -577,6 +577,7 @@ function endCall(notify){
   const dur=current.answered?(s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s'):'';
   const found=contacts.find(c=>c.tfid===current.code);
   addRecent({name:current.name,code:current.code,phone:found?found.phone:'',audio:current.audio,dir:current.dir,status:current.answered?'answered':(current.dir==='incoming'?'missed':'noanswer'),dur,color:found?found.color:''})}
+ if(current&&current.answered)playEndTone();
  current=null;cleanupCall();renderAll();if(selfPreviewWanted)startSelfPreview();
 }
 async function testCamera(){
@@ -592,6 +593,22 @@ async function testCamera(){
    different brokers and never hear each other's ring. Messages carry a unique
    mid and are deduped, so multi-broker delivery is safe. */
 let presence={},incoming=null,outgoing=null,ringTimer=null,outTimer=null,audioCtx=null,ringOsc=null;
+/* Join ding: synthesized two-tone (no audio file). Answer = in the call, ding once. */
+let joinDingFor=null,endToneFor=null;
+function ensureCallAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch(e){return null}}
+['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()},{passive:true}));
+function dingTone(freq,delay,dur,vol){const ctx=ensureCallAudio();if(!ctx)return;const t=ctx.currentTime+delay;
+ [[freq,vol],[freq*2,vol*.35]].forEach(([f,v])=>{const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+.05)})}
+function playJoinDing(){if(!callId||joinDingFor===callId)return;joinDingFor=callId;
+ dingTone(1046.5,0,.55,.16);dingTone(1568,.14,.7,.14);
+ try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
+function playEndTone(){if(!callId||endToneFor===callId||joinDingFor!==callId)return;endToneFor=callId;
+ dingTone(880,0,.4,.09);dingTone(659.25,.13,.55,.08)}
+
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 let conns=[],mqttReady=false,subId=1,seenMsg=new Map();
 function encStr(str){const b=new TextEncoder().encode(str);return [b.length>>8,b.length&255,...b]}
@@ -652,7 +669,7 @@ function handleRingMsg(topic,msg){
   else sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()})}
  else if(o.type==='cancel'&&incoming&&incoming.from===o.from){addRecent({name:incoming.name||incoming.from,code:incoming.from,audio:!!incoming.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call')}
  else if(o.type==='accept'&&outgoing&&outgoing.room===o.room){const out=outgoing;clearOutgoing();
-  callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');callerOffer()}
+  callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');playJoinDing();callerOffer()}
  else if(o.type==='decline'&&outgoing&&outgoing.room===o.room){const n=outgoing.name;addRecent({name:n,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'declined'});clearOutgoing();
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast(n+' declined')}
  else if(o.type==='offer')handleOffer(o);
@@ -665,7 +682,7 @@ function ringContact(i,audio){const c=contacts[i];
  ringId(c.tfid,c.name,audio);
 }
 function ringFromInput(audio){const id=cleanCode($('nCode').value);if(!id){toast('Type their TechFace ID');return}closeSheet();ringId(id,id,audio)}
-async function ringId(id,name,audio){
+async function ringId(id,name,audio){ensureCallAudio();
  if(id===myId){toast('That is your own ID');return}
  if(!mqttReady){toast('Ringing still connecting — try again in a few seconds');return}
  try{await getMedia(!!audio)}catch(e){toast('Allow camera & mic to call 🎥');return}
@@ -721,10 +738,10 @@ function showIncoming(o){
  $('incoming').classList.add('on');startRinging();
  clearTimeout(outTimer);outTimer=setTimeout(()=>{if(incoming===o){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},45000);
 }
-async function acceptIncoming(){if(!incoming)return false;window.__tfDir='incoming';const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
+async function acceptIncoming(){ensureCallAudio();if(!incoming)return false;window.__tfDir='incoming';const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
  callPeer=o.from;callId=o.room;isCaller=false;
  try{await getMedia(!!o.audio)}catch(e){toast('Allow camera & mic 🎥');sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});callPeer=null;callId=null;return false}
- showCallUI(o.name||o.from,!!o.audio,'Connecting…');
+ showCallUI(o.name||o.from,!!o.audio,'Connecting…');playJoinDing();
  sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});return true}
 function declineIncoming(){if(!incoming)return false;const o=incoming;addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});incoming=null;stopRinging();$('incoming').classList.remove('on');
  sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});return true}
