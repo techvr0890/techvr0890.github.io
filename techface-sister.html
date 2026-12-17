@@ -61,7 +61,12 @@ nav button.on{color:#248a3d}
 #call.on{display:flex}
 #callTop{color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 14px) 16px 8px}
 #callTop b{font-size:22px}#callTop div{color:#aeaeb2;font-size:14px;margin-top:3px}
-#jitsi{flex:1;border:0;width:100%;background:#111}
+#callStage{position:relative;flex:1;background:#000;overflow:hidden}
+#remoteVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+#localVid{position:absolute;top:14px;right:14px;width:104px;height:148px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.65);background:#222;z-index:3;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#callAvatar{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:16px}
+#callBar button.off{background:#ff3b30}
+#callBar button{font-size:23px}
 #callBar{display:flex;justify-content:center;gap:18px;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);background:#000}
 #callBar button{width:62px;height:62px;border-radius:50%;background:#2c2c2e;color:#fff;font-size:25px}
 #callBar #endBtn{background:#ff3b30;transform:rotate(135deg)}
@@ -98,7 +103,7 @@ main{max-width:620px}
    <button class="bigbtn blue" onclick="createLink()"><span class="ic">🔗</span>Create Link</button>
   </div>
   <div class="card">
-   <button class="row" onclick="joinPrompt()"><span class="avatar green">⌨</span><span class="grow">Join with Code<div class="sub">Type a code someone sent you</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="joinPrompt()"><span class="avatar green">⌨</span><span class="grow">Call by ID<div class="sub">Type their TechFace ID and ring them</div></span><span class="chev">›</span></button>
   </div>
   <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdHome">…</b><div class="sub"><span class="dot" id="ringDot"></span><span id="ringStatus">Ringing connecting…</span> • tap to share</div></span><span class="chev">›</span></button></div>
   <div class="card"><button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusHome">Tap to allow — pops up “Incoming call from TechFace”</div></span><span class="chev">›</span></button></div>
@@ -129,12 +134,12 @@ main{max-width:620px}
   <div class="card">
    <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button>
    <button class="row" onclick="testCamera()"><span class="avatar blue">📷</span><span class="grow">Test Camera &amp; Mic<div class="sub">Allow permissions when asked</div></span><span class="chev">›</span></button>
-   <button class="row" onclick="createLink()"><span class="avatar purple">🔗</span><span class="grow">My Call Link<div class="sub">Create &amp; share a room</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="createLink()"><span class="avatar purple">🔗</span><span class="grow">My Call ID<div class="sub">Share your ID — they tap and ring you</div></span><span class="chev">›</span></button>
    <a class="row" style="text-decoration:none;color:inherit" href="https://techvr0890.github.io/"><span class="avatar orange">▶</span><span class="grow">TechVR0890<div class="sub">techvr0890.github.io</div></span><span class="chev">›</span></a>
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. In the call you can mute, flip camera, chat, and share screen from the Jitsi controls. TechFace for Sister — not affiliated with Apple. Keep TechFace open to receive rings.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace for Sister — not affiliated with Apple. Keep TechFace open to receive rings.</p>
  </section>
 </main>
 <nav>
@@ -150,11 +155,17 @@ main{max-width:620px}
 <!-- call -->
 <div id="call">
  <div id="callTop"><b id="callName">TechFace</b><div id="callSub">Connecting…</div></div>
- <iframe id="jitsi" allow="camera; microphone; fullscreen; display-capture; autoplay; clipboard-write" allowfullscreen></iframe>
+ <div id="callStage">
+  <video id="remoteVid" autoplay playsinline></video>
+  <div id="callAvatar"><div class="bigavatar" id="callAvatarInit">?</div><div id="callAvatarSub">Connecting…</div></div>
+  <video id="localVid" autoplay playsinline muted></video>
+ </div>
  <div id="callBar">
-  <button onclick="shareCurrent()" title="Share link">↗️</button>
-  <button id="endBtn" onclick="endCall()" title="End">📞</button>
-  <button onclick="copyCurrent()" title="Copy link">🔗</button>
+  <button id="muteBtn" onclick="toggleMute()" title="Mute">🎤</button>
+  <button id="camBtn" onclick="toggleCam()" title="Camera">📹</button>
+  <button id="endBtn" onclick="endCall(true)" title="End">📞</button>
+  <button onclick="flipCam()" title="Flip camera">🔄</button>
+  <button onclick="shareCurrent()" title="Share">↗️</button>
  </div>
 </div>
 <div id="incoming">
@@ -168,7 +179,6 @@ main{max-width:620px}
 <div id="outgoing">
  <div><div class="bigavatar" id="outAvatar">?</div><h2 id="outName">TechFace</h2><div class="sub2" id="outSub">Ringing…</div></div>
  <div>
-  <button class="act" style="min-width:230px" onclick="joinOutgoingAnyway()">Join Room Anyway</button>
   <div class="callbtns" style="margin-top:22px"><button class="callbtn decline" onclick="cancelOutgoing()"><span>📞</span>Cancel</button></div>
  </div>
 </div>
@@ -198,13 +208,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTi
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initials(n){return esc((n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}
 function cleanCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24)}
-function roomUrl(code){return 'https://techvr0890.github.io/techface-sister.html?room='+encodeURIComponent(code)}
-function jitsiUrl(code,audio){
- const cfg='#config.prejoinPageEnabled=false&config.startWithVideoMuted='+(audio?'true':'false')+
- '&config.startWithAudioMuted=false&config.disableDeepLinking=true'+
- '&userInfo.displayName='+encodeURIComponent(JSON.stringify(myName||'TechFace'));
- return 'https://meet.jit.si/TechFace-'+encodeURIComponent(code)+cfg;
-}
+function roomUrl(code){return 'https://techvr0890.github.io/techface-sister.html?call='+encodeURIComponent(code)}
 function go(v,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('view-'+v).classList.add('on');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  $('title').textContent={home:'FaceTime',contacts:'Contacts',recents:'Recents',settings:'Settings'}[v];window.scrollTo(0,0)}
@@ -220,7 +224,7 @@ function recentRow(r){
  const d=new Date(r.t),when=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
  return `<div class="row"><span class="avatar ${r.color||'green'}">${initials(r.name)}</span>
  <span class="grow">${esc(r.name)}<div class="sub">${r.audio?'📞 Audio':'📹 Video'} • ${when}${r.dur?' • '+r.dur:''}</div></span>
- <button class="vidbtn" onclick="startCall('${esc(r.code)}','${esc(r.name)}',${!!r.audio})">📹</button></div>`;
+ <button class="vidbtn" onclick="ringId('${esc(r.code)}','${esc(r.name)}',${!!r.audio})">📹</button></div>`;
 }
 function renderAll(){
  const q1=($('searchHome').value||'').toLowerCase(),q2=($('searchContacts').value||'').toLowerCase();
@@ -239,7 +243,7 @@ function openContact(i){const c=contacts[i];
  <h2>${esc(c.name)}</h2><div class="sub" style="margin-bottom:8px">TechFace ID ${esc(c.tfid||'—')}${c.phone?' • '+esc(c.phone):''}</div></div>
  <button class="act green" onclick="closeSheet();ringContact(${i},false)">📹 Ring — FaceTime Video</button>
  <button class="act" onclick="closeSheet();ringContact(${i},true)">📞 Ring — FaceTime Audio</button>
- ${c.phone?`<a class="act" style="text-decoration:none;text-align:center" href="sms:${esc(c.phone)}?&body=${encodeURIComponent('Join my TechFace call: '+roomUrl(c.code))}">💬 Message Link</a>
+ ${c.phone?`<a class="act" style="text-decoration:none;text-align:center" href="sms:${esc(c.phone)}?&body=${encodeURIComponent('Ring me on TechFace 📹 '+roomUrl(c.code))}">💬 Message Link</a>
  <a class="act" style="text-decoration:none;text-align:center" href="tel:${esc(c.phone)}">📱 Call Number</a>`:''}
  <button class="act" onclick="shareLink('${esc(c.code)}','${esc(c.name)}')">↗️ Share Call Link</button>
  <button class="act gray" onclick="openEdit(${i})">✏️ Edit Contact</button>
@@ -271,61 +275,119 @@ function newCall(){
  <div class="field"><label>Their TechFace ID</label><input id="nCode" placeholder="e.g. SISTER" autocapitalize="characters"></div>
  <button class="act green" onclick="ringFromInput(false)">📹 Ring Video</button>
  <button class="act" onclick="ringFromInput(true)">📞 Ring Audio</button>
- <button class="act" onclick="startFromInput(false)">Join Room Without Ringing</button>
- <button class="act gray" onclick="closeSheet()">Cancel</button>
+ <button class="act"  <button class="act gray" onclick="closeSheet()">Cancel</button>
  <p class="note">Ringing works when their TechFace is open/background. Your ID is ${esc(myId)}.</p>`);
  setTimeout(()=>$('nCode')&&$('nCode').focus(),150);
 }
-function startFromInput(audio){const code=cleanCode($('nCode').value);if(!code){toast('Type a code first');return}closeSheet();startCall(code,code,audio)}
+function startFromInput(audio){const code=cleanCode($('nCode').value);if(!code){toast('Type a code first');return}closeSheet();ringId(code,code,audio)}
 function joinPrompt(){
- sheet(`<h2>Join with Code</h2>
+ sheet(`<h2>Call by ID</h2>
  <div class="field"><label>Call code</label><input id="jCode" placeholder="e.g. A1B2C3" autocapitalize="characters"></div>
- <button class="act green" onclick="joinFromInput()">📹 Join Call</button>
+ <button class="act green" onclick="joinFromInput()">📹 Ring Them</button>
  <button class="act gray" onclick="closeSheet()">Cancel</button>`);
  setTimeout(()=>$('jCode')&&$('jCode').focus(),150);
 }
-function joinFromInput(){const code=cleanCode($('jCode').value);if(!code){toast('Type the code');return}closeSheet();startCall(code,code,false)}
+function joinFromInput(){const code=cleanCode($('jCode').value);if(!code){toast('Type their ID');return}closeSheet();ringId(code,code,false)}
 function createLink(code){
- code=code||randCode();
+ code=myId;
  sheet(`<h2>Your Call Link 🔗</h2><div class="codebig">${esc(code)}</div>
  <div class="field"><label>Link — send this to anyone</label><input readonly value="${roomUrl(code)}" onclick="this.select()"></div>
- <button class="act green" onclick="closeSheet();startCall('${code}','My Call',false)">📹 Start Call Now</button>
+ <button class="act green" onclick="closeSheet();toast('Keep TechFace open — they ring you 📹')">📹 Keep TechFace Open &amp; Wait</button>
  <button class="act" onclick="shareLink('${code}','TechFace')">↗️ Share Link</button>
  <button class="act" onclick="copyText('${roomUrl(code)}')">📋 Copy Link</button>
- <a class="act" style="text-decoration:none;text-align:center" href="sms:?&body=${encodeURIComponent('Join my TechFace video call: '+roomUrl(code)+'  code '+code)}">💬 Text Link</a>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:?&body=${encodeURIComponent('Ring me on TechFace 📹 '+roomUrl(code)+'  code '+code)}">💬 Text Link</a>
  <button class="act gray" onclick="closeSheet()">Done</button>
- <p class="note">Anyone with the link/code can join — only send it to people you trust.</p>`);
+ <p class="note">Anyone with the link can ring you while TechFace is open — only send it to people you trust.</p>`);
 }
 function copyText(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied ✓'));else toast(t)}
 function shareLink(code,name){
- const text='Join my TechFace video call with '+name+': '+roomUrl(code)+'  (code '+code+')';
+ const text='Ring '+name+' on TechFace 📹 '+roomUrl(code)+'  (code '+code+')';
  if(window.AndroidShare&&AndroidShare.share){AndroidShare.share(text);return}
  if(navigator.share){navigator.share({title:'TechFace call',text,url:roomUrl(code)}).catch(()=>{})}
  else copyText(text);
 }
-function shareCurrent(){if(current)shareLink(current.code,current.name)}
-function copyCurrent(){if(current)copyText(roomUrl(current.code))}
+function shareCurrent(){shareLink(myId,myName)}
+function copyCurrent(){copyText(roomUrl(myId))}
 
-function startCall(code,name,audio){
- code=cleanCode(code);if(!code)return;
- current={code,name,audio:!!audio};callStart=Date.now();
- $('callName').textContent=name;$('callSub').textContent=(audio?'Audio':'Video')+' • code '+code+' • connecting…';
- $('jitsi').src=jitsiUrl(code,audio);
- $('call').classList.add('on');
- clearInterval(timer);timer=setInterval(()=>{
-  const s=Math.floor((Date.now()-callStart)/1000);
-  $('callSub').textContent=(audio?'Audio':'Video')+' • code '+code+' • '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
- },1000);
- toast('Allow camera & mic 🎥');
+/* ===== Direct 1-1 WebRTC (WhatsApp-style, no login, no meeting) ===== */
+let pc=null,localStream=null,remoteStream=null,pendingIce=[],facing='user',muted=false,camOff=false,callPeer=null,callId=null,isCaller=false;
+const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:4};
+async function getMedia(audio){
+ if(localStream)return localStream;
+ localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},
+  video:audio?false:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}});
+ $('localVid').srcObject=localStream;$('localVid').style.display=audio?'none':'block';
+ return localStream;
 }
-function endCall(){
- if(!current)return;
- const s=Math.max(1,Math.round((Date.now()-callStart)/1000));
- const dur=s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s';
- const found=contacts.find(c=>c.code===current.code);
- recents.unshift({name:current.name,code:current.code,audio:current.audio,t:Date.now(),dur,color:found?found.color:'green'});
- recents=recents.slice(0,50);LS.set('recents',recents);
- $('jitsi').src='about:blank';$('call').classList.remove('on');clearInterval(timer);current=null;renderAll();
+function showCallUI(name,audio,sub){
+ current={code:callPeer,name,audio:!!audio};callStart=Date.now();
+ $('callName').textContent=name;$('callSub').textContent=sub||'Connecting…';
+ $('callAvatarInit').textContent=initials(name);
+ $('callAvatar').style.display=audio?'flex':'none';$('remoteVid').style.display=audio?'none':'block';
+ $('call').classList.add('on');muted=false;camOff=false;updateCallBtns();
+ clearInterval(timer);timer=setInterval(()=>{if(!pc||pc.connectionState!=='connected')return;
+  const s=Math.floor((Date.now()-callStart)/1000);
+  $('callSub').textContent=(audio?'Audio':'Video')+' • '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
+}
+function updateCallBtns(){$('muteBtn').textContent=muted?'🔇':'🎤';$('muteBtn').classList.toggle('off',muted);
+ $('camBtn').textContent=camOff?'🚫':'📹';$('camBtn').classList.toggle('off',camOff)}
+function toggleMute(){muted=!muted;if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=!muted);updateCallBtns()}
+function toggleCam(){camOff=!camOff;if(localStream)localStream.getVideoTracks().forEach(t=>t.enabled=!camOff);updateCallBtns()}
+async function flipCam(){if(!localStream||!localStream.getVideoTracks().length)return;facing=facing==='user'?'environment':'user';
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});const nt=s.getVideoTracks()[0];
+  const sender=pc&&pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(sender)await sender.replaceTrack(nt);
+  localStream.getVideoTracks().forEach(t=>{t.stop();localStream.removeTrack(t)});localStream.addTrack(nt);$('localVid').srcObject=localStream;
+ }catch(e){toast('Could not flip camera')}}
+function makePC(){
+ pc=new RTCPeerConnection(RTC_CFG);pendingIce=[];
+ remoteStream=new MediaStream();$('remoteVid').srcObject=remoteStream;
+ if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+ pc.ontrack=e=>{e.streams[0].getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t)});
+  $('remoteVid').srcObject=remoteStream;$('remoteVid').play().catch(()=>{});
+  if(current&&!current.audio)$('callAvatar').style.display='none'};
+ pc.onicecandidate=e=>{if(e.candidate)sendTo(callPeer,{type:'ice',from:myId,room:callId,cand:e.candidate.toJSON(),ts:Date.now()})};
+ pc.onconnectionstatechange=()=>{if(!pc)return;const st=pc.connectionState;
+  if(st==='connected'){callStart=Date.now();$('callSub').textContent='Connected ✓';toast('Connected 📹')}
+  else if(st==='disconnected')$('callSub').textContent='Reconnecting…';
+  else if(st==='failed'){$('callSub').textContent='Connection failed — check Wi-Fi';toast('Call connection failed')}
+  else if(st==='closed'&&current)endCall(false)};
+ pc.oniceconnectionstatechange=()=>{if(pc&&pc.iceConnectionState==='failed')try{pc.restartIce()}catch(e){}};
+ return pc;
+}
+async function flushIce(){for(const c of pendingIce){try{await pc.addIceCandidate(c)}catch(e){}}pendingIce=[]}
+async function callerOffer(){
+ makePC();const offer=await pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});
+ await pc.setLocalDescription(offer);
+ sendTo(callPeer,{type:'offer',from:myId,name:myName,room:callId,audio:current.audio,sdp:pc.localDescription.toJSON(),ts:Date.now()});
+ $('callSub').textContent='Connecting…';
+}
+async function handleOffer(o){
+ if(o.room!==callId||isCaller)return;
+ if(!localStream){try{await getMedia(o.audio)}catch(e){toast('Allow camera & mic');return}}
+ if(!pc)makePC();
+ if(pc.signalingState!=='stable')return;
+ await pc.setRemoteDescription(o.sdp);await flushIce();
+ const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+ sendTo(callPeer,{type:'answer',from:myId,room:callId,sdp:pc.localDescription.toJSON(),ts:Date.now()});
+}
+async function handleAnswer(o){if(o.room!==callId||!pc||pc.signalingState!=='have-local-offer')return;
+ await pc.setRemoteDescription(o.sdp);await flushIce()}
+async function handleIce(o){if(o.room!==callId||!o.cand)return;
+ if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(o.cand)}catch(e){}}else pendingIce.push(o.cand)}
+function cleanupCall(){
+ if(pc){try{pc.close()}catch(e){}pc=null}
+ if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
+ remoteStream=null;$('remoteVid').srcObject=null;$('localVid').srcObject=null;
+ clearInterval(timer);$('call').classList.remove('on');callPeer=null;callId=null;isCaller=false;
+}
+function endCall(notify){
+ if(notify&&callPeer)sendTo(callPeer,{type:'bye',from:myId,room:callId,ts:Date.now()});
+ if(current){const s=Math.max(1,Math.round((Date.now()-callStart)/1000));
+  const dur=s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s';
+  const found=contacts.find(c=>c.tfid===current.code);
+  recents.unshift({name:current.name,code:current.code,audio:current.audio,t:Date.now(),dur,color:found?found.color:'green'});
+  recents=recents.slice(0,50);LS.set('recents',recents)}
+ current=null;cleanupCall();renderAll();
 }
 async function testCamera(){
  try{const st=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
@@ -334,79 +396,100 @@ async function testCamera(){
  }catch(e){toast('Camera/mic blocked — allow permissions in Settings')}
 }
 
-/* ===== TechFace ringing (MQTT over WebSocket, public broker) ===== */
+/* ===== TechFace ringing + WebRTC signaling (MQTT over WebSocket) =====
+   Connects to ALL brokers at once and publishes to all of them: previously each
+   phone picked one broker and rotated on failure, so two phones could sit on
+   different brokers and never hear each other's ring. Messages carry a unique
+   mid and are deduped, so multi-broker delivery is safe. */
 let presence={},incoming=null,outgoing=null,ringTimer=null,outTimer=null,audioCtx=null,ringOsc=null;
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
-let ws=null,wsBuf=new Uint8Array(0),brokerIdx=0,mqttReady=false,reconnectMs=2000,pingTimer=null,subId=1;
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+let conns=[],mqttReady=false,subId=1,seenMsg=new Map();
 function encStr(str){const b=new TextEncoder().encode(str);return [b.length>>8,b.length&255,...b]}
 function encPacket(type,payload){let len=payload.length,head=[type];do{let d=len%128;len=Math.floor(len/128);if(len>0)d|=128;head.push(d)}while(len>0);return new Uint8Array([...head,...payload])}
-function mqttSend(bytes){if(ws&&ws.readyState===1)ws.send(bytes)}
-function mqttPublish(topic,msg,retain){mqttSend(encPacket(0x30|(retain?1:0),[...encStr(topic),...new TextEncoder().encode(msg)]))}
-function mqttSubscribe(topic){const id=subId++;mqttSend(encPacket(0x82,[id>>8,id&255,...encStr(topic),0]))}
-function setRingStatus(t,on){$('ringStatus').textContent=t;$('ringStatus2').textContent=t;$('ringDot').className='dot'+(on?' on':'')}
-function connectRing(){
- try{ws=new WebSocket(BROKERS[brokerIdx],'mqtt')}catch(e){scheduleReconnect();return}
- ws.binaryType='arraybuffer';wsBuf=new Uint8Array(0);
- ws.onopen=()=>{
-  const willTopic='techface/'+myId+'/presence';
-  const payload=[...encStr('MQTT'),4,0x26,0,60,...encStr('techface-'+myId+'-'+Math.random().toString(36).slice(2,8)),
-   ...encStr(willTopic),...encStr(JSON.stringify({online:false,id:myId,name:myName,ts:Date.now()}))];
-  mqttSend(encPacket(0x10,payload));
+function readyConns(){return conns.filter(c=>c.ready&&c.ws.readyState===1)}
+function mqttPublish(topic,msg,retain){const pkt=encPacket(0x30|(retain?1:0),[...encStr(topic),...new TextEncoder().encode(msg)]);
+ readyConns().forEach(c=>{try{c.ws.send(pkt)}catch(e){}})}
+function mqttSubscribe(topic){conns.forEach(c=>{if(c.ready)subOn(c,topic);c.topics.add(topic)})}
+function subOn(c,topic){const id=subId++;try{c.ws.send(encPacket(0x82,[id>>8,id&255,...encStr(topic),0]))}catch(e){}}
+function setRingStatus(){const n=readyConns().length;mqttReady=n>0;
+ const t=n?('Ringing ON ✓ ('+n+'/'+BROKERS.length+' servers) — keep TechFace open'):'Ringing connecting…';
+ $('ringStatus').textContent=t;$('ringStatus2').textContent=t;$('ringDot').className='dot'+(n?' on':'')}
+function connectRing(){conns=BROKERS.map(url=>({url,ws:null,buf:new Uint8Array(0),ready:false,backoff:1500,ping:null,topics:new Set(['techface/'+myId])}));conns.forEach(connectOne);setRingStatus()}
+function connectOne(c){
+ try{c.ws=new WebSocket(c.url,'mqtt')}catch(e){retryOne(c);return}
+ c.ws.binaryType='arraybuffer';c.buf=new Uint8Array(0);
+ c.ws.onopen=()=>{
+  const payload=[...encStr('MQTT'),4,0x26,0,45,...encStr('techface-'+myId+'-'+Math.random().toString(36).slice(2,10)),
+   ...encStr('techface/'+myId+'/presence'),...encStr(JSON.stringify({online:false,id:myId,name:myName,ts:Date.now()}))];
+  try{c.ws.send(encPacket(0x10,payload))}catch(e){}
  };
- ws.onmessage=ev=>{const chunk=new Uint8Array(ev.data);const buf=new Uint8Array(wsBuf.length+chunk.length);buf.set(wsBuf);buf.set(chunk,wsBuf.length);wsBuf=buf;parseMqtt()};
- ws.onclose=()=>{mqttReady=false;setRingStatus('Ringing reconnecting…',false);scheduleReconnect()};
- ws.onerror=()=>{try{ws.close()}catch(e){}};
+ c.ws.onmessage=ev=>{const chunk=new Uint8Array(ev.data);const buf=new Uint8Array(c.buf.length+chunk.length);
+  buf.set(c.buf);buf.set(chunk,c.buf.length);c.buf=buf;parseMqtt(c)};
+ c.ws.onclose=()=>{c.ready=false;clearInterval(c.ping);setRingStatus();retryOne(c)};
+ c.ws.onerror=()=>{try{c.ws.close()}catch(e){}};
 }
-function scheduleReconnect(){clearInterval(pingTimer);setTimeout(()=>{brokerIdx=(brokerIdx+1)%BROKERS.length;connectRing()},reconnectMs);reconnectMs=Math.min(30000,reconnectMs*1.6)}
-function parseMqtt(){
- while(wsBuf.length>=2){
+function retryOne(c){setTimeout(()=>connectOne(c),c.backoff);c.backoff=Math.min(20000,c.backoff*1.7)}
+function parseMqtt(c){
+ while(c.buf.length>=2){
   let mult=1,len=0,idx=1,digit;
-  do{if(idx>=wsBuf.length)return;digit=wsBuf[idx++];len+=(digit&127)*mult;mult*=128}while(digit&128);
-  if(wsBuf.length<idx+len)return;
-  const type=wsBuf[0]>>4,body=wsBuf.slice(idx,idx+len);wsBuf=wsBuf.slice(idx+len);
-  if(type===2){ // CONNACK
-   if(body[1]!==0){try{ws.close()}catch(e){}continue}
-   mqttReady=true;reconnectMs=2000;setRingStatus('Ringing ON — keep TechFace open',true);
-   mqttSubscribe('techface/'+myId);subscribePresence();
+  do{if(idx>=c.buf.length)return;digit=c.buf[idx++];len+=(digit&127)*mult;mult*=128}while(digit&128);
+  if(c.buf.length<idx+len)return;
+  const type=c.buf[0]>>4,body=c.buf.slice(idx,idx+len);c.buf=c.buf.slice(idx+len);
+  if(type===2){
+   if(body[1]!==0){try{c.ws.close()}catch(e){}continue}
+   c.ready=true;c.backoff=1500;setRingStatus();
+   c.topics.forEach(t=>subOn(c,t));subscribePresence();
    mqttPublish('techface/'+myId+'/presence',JSON.stringify({online:true,id:myId,name:myName,ts:Date.now()}),true);
-   clearInterval(pingTimer);pingTimer=setInterval(()=>mqttSend(new Uint8Array([0xC0,0])),30000);
-  }else if(type===3){ // PUBLISH
+   clearInterval(c.ping);c.ping=setInterval(()=>{try{c.ws.send(new Uint8Array([0xC0,0]))}catch(e){}},25000);
+  }else if(type===3){
    const tlen=(body[0]<<8)|body[1];const topic=new TextDecoder().decode(body.slice(2,2+tlen));
    const msg=new TextDecoder().decode(body.slice(2+tlen));handleRingMsg(topic,msg);
   }
  }
 }
-function subscribePresence(){if(!mqttReady)return;contacts.forEach(c=>{if(c.tfid)mqttSubscribe('techface/'+c.tfid+'/presence')})}
-function sendTo(id,obj){mqttPublish('techface/'+id,JSON.stringify(obj),false)}
+function subscribePresence(){contacts.forEach(ct=>{if(ct.tfid)mqttSubscribe('techface/'+ct.tfid+'/presence')})}
+function sendTo(id,obj){obj.mid=obj.mid||(myId+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
+ mqttPublish('techface/'+id,JSON.stringify(obj),false)}
+function dedupe(o){if(!o.mid)return false;const now=Date.now();
+ if(seenMsg.has(o.mid))return true;seenMsg.set(o.mid,now);
+ if(seenMsg.size>300)for(const[k,v]of seenMsg)if(now-v>120000)seenMsg.delete(k);
+ return false}
 function handleRingMsg(topic,msg){
  let o;try{o=JSON.parse(msg)}catch(e){return}
- if(topic.endsWith('/presence')){if(o.id){presence[o.id]=!!o.online;renderAll()}return}
- if(!o||Date.now()-(o.ts||0)>90000)return;
- if(o.type==='ring'&&o.from&&o.from!==myId){if(!incoming&&!current&&!outgoing)showIncoming(o)}
+ if(topic.endsWith('/presence')){if(o.id&&o.id!==myId){presence[o.id]=!!o.online;renderAll()}return}
+ if(!o||o.from===myId||Date.now()-(o.ts||0)>90000||dedupe(o))return;
+ if(o.type==='ring'){if(!incoming&&!current&&!outgoing)showIncoming(o);
+  else sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()})}
  else if(o.type==='cancel'&&incoming&&incoming.from===o.from){stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Call cancelled')}
- else if(o.type==='accept'&&outgoing&&outgoing.room===o.room){const out=outgoing;clearOutgoing();toast(out.name+' accepted ✓');startCall(out.room,out.name,out.audio)}
- else if(o.type==='decline'&&outgoing&&outgoing.room===o.room){const n=outgoing.name;clearOutgoing();toast(n+' declined')}
+ else if(o.type==='accept'&&outgoing&&outgoing.room===o.room){const out=outgoing;clearOutgoing();
+  callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');callerOffer()}
+ else if(o.type==='decline'&&outgoing&&outgoing.room===o.room){const n=outgoing.name;clearOutgoing();
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast(n+' declined')}
+ else if(o.type==='offer')handleOffer(o);
+ else if(o.type==='answer')handleAnswer(o);
+ else if(o.type==='ice')handleIce(o);
+ else if(o.type==='bye'&&o.room===callId){toast('Call ended');endCall(false)}
 }
 function ringContact(i,audio){const c=contacts[i];
  if(!c.tfid){toast('Add '+c.name+'’s TechFace ID first');openEdit(i);return}
  ringId(c.tfid,c.name,audio);
 }
 function ringFromInput(audio){const id=cleanCode($('nCode').value);if(!id){toast('Type their TechFace ID');return}closeSheet();ringId(id,id,audio)}
-function ringId(id,name,audio){
+async function ringId(id,name,audio){
  if(id===myId){toast('That is your own ID');return}
  if(!mqttReady){toast('Ringing still connecting — try again in a few seconds');return}
+ try{await getMedia(!!audio)}catch(e){toast('Allow camera & mic to call 🎥');return}
  const room='R'+randCode()+randCode();
  outgoing={id,name,audio:!!audio,room};
  $('outAvatar').textContent=initials(name);$('outName').textContent=name;
  $('outSub').textContent=(audio?'TechFace Audio':'TechFace Video')+' • Ringing '+id+'…';
  $('outgoing').classList.add('on');
- const send=()=>sendTo(id,{type:'ring',from:myId,name:myName,room,audio:!!audio,ts:Date.now()});
- send();let n=0;clearInterval(ringTimer);ringTimer=setInterval(()=>{if(++n<6)send()},4000);
- clearTimeout(outTimer);outTimer=setTimeout(()=>{if(outgoing)$('outSub').textContent='No answer yet — they may not have TechFace open. Join Room Anyway or Cancel.'},30000);
+ const send=()=>sendTo(id,{type:'ring',from:myId,name:myName,room,audio:!!audio,ts:Date.now(),mid:room+'-ring'});
+ send();let n=0;clearInterval(ringTimer);ringTimer=setInterval(()=>{if(++n<8)send()},3500);
+ clearTimeout(outTimer);outTimer=setTimeout(()=>{if(outgoing)$('outSub').textContent='No answer yet — they need TechFace open. Keep waiting or Cancel.'},30000);
 }
 function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);outgoing=null;$('outgoing').classList.remove('on')}
-function cancelOutgoing(){if(outgoing)sendTo(outgoing.id,{type:'cancel',from:myId,room:outgoing.room,ts:Date.now()});clearOutgoing()}
-function joinOutgoingAnyway(){if(!outgoing)return;const o=outgoing;clearOutgoing();startCall(o.room,o.name,o.audio);toast('Send them the link ↗️ if they don’t join')}
+function cancelOutgoing(){if(outgoing)sendTo(outgoing.id,{type:'cancel',from:myId,room:outgoing.room,ts:Date.now()});clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}}
 let callNotif=null;
 function notifState(){try{if(window.AndroidShare&&AndroidShare.notificationStatus)return AndroidShare.notificationStatus()}catch(e){}
  if(!('Notification' in window))return 'unsupported';return Notification.permission}
@@ -448,8 +531,11 @@ function showIncoming(o){
  $('incoming').classList.add('on');startRinging();
  clearTimeout(outTimer);outTimer=setTimeout(()=>{if(incoming===o){stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},45000);
 }
-function acceptIncoming(){if(!incoming)return false;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
- sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});startCall(o.room,o.name||o.from,!!o.audio);return true}
+async function acceptIncoming(){if(!incoming)return false;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
+ callPeer=o.from;callId=o.room;isCaller=false;
+ try{await getMedia(!!o.audio)}catch(e){toast('Allow camera & mic 🎥');sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});callPeer=null;callId=null;return false}
+ showCallUI(o.name||o.from,!!o.audio,'Connecting…');
+ sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});return true}
 function declineIncoming(){if(!incoming)return false;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
  sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});return true}
 function startRinging(){
@@ -480,13 +566,13 @@ function editMyId(){
 function saveMyId(){const id=cleanCode($('myIdInput').value);
  if(id.length<3||id.length>12){toast('ID must be 3–12 letters/numbers');return}
  myId=id;LS.set('myid',myId);LS.set('idcustom',true);closeSheet();renderAll();toast('Your ID: '+myId);
- try{if(ws)ws.close()}catch(e){} // reconnect + re-subscribe under new ID
+ conns.forEach(c=>{try{c.ws.close()}catch(e){}});connectRing(); // re-subscribe under new ID
 }
 document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
 registerCallSW();connectRing();updateNotifUI();document.addEventListener('click',function once(){document.removeEventListener('click',once);if(notifState()==='default')enableNotifications()});
 
 renderAll();
-// Deep link: ?room=CODE auto-joins (shared links)
-const room=new URLSearchParams(location.search).get('room');
-if(room){const code=cleanCode(room);if(code)setTimeout(()=>startCall(code,code,false),400)}
+// Deep link: ?call=ID rings that person directly (no login, no meeting)
+const callParam=new URLSearchParams(location.search).get('call')||new URLSearchParams(location.search).get('room');
+if(callParam){const cid=cleanCode(callParam);if(cid&&cid!==myId)setTimeout(()=>ringId(cid,cid,false),900)}
 </script></body></html>
