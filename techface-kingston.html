@@ -120,6 +120,16 @@ main{max-width:620px}
 .phone-note{font-size:12.5px;color:#6d6d72;line-height:1.4;margin:10px 4px}
 @media(prefers-color-scheme:dark){.bigbtn{background:#2c2c2e;color:#fff}.bigbtn small{color:#aeaeb2}#selfCard{background:#1c1c1e}.segmented{background:#2c2c2e}.segmented button{color:#fff}.segmented button.on{background:#48484a}.nc-actions button{background:#2c2c2e}}
 @media(prefers-color-scheme:dark){body{background:#000;color:#fff}.card,.row,.bigbtn,.field,.act{background:#1c1c1e}.row+.row{border-color:#38383a}.search{background:#1c1c1e}.search input{color:#fff}.field input{background:none;color:#fff}nav{background:rgba(28,28,30,.92);border-color:#38383a}.sheet{background:#1c1c1e}.act.gray{color:#fff}}
+
+.badge{display:inline-block;min-width:18px;padding:1px 5px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:800;vertical-align:top}
+.chatwrap{display:flex;flex-direction:column;height:78vh}.chathead{display:flex;align-items:center;gap:10px;padding:4px 0 10px}.chathead b{font-size:20px;flex:1}
+.chatmsgs{flex:1;overflow:auto;padding:10px 2px}.bubble{max-width:78%;padding:9px 13px;border-radius:19px;margin:5px 0;width:fit-content;line-height:1.35;word-break:break-word}
+.bubble.me{margin-left:auto;background:#34c759;color:#fff;border-bottom-right-radius:5px}.bubble.them{background:#e9e9ee;color:#000;border-bottom-left-radius:5px}
+.bubble small{display:block;opacity:.72;font-size:11px;margin-top:3px}.chatbar{display:flex;gap:8px;padding-top:10px}.chatbar input{flex:1;border:0;border-radius:20px;padding:12px 15px;font-size:16px;background:#fff}
+.chatbar button{background:#34c759;color:#fff;border-radius:50%;width:46px;height:46px;font-size:19px}.iconrow{display:flex;gap:8px}.iconrow button{width:42px;height:42px;border-radius:50%;background:#e9f9ee;font-size:19px}
+.songrow img{width:52px;height:52px;border-radius:8px}.diag{font-size:13px;color:#6d6d72;line-height:1.5}
+#callBar{overflow-x:auto;justify-content:flex-start}#callBar button{flex:0 0 56px;width:56px;height:56px;font-size:21px}
+@media(prefers-color-scheme:dark){.bubble.them{background:#2c2c2e;color:#fff}.chatbar input{background:#2c2c2e;color:#fff}}
 </style></head><body>
 <div id="statusbar"><span id="clock">9:41</span><span class="icons">▂▄▆ 📶 🔋</span></div>
 <header><div><h1 id="title">FaceTime</h1><div style="color:#8e8e93;font-size:15px;margin-top:2px">For Kingston · iPhone 17 📹</div></div><button id="editBtn" onclick="openAdd()">＋</button></header>
@@ -145,12 +155,13 @@ main{max-width:620px}
   </div>
   <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdHome">…</b><div class="sub"><span class="dot" id="ringDot"></span><span id="ringStatus">Ringing connecting…</span> • tap to share</div></span><span class="chev">›</span></button></div>
   <div class="card"><button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusHome">Tap to allow — pops up “Incoming call from TechFace”</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button></div>
+  <div class="card"><div class="row"><span class="avatar blue">🩺</span><span class="grow">Connection Test<div class="sub diag" id="diagStatus">PeerJS … • MQTT …/5 • Presence checking…</div></span></div></div>
   <div class="section">Recents</div>
   <div class="segmented"><button id="segAll" class="on" onclick="setRecentFilter('all')">All</button><button id="segMissed" onclick="setRecentFilter('missed')">Missed</button></div>
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.1.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.2.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -170,6 +181,29 @@ main{max-width:620px}
   <div class="card" id="recentList"></div>
   <button class="act red" onclick="clearRecents()">Clear All Recents</button>
  </section>
+
+ <section class="view" id="view-messages">
+  <div class="search">🔍<input id="searchMsgs" placeholder="Search messages" oninput="renderMessages()"></div>
+  <div class="nc-actions"><button onclick="newChatPrompt()">💬 New Chat by ID</button><button class="blue" onclick="createGroup()">👥 New Group Chat</button><button onclick="showMyQR()">🔗 Invite People</button><button class="blue" onclick="setMyStatus()">💭 My Status</button></div><div class="card" id="msgList"></div>
+  <p class="note">TechFace Messages 💬 Text anyone with a TechFace ID. Messages send over PeerJS/MQTT when they're online and retry from this phone when they're not. Saved only on this phone.</p>
+ </section>
+ <section class="view" id="view-music">
+  <div class="card"><div class="row"><span class="avatar green">🎵</span><span class="grow"><b>TechMusic 🎵</b><div class="sub" id="musicStatus">Search songs, play 30s previews, share in chat/call</div></span></div>
+  <button class="row" onclick="spotifyConnect()"><span class="avatar green">🟢</span><span class="grow">Connect Spotify<div class="sub" id="spotifyStatus">Needs your Spotify login + Premium for full songs</div></span><span class="chev">›</span></button>
+  <button class="row" onclick="bluetoothAudio()"><span class="avatar blue">🎧</span><span class="grow">Bluetooth / Audio Output<div class="sub" id="btStatus">Headphones, AirPods, speaker</div></span><span class="chev">›</span></button></div>
+  <div class="search">🔍<input id="musicSearch" placeholder="Search any song or artist" onkeydown="if(event.key==='Enter')searchMusic()"></div>
+  <button class="act green" onclick="searchMusic()">🎵 Search Music</button>
+  <audio id="musicAudio" controls style="width:100%;margin:10px 0"></audio>
+  <div id="spotifyEmbed"></div>
+  <div class="nc-actions"><button onclick="musicConnect('spotify')">🟢 Spotify</button><button onclick="musicConnect('apple')">🍎 Apple Music</button><button onclick="musicConnect('youtube')">▶️ YouTube Music</button><button onclick="musicConnect('soundcloud')">☁️ SoundCloud</button></div>
+  <button class="act" onclick="addSongUrl()">🔗 Add Song by URL (YouTube/Spotify/Apple/SoundCloud/MP3)</button>
+  <button class="act" onclick="document.getElementById('mp3Input').click()">⬆️ Upload MP3 From Phone</button>
+  <input type="file" id="mp3Input" accept="audio/*,.mp3" style="display:none" onchange="uploadMp3(this)">
+  <div class="section">My Playlists / Favorites / Queue</div><div class="card" id="myMusic"></div>
+  <div class="section">Arya / Tech VR Songs</div><div class="card" id="aryaSongs"></div>
+  <div class="section">Search Results</div><div class="card" id="musicResults"><div class="empty">Search a song above 🎧</div></div>
+  <p class="note">Real talk: full Spotify songs need Spotify Premium + your own Spotify login — TechFace cannot bypass that. Free previews here are 30 seconds. Share a song in a chat/call and both phones play the preview together.</p>
+ </section>
  <!-- SETTINGS -->
  <section class="view" id="view-settings">
   <div class="card">
@@ -180,19 +214,28 @@ main{max-width:620px}
   <button class="row" onclick="editMyId()"><span class="avatar blue">✏️</span><span class="grow">Change My ID<div class="sub">Yours is KINGSTON — change it if you want</div></span><span class="chev">›</span></button></div>
   <div class="card">
    <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
+   <div class="field"><label>Spotify Client ID (optional, yours — no secret)</label><input id="spotifyClientId" placeholder="Paste Client ID" onchange="saveSpotifyClient()"></div>
+   <button class="row" onclick="bluetoothAudio()"><span class="avatar blue">🎧</span><span class="grow">Bluetooth / Audio Output<div class="sub">Headphones / AirPods / speaker</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="setMyStatus()"><span class="avatar purple">💭</span><span class="grow">My Status / Story<div class="sub" id="myStatusSub">Tap to set status text</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="document.getElementById('faceInput').click()"><span class="avatar pink">🙂</span><span class="grow">My Face Photo<div class="sub">Friends see it on your profile</div></span><span class="chev">›</span></button>
+   <input type="file" id="faceInput" accept="image/*" style="display:none" onchange="setFacePhoto(this)">
+   <button class="row" onclick="showMyQR()"><span class="avatar blue">🔳</span><span class="grow">My QR Code / Invite People<div class="sub">Scan, share link, add by ID</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="scanQR()"><span class="avatar orange">📷</span><span class="grow">Scan QR to Add Person<div class="sub">Camera scan if browser supports it</div></span><span class="chev">›</span></button>
    <button class="row" onclick="testCamera()"><span class="avatar blue">📷</span><span class="grow">Test Camera &amp; Mic<div class="sub">Allow permissions when asked</div></span><span class="chev">›</span></button>
    <button class="row" onclick="createLink()"><span class="avatar purple">🔗</span><span class="grow">My Call ID<div class="sub">Share your ID — they tap and ring you</div></span><span class="chev">›</span></button>
    <a class="row" style="text-decoration:none;color:inherit" href="https://techvr0890.github.io/"><span class="avatar orange">▶</span><span class="grow">TechVR0890<div class="sub">techvr0890.github.io</div></span><span class="chev">›</span></a>
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.1.0 for Kingston · iPhone 17 — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.2.0 for Kingston · iPhone 17 — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
 </main>
 <nav>
  <button data-v="home" class="on" onclick="go('home',this)"><span class="ic">📹</span>FaceTime</button>
  <button data-v="contacts" onclick="go('contacts',this)"><span class="ic">👤</span>Contacts</button>
  <button data-v="recents" onclick="go('recents',this)"><span class="ic">🕘</span>Recents</button>
+ <button data-v="messages" onclick="go('messages',this)"><span class="ic">💬</span>Messages <span class="badge" id="msgBadge" style="display:none">0</span></button>
+ <button data-v="music" onclick="go('music',this)"><span class="ic">🎵</span>Music</button>
  <button data-v="settings" onclick="go('settings',this)"><span class="ic">⚙️</span>Settings</button>
 </nav>
 
@@ -212,7 +255,7 @@ main{max-width:620px}
   <button id="camBtn" onclick="toggleCam()" title="Camera">📹</button>
   <button id="endBtn" onclick="endCall(true)" title="End">📞</button>
   <button onclick="flipCam()" title="Flip camera">🔄</button>
-  <button onclick="shareCurrent()" title="Share">↗️</button>
+  <button onclick="shareCurrent()" title="Share">↗️</button><button onclick="inCallChat()" title="Message">💬</button><button onclick="cycleFilter()" title="Filter">✨</button><button onclick="rotateVideo()" title="Rotate">🔃</button><button onclick="shareScreen()" title="Share screen">🖥️</button><button onclick="screenshotCall()" title="Screenshot">📸</button><button onclick="toggleRecord()" id="recBtn" title="Record">⏺️</button><button onclick="bluetoothAudio()" title="Bluetooth">🎧</button><button onclick="retryCamera()" title="Retry camera">🎥</button>
  </div>
 </div>
 <div id="incoming">
@@ -258,7 +301,7 @@ function cleanCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'
 function roomUrl(code){return 'https://techvr0890.github.io/techface.html?call='+encodeURIComponent(code)+'&invite=1'}
 function go(v,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('view-'+v).classList.add('on');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- $('title').textContent={home:'FaceTime',contacts:'Contacts',recents:'Recents',settings:'Settings'}[v];window.scrollTo(0,0)}
+ $('title').textContent={home:'FaceTime',contacts:'Contacts',recents:'Recents',messages:'Messages',music:'Music',settings:'Settings'}[v];window.scrollTo(0,0)}
 
 function contactRow(c,i){
  const pres=c.tfid&&presence[c.tfid];
@@ -304,14 +347,15 @@ function renderAll(){
  const hc=contacts.map((c,i)=>[c,i]).filter(([c])=>c.tfid!==myId&&(!q1||c.name.toLowerCase().includes(q1))).slice(0,5);
  $('homeContacts').innerHTML=(hc.length?hc.map(([c,i])=>contactRow(c,i)).join(''):'<div class="empty">No contacts yet</div>')+'<button class="row" onclick="go(\'contacts\')"><span class="grow" style="color:#007aff">See All Contacts</span><span class="chev">›</span></button>';
  renderPhoneContacts(q2);
- $('selfName').textContent=myName;$('selfAvatar').textContent=initials(myName);$('myIdHome').textContent=myId;$('myIdSet').textContent=myId;$('meName').textContent=myName;$('meAvatar').textContent=initials(myName);$('nameInput').value=myName;
+ renderMessages();updateMsgBadge();renderAryaSongs();const sc=$('spotifyClientId');if(sc&&document.activeElement!==sc)sc.value=LS.get('spotifyClient','');$('selfName').textContent=myName;$('selfAvatar').textContent=initials(myName);$('myIdHome').textContent=myId;$('myIdSet').textContent=myId;$('meName').textContent=myName;$('meAvatar').textContent=initials(myName);$('nameInput').value=myName;
 }
 function sheet(html,tall){$('sheet').className='sheet'+(tall?' tall':'');$('sheet').innerHTML='<div class="grab"></div>'+html;$('sheetWrap').classList.add('on')}
 function closeSheet(){$('sheetWrap').classList.remove('on')}
 
 function inviteText(){return 'Join my TechFace video call 📹 Tap this link and it rings me: '+roomUrl(myId)+'  (my TechFace ID: '+myId+')'}
 function contactActions(name,tfid,phone,idx){
- return `${tfid?`<button class="act green" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',false)">📹 TechFace Video Call</button>
+ return `${tfid?`<button class="act green" onclick="openChat('${esc(tfid)}','${esc(name)}')">💬 Message</button>
+ <button class="act green" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',false)">📹 TechFace Video Call</button>
  <button class="act" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',true)">📞 TechFace Audio Call</button>`:''}
  ${phone?`<a class="act" style="text-decoration:none;text-align:center" href="tel:${esc(phone)}">📱 Call Phone Number</a>
  <a class="act" style="text-decoration:none;text-align:center" href="sms:${esc(phone)}">💬 Text Them</a>
@@ -479,14 +523,29 @@ function copyCurrent(){copyText(roomUrl(myId))}
 /* ===== Direct 1-1 WebRTC (WhatsApp-style, no login, no meeting) ===== */
 let pc=null,localStream=null,remoteStream=null,pendingIce=[],facing='user',muted=false,camOff=false,callPeer=null,callId=null,isCaller=false;
 const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:4};
+let mediaError='',mediaPromise=null;
 async function getMedia(audio){
- if(localStream)return localStream;
+ if(localStream&&localStream.getTracks().length)return localStream;
  stopSelfPreview(true);
- localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},
-  video:audio?false:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}});
- $('localVid').srcObject=localStream;$('localVid').style.display=audio?'none':'block';
- return localStream;
+ const tries=audio?[{audio:true,video:false}]:[
+  {audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}},
+  {audio:true,video:false},{audio:false,video:{facingMode:facing}}];
+ for(const c of tries){try{localStream=await navigator.mediaDevices.getUserMedia(c);mediaError='';
+  $('localVid').srcObject=localStream;$('localVid').style.display=localStream.getVideoTracks().length?'block':'none';
+  if(!localStream.getVideoTracks().length&&!audio)toast('Camera blocked — call continues, tap 🎥 in call to retry');
+  return localStream}catch(e){mediaError=e.name||'blocked'}}
+ localStream=new MediaStream();$('localVid').style.display='none';
+ toast('Camera/mic blocked — call continues with avatar. Tap 🎥 to retry');return localStream;
 }
+function getMediaSafe(audio){if(!mediaPromise)mediaPromise=getMedia(audio).catch(()=>localStream||new MediaStream()).finally(()=>setTimeout(()=>mediaPromise=null,500));return mediaPromise}
+async function retryCamera(){try{const st=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:facing}});
+  if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=st;$('localVid').srcObject=st;$('localVid').style.display='block';camOff=false;muted=false;updateCallBtns();
+  if(pc){for(const t of st.getTracks()){const snd=pc.getSenders().find(x=>x.track&&x.track.kind===t.kind);
+    if(snd)await snd.replaceTrack(t);else pc.addTrack(t,st)}await renegotiate()}
+  toast('Camera ON 🎥')}catch(e){toast('Camera still blocked — allow it in Settings, call stays on')}}
+async function renegotiate(){if(!pc||!callPeer||pc.signalingState!=='stable')return;
+ const offer=await pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});await pc.setLocalDescription(offer);
+ sendTo(callPeer,{type:'offer',from:myId,name:myName,room:callId,audio:current?current.audio:false,sdp:pc.localDescription.toJSON(),ts:Date.now()})}
 async function toggleSelfPreview(){if(selfPreviewOn){selfPreviewWanted=false;stopSelfPreview(false);updateSelfUI();return}
  selfPreviewWanted=true;await startSelfPreview()}
 async function startSelfPreview(){
@@ -523,7 +582,7 @@ function showCallUI(name,audio,sub){
 function updateCallBtns(){$('muteBtn').textContent=muted?'🔇':'🎤';$('muteBtn').classList.toggle('off',muted);
  $('camBtn').textContent=camOff?'🚫':'📹';$('camBtn').classList.toggle('off',camOff)}
 function toggleMute(){muted=!muted;if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=!muted);updateCallBtns()}
-function toggleCam(){camOff=!camOff;if(localStream)localStream.getVideoTracks().forEach(t=>t.enabled=!camOff);updateCallBtns()}
+function toggleCam(){if(!localStream||!localStream.getVideoTracks().length){retryCamera();return}camOff=!camOff;if(localStream)localStream.getVideoTracks().forEach(t=>t.enabled=!camOff);updateCallBtns()}
 async function flipCam(){if(!localStream||!localStream.getVideoTracks().length)return;facing=facing==='user'?'environment':'user';
  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});const nt=s.getVideoTracks()[0];
   const sender=pc&&pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(sender)await sender.replaceTrack(nt);
@@ -533,6 +592,8 @@ function makePC(){
  pc=new RTCPeerConnection(RTC_CFG);pendingIce=[];
  remoteStream=new MediaStream();$('remoteVid').srcObject=remoteStream;
  if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+ ['audio','video'].forEach(k=>{if(!localStream||!localStream.getTracks().some(t=>t.kind===k))try{pc.addTransceiver(k,{direction:'sendrecv'})}catch(e){}});
+ if(current&&!current.audio&&(!localStream||!localStream.getVideoTracks().length))$('callAvatar').style.display='flex';
  pc.ontrack=e=>{if(current)current.answered=true;playJoinDing();e.streams[0].getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t)});
   $('remoteVid').srcObject=remoteStream;$('remoteVid').play().catch(()=>{});
   if(current&&!current.audio)$('callAvatar').style.display='none'};
@@ -553,8 +614,8 @@ async function callerOffer(){
  $('callSub').textContent='Connecting…';
 }
 async function handleOffer(o){
- if(o.room!==callId||isCaller)return;
- if(!localStream){try{await getMedia(o.audio)}catch(e){toast('Allow camera & mic');return}}
+ if(o.room!==callId)return;
+ if(!localStream||!localStream.getTracks().length)await getMediaSafe(o.audio);
  if(!pc)makePC();
  if(pc.signalingState!=='stable')return;
  await pc.setRemoteDescription(o.sdp);await flushIce();
@@ -619,8 +680,9 @@ function mqttPublish(topic,msg,retain){const pkt=encPacket(0x30|(retain?1:0),[..
 function mqttSubscribe(topic){conns.forEach(c=>{if(c.ready)subOn(c,topic);c.topics.add(topic)})}
 function subOn(c,topic){const id=subId++;try{c.ws.send(encPacket(0x82,[id>>8,id&255,...encStr(topic),0]))}catch(e){}}
 function setRingStatus(){const n=readyConns().length;mqttReady=n>0||peerReady;
- const t=mqttReady?('Ringing ON ✓ ('+(peerReady?'PeerJS + ':'')+n+'/'+BROKERS.length+' servers) — keep TechFace open'):'Ringing connecting…';
- $('ringStatus').textContent=t;$('ringStatus2').textContent=t;$('ringDot').className='dot'+(n?' on':'')}
+ const t='Ringing '+(mqttReady?'ON ✓':'connecting…')+' (PeerJS '+(peerReady?'ON ✓':'…')+' + MQTT '+n+'/'+BROKERS.length+') — keep TechFace open';
+ $('ringStatus').textContent=t;$('ringStatus2').textContent=t;$('ringDot').className='dot'+(mqttReady?' on':'');
+ const d=$('diagStatus');if(d)d.textContent='PeerJS '+(peerReady?'ON ✓ (primary)':'connecting…')+' • MQTT '+n+'/'+BROKERS.length+' servers'+(n===0?' (blocked on this network — PeerJS still rings)':'')+' • My ID '+myId+' • Presence: PeerJS hello checks';}
 function connectRing(){connectPeer();conns=BROKERS.map(url=>({url,ws:null,buf:new Uint8Array(0),ready:false,backoff:1500,ping:null,topics:new Set(['techface/'+myId])}));conns.forEach(connectOne);setRingStatus()}
 function connectOne(c){
  try{c.ws=new WebSocket(c.url,'mqtt')}catch(e){retryOne(c);return}
@@ -664,11 +726,11 @@ function connectPeer(suffix){if(typeof Peer==='undefined'){setTimeout(()=>connec
  try{if(peer)peer.destroy()}catch(e){}
  const want=peerIdFor(myId)+(suffix||'');myPeerId=want;
  try{peer=new Peer(want,{host:'0.peerjs.com',port:443,secure:true,path:'/',debug:0})}catch(e){return}
- peer.on('open',id=>{myPeerId=id;peerReady=true;setRingStatus();presence[myId]=true});
+ peer.on('open',id=>{myPeerId=id;peerReady=true;setRingStatus();presence[myId]=true;setTimeout(probeAllPresence,600)});
  peer.on('connection',conn=>{peerConns[conn.peer]=conn;conn.on('data',o=>{try{if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;handleRingMsg('techface/'+myId,typeof o==='string'?o:JSON.stringify(o))}catch(e){}})});
  peer.on('disconnected',()=>{peerReady=false;setRingStatus();try{peer.reconnect()}catch(e){}});
  peer.on('error',err=>{if(err&&err.type==='unavailable-id'&&!suffix){connectPeer('-'+Math.random().toString(36).slice(2,7));return}
-  if(err&&err.type==='peer-unavailable')return;peerReady=false;setRingStatus();
+  if(err&&err.type==='peer-unavailable'){const m=String(err.message||'');contacts.forEach(c=>{if(c.tfid&&m.includes(peerIdFor(c.tfid)))presence[c.tfid]=false});renderAll();return}peerReady=false;setRingStatus();
   clearTimeout(peerRetry);peerRetry=setTimeout(()=>{if(!peerReady)connectPeer(suffix)},8000)});
  peer.on('close',()=>{peerReady=false;setRingStatus()});
 }
@@ -687,10 +749,17 @@ function handleRingMsg(topic,msg){
  if(topic.endsWith('/presence')){if(o.id&&o.id!==myId){presence[o.id]=!!o.online;renderAll()}return}
  if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;
  if(!o||o.from===myId||Date.now()-(o.ts||0)>90000||dedupe(o))return;
- if(o.type==='ring'){handleRing(o)}
+ if(o.type==='hello'||o.type==='hello-ack'){presence[o.from]=true;if(o.name)peerNames[o.from]=o.name;if(o.status)peerStatus[o.from]=o.status;if(o.face)peerFaces[o.from]=o.face;
+  if(o.type==='hello')sendTo(o.from,{type:'hello-ack',from:myId,name:myName,status:myStatus,face:myFace,ts:Date.now()});renderAll();return}
+ else if(o.type==='msg'||o.type==='group-msg'){receiveChat(o);return}
+ else if(o.type==='msg-ack'){markDelivered(o);return}
+ else if(o.type==='typing'){showTyping(o);return}
+ else if(o.type==='reaction'){receiveReaction(o);return}
+ else if(o.type==='music-sync'){playSharedSong(o);return}
+ else if(o.type==='ring'){handleRing(o)}
  else if(o.type==='cancel'&&incoming&&incoming.from===o.from){addRecent({name:incoming.name||incoming.from,code:incoming.from,audio:!!incoming.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;clearTimeout(inTimer);$('incoming').classList.remove('on');toast('Missed call')}
  else if(o.type==='accept'&&outgoing&&outgoing.room===o.room){const out=outgoing;clearOutgoing();
-  callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');playJoinDing();callerOffer()}
+  callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');playJoinDing();Promise.race([getMediaSafe(out.audio),new Promise(r=>setTimeout(r,1200))]).then(()=>callerOffer())}
  else if((o.type==='busy'||o.type==='unavailable')&&outgoing&&outgoing.room===o.room){$('outSub').textContent='Ringing… waiting for '+outgoing.name+' to open TechFace 📹'}
  else if(o.type==='decline'&&o.manual&&outgoing&&outgoing.room===o.room){const n=outgoing.name;addRecent({name:n,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'declined'});clearOutgoing();
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast(n+' declined')}
@@ -743,8 +812,8 @@ function ringContact(i,audio){const c=contacts[i];
 function ringFromInput(audio){const id=cleanCode($('nCode').value);if(!id){toast('Type their TechFace ID');return}closeSheet();ringId(id,id,audio)}
 async function ringId(id,name,audio){ensureCallAudio();
  if(id===myId){toast('That is your own ID');return}
- if(!mqttReady&&!peerReady){toast('Ringing still connecting — wait a few seconds, keep TechFace open');return}
- try{await getMedia(!!audio)}catch(e){toast('Allow camera & mic to call 🎥');return}
+ if(!mqttReady&&!peerReady)toast('Ringing connecting… sending ring + wake alert anyway 📹');
+ getMediaSafe(!!audio); // parallel — ring NEVER waits for camera
  const room='R'+randCode()+randCode();
  outgoing={id,name,audio:!!audio,room,t:Date.now()};window.__tfDir='outgoing';
  $('outAvatar').textContent=initials(name);$('outName').textContent=name;
@@ -803,9 +872,9 @@ function showIncoming(o){
 }
 async function acceptIncoming(){ensureCallAudio();if(!incoming)return false;window.__tfDir='incoming';const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
  callPeer=o.from;callId=o.room;isCaller=false;
- try{await getMedia(!!o.audio)}catch(e){toast('Allow camera & mic, then tap green camera again 🎥');callPeer=null;callId=null;sendTo(o.from,{type:'unavailable',from:myId,room:o.room,ts:Date.now()});showIncoming(o);return false}
  showCallUI(o.name||o.from,!!o.audio,'Connecting…');playJoinDing();
- sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});return true}
+ sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});
+ getMediaSafe(!!o.audio);return true}
 function declineIncoming(){if(!incoming)return false;const o=incoming;addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});incoming=null;stopRinging();$('incoming').classList.remove('on');
  clearTimeout(inTimer);sendTo(o.from,{type:'decline',manual:true,from:myId,room:o.room,ts:Date.now()});return true}
 function startRinging(){
@@ -839,16 +908,289 @@ function saveMyId(){const id=cleanCode($('myIdInput').value);
  conns.forEach(c=>{try{c.ws.close()}catch(e){}});connectRing(); // re-subscribe under new ID
 }
 document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
-registerCallSW();connectRing();updateNotifUI();document.addEventListener('click',function once(){document.removeEventListener('click',once);if(notifState()==='default')enableNotifications()});
+/* ===== v3.2 Presence, Messages, TechMusic, Bluetooth, extras ===== */
+let peerNames={},peerStatus={},peerFaces={},myStatus=LS.get('status',''),myFace=LS.get('face','');
+let msgs=LS.get('msgs',{}),unread=LS.get('unread',{}),groups=LS.get('groups',[]),openChatId=null,openChatName='',typingUntil={};
+let favorites=LS.get('favSongs',[]),playlists=LS.get('playlists',[{name:'My Playlist',songs:[]}]),queue=LS.get('queue',[]),mySongs=LS.get('mySongs',[]),nowSong=null,filterIdx=0,videoRot=0,recorder=null,recChunks=[],screenStream=null;
+function probePresence(id){if(!peer||!peerReady||!id||id===myId||id==='HOTLINE')return;
+ try{const target=peerIdFor(id);let conn=peerConns[target];
+  if(conn&&conn.open){conn.send({type:'hello',from:myId,name:myName,status:myStatus,face:myFace,peer:myPeerId,ts:Date.now()});presence[id]=true;return}
+  conn=peer.connect(target,{reliable:true});peerConns[target]=conn;
+  conn.on('data',o=>{try{if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;handleRingMsg('techface/'+myId,typeof o==='string'?o:JSON.stringify(o))}catch(e){}});
+  conn.on('open',()=>{presence[id]=true;peerMap[id]=target;try{conn.send({type:'hello',from:myId,name:myName,status:myStatus,face:myFace,peer:myPeerId,ts:Date.now()})}catch(e){}renderAll()});
+  conn.on('error',()=>{presence[id]=false;renderAll()});
+ }catch(e){}}
+function probeAllPresence(){contacts.forEach((c,i)=>{if(c.tfid&&c.tfid!==myId)setTimeout(()=>probePresence(c.tfid),i*350)})}
+setInterval(()=>{if(peerReady)probeAllPresence()},25000);
+function saveMsgs(){LS.set('msgs',msgs);LS.set('unread',unread);updateMsgBadge()}
+function updateMsgBadge(){const n=Object.values(unread).reduce((a,b)=>a+(+b||0),0),b=$('msgBadge');if(b){b.textContent=n;b.style.display=n?'inline-block':'none'}}
+function convName(id){const g=groups.find(x=>x.id===id);if(g)return g.name;const c=contacts.find(x=>x.tfid===id);return c?c.name:(peerNames[id]||id)}
+function renderMessages(){const box=$('msgList');if(!box)return;const q=(($('searchMsgs')||{}).value||'').toLowerCase();
+ const ids=new Set([...contacts.filter(c=>c.tfid&&c.tfid!==myId&&c.tfid!=='HOTLINE').map(c=>c.tfid),...Object.keys(msgs),...groups.map(g=>g.id)]);
+ let rows=[...ids].map(id=>{const list=msgs[id]||[],last=list[list.length-1];return{id,name:convName(id),last,t:last?last.ts:0,un:unread[id]||0}})
+  .filter(r=>!q||r.name.toLowerCase().includes(q)||r.id.toLowerCase().includes(q)).sort((a,b)=>b.t-a.t);
+ box.innerHTML=rows.length?rows.map(r=>`<div class="row"><span class="avatar ${r.id.startsWith('GROUP')?'purple':'blue'}">${initials(r.name)}</span>
+ <button class="grow" style="text-align:left;font-size:17px;color:inherit" onclick="openChat('${esc(r.id)}','${esc(r.name)}')">${esc(r.name)} ${r.un?`<span class="badge">${r.un}</span>`:''}<div class="sub">${r.last?esc(r.last.text||'📎 Attachment'):'Tap to message'}${presence[r.id]?' • 🟢 online':''}</div></button>
+ ${r.id.startsWith('GROUP')?'':`<button class="vidbtn" onclick="ringId('${esc(r.id)}','${esc(r.name)}',false)">📹</button><button class="vidbtn" onclick="ringId('${esc(r.id)}','${esc(r.name)}',true)">📞</button>`}</div>`).join(''):'<div class="empty">No chats yet 💬</div>'}
+function openChat(id,name){openChatId=id;openChatName=name||convName(id);unread[id]=0;saveMsgs();probePresence(id);
+ const g=groups.find(x=>x.id===id);
+ sheet(`<div class="chatwrap"><div class="chathead"><button class="cancelbtn" onclick="closeSheet();openChatId=null">‹ Back</button>
+ <span class="avatar blue">${initials(openChatName)}</span><b>${esc(openChatName)}<div class="sub" id="chatSub">${g?'Group • '+g.members.join(', '):'ID '+esc(id)+(presence[id]?' • 🟢 online':' • ⚪ not seen online')+(peerStatus[id]?' • '+esc(peerStatus[id]):'')}</div></b>
+ <span class="iconrow">${g?'':`<button onclick="closeSheet();ringId('${esc(id)}','${esc(openChatName)}',false)">📹</button><button onclick="closeSheet();ringId('${esc(id)}','${esc(openChatName)}',true)">📞</button>`}</span></div>
+ <div class="chatmsgs" id="chatMsgs"></div>
+ <div style="display:flex;gap:6px;font-size:22px;padding:4px 2px">${['😂','❤️','🔥','👍','😮','🎉','📹','🎵'].map(e=>`<button onclick="sendChatText('${e}')">${e}</button>`).join('')}
+ <button onclick="document.getElementById('chatFile').click()" title="Photo/file">📎</button><button id="voiceBtn" onclick="voiceMessage()" title="Voice message">🎤</button>
+ <button onclick="shareSongToChat()" title="Share song">🎵</button></div>
+ <input type="file" id="chatFile" style="display:none" onchange="sendChatFile(this)">
+ <div class="chatbar"><input id="chatInput" placeholder="Message ${esc(openChatName)}…" oninput="sendTyping()" onkeydown="if(event.key==='Enter')sendChatText()">
+ <button onclick="sendChatText()">⬆️</button></div></div>`,true);
+ renderChat();setTimeout(()=>{const i=$('chatInput');if(i)i.focus()},200)}
+function renderChat(){const box=$('chatMsgs');if(!box||!openChatId)return;const list=msgs[openChatId]||[];
+ box.innerHTML=list.length?list.map(m=>`<div class="bubble ${m.fromMe?'me':'them'}" onclick="reactTo('${m.id}')">${m.img?`<img src="${m.img}" style="max-width:220px;border-radius:12px;display:block">`:''}${m.audio?`<audio controls src="${m.audio}" style="max-width:230px"></audio>`:''}${m.file?`📎 ${esc(m.file)}`:''}${esc(m.text||'')}
+ ${m.reaction?`<div>${esc(m.reaction)}</div>`:''}<small>${new Date(m.ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}${m.fromMe?' • '+(m.status||'sent'):''}</small></div>`).join(''):'<div class="empty">Say hi 👋</div>';
+ box.scrollTop=box.scrollHeight}
+function sendChatText(text){const inp=$('chatInput');text=(text||(inp?inp.value:'')).trim();if(!text||!openChatId)return;if(inp)inp.value='';
+ const m={id:'m'+Date.now()+Math.random().toString(36).slice(2,6),fromMe:true,text,ts:Date.now(),status:presence[openChatId]?'sent':'queued'};
+ (msgs[openChatId]=msgs[openChatId]||[]).push(m);saveMsgs();renderChat();renderMessages();dispatchChat(openChatId,m)}
+function dispatchChat(id,m){const g=groups.find(x=>x.id===id);
+ const payload={type:g?'group-msg':'msg',from:myId,name:myName,to:id,group:g?g.name:'',members:g?g.members:[],msgId:m.id,text:m.text||'',img:m.img||'',audio:m.audio||'',file:m.file||'',ts:m.ts};
+ if(g)g.members.filter(x=>x!==myId).forEach(x=>sendTo(x,payload));else sendTo(id,payload)}
+function receiveChat(o){const id=o.type==='group-msg'?o.to:o.from;
+ if(o.type==='group-msg'&&!groups.some(g=>g.id===id)){groups.push({id,name:o.group||'Group',members:o.members||[o.from,myId]});LS.set('groups',groups)}
+ const list=msgs[id]=msgs[id]||[];if(list.some(m=>m.id===o.msgId)){sendTo(o.from,{type:'msg-ack',from:myId,msgId:o.msgId,to:id,ts:Date.now()});return}
+ list.push({id:o.msgId,fromMe:false,from:o.from,text:(o.type==='group-msg'?(o.name||o.from)+': ':'')+(o.text||''),img:o.img,audio:o.audio,file:o.file,ts:o.ts||Date.now()});
+ if(openChatId!==id){unread[id]=(unread[id]||0)+1;toast('💬 '+(o.name||o.from)+': '+(o.text||'attachment'))}
+ saveMsgs();renderMessages();renderChat();sendTo(o.from,{type:'msg-ack',from:myId,msgId:o.msgId,to:id,ts:Date.now()})}
+function markDelivered(o){const list=msgs[o.to]||[];const m=list.find(x=>x.id===o.msgId);if(m){m.status='delivered ✓';saveMsgs();renderChat()}}
+setInterval(()=>{Object.keys(msgs).forEach(id=>(msgs[id]||[]).filter(m=>m.fromMe&&m.status==='queued').forEach(m=>{dispatchChat(id,m);if(presence[id])m.status='sent'}));saveMsgs()},15000);
+let typingSent=0;function sendTyping(){if(!openChatId||Date.now()-typingSent<2500)return;typingSent=Date.now();
+ const g=groups.find(x=>x.id===openChatId);(g?g.members.filter(x=>x!==myId):[openChatId]).forEach(x=>sendTo(x,{type:'typing',from:myId,name:myName,to:openChatId,ts:Date.now()}))}
+function showTyping(o){const el=$('chatSub');if(el&&(openChatId===o.from||openChatId===o.to))el.textContent=(o.name||o.from)+' is typing…';setTimeout(renderMessages,3000)}
+function reactTo(mid){const e=prompt('Reaction emoji:','❤️');if(!e||!openChatId)return;
+ const m=(msgs[openChatId]||[]).find(x=>x.id===mid);if(m)m.reaction=e;saveMsgs();renderChat();
+ const g=groups.find(x=>x.id===openChatId);(g?g.members.filter(x=>x!==myId):[openChatId]).forEach(x=>sendTo(x,{type:'reaction',from:myId,to:openChatId,msgId:mid,reaction:e,ts:Date.now()}))}
+function receiveReaction(o){const m=(msgs[o.to]||[]).find(x=>x.id===o.msgId);if(m){m.reaction=o.reaction;saveMsgs();renderChat()}}
+function sendChatFile(input){const f=input.files&&input.files[0];if(!f||!openChatId)return;
+ if(f.size>1800000){toast('File too big for TechFace chat (max ~1.8MB) — share a link instead');return}
+ const r=new FileReader();r.onload=()=>{const isImg=f.type.startsWith('image/');
+  const m={id:'m'+Date.now(),fromMe:true,text:isImg?'':f.name,img:isImg?r.result:'',file:isImg?'':f.name,ts:Date.now(),status:'sent'};
+  (msgs[openChatId]=msgs[openChatId]||[]).push(m);saveMsgs();renderChat();dispatchChat(openChatId,m)};r.readAsDataURL(f);input.value=''}
+let voiceRec=null,voiceChunks=[];
+async function voiceMessage(){const b=$('voiceBtn');
+ if(voiceRec&&voiceRec.state==='recording'){voiceRec.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];voiceRec=new MediaRecorder(st);
+  voiceRec.ondataavailable=e=>voiceChunks.push(e.data);
+  voiceRec.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(b)b.textContent='🎤';
+   const blob=new Blob(voiceChunks,{type:voiceRec.mimeType||'audio/webm'});const r=new FileReader();
+   r.onload=()=>{const m={id:'m'+Date.now(),fromMe:true,text:'🎤 Voice message',audio:r.result,ts:Date.now(),status:'sent'};
+    (msgs[openChatId]=msgs[openChatId]||[]).push(m);saveMsgs();renderChat();dispatchChat(openChatId,m)};r.readAsDataURL(blob)};
+  voiceRec.start();if(b)b.textContent='⏹️';toast('Recording… tap 🎤 again to send')}catch(e){toast('Mic blocked for voice message')}}
+function newChatPrompt(){const id=cleanCode(prompt('Their TechFace ID:',''));if(id)openChat(id,convName(id))}
+function createGroup(){const name=prompt('Group name:','');if(!name)return;
+ const picks=contacts.filter(c=>c.tfid&&c.tfid!==myId&&c.tfid!=='HOTLINE');
+ sheet(`<h2>👥 ${esc(name)}</h2><p class="note">Pick people. Group messages go to everyone. Calls stay 1-to-1.</p>
+ ${picks.map((c,i)=>`<label class="row"><input type="checkbox" class="grpPick" value="${esc(c.tfid)}" style="width:22px;height:22px"><span class="grow">${esc(c.name)}<div class="sub">ID ${esc(c.tfid)}</div></span></label>`).join('')}
+ <button class="act green" onclick="finishGroup('${esc(name)}')">Create Group</button><button class="act gray" onclick="closeSheet()">Cancel</button>`)}
+function finishGroup(name){const members=[myId,...[...document.querySelectorAll('.grpPick:checked')].map(x=>x.value)];
+ if(members.length<2){toast('Pick at least one person');return}
+ const g={id:'GROUP'+randCode(),name,members};groups.push(g);LS.set('groups',groups);openChat(g.id,name);
+ members.filter(x=>x!==myId).forEach(x=>sendTo(x,{type:'group-msg',from:myId,name:myName,to:g.id,group:name,members,msgId:'m'+Date.now(),text:'👥 '+myName+' made group '+name,ts:Date.now()}))}
+function setMyStatus(){const v=prompt('My status / story text:',myStatus);if(v===null)return;myStatus=v.slice(0,120);LS.set('status',myStatus);
+ const el=$('myStatusSub');if(el)el.textContent=myStatus||'Tap to set status text';probeAllPresence();toast('Status set 💭')}
+function setFacePhoto(input){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{myFace=r.result;LS.set('face',myFace);probeAllPresence();toast('Face photo saved 🙂')};r.readAsDataURL(f);input.value=''}
+function showMyQR(){const link=roomUrl(myId);
+ sheet(`<h2>Invite People 🔗</h2><div class="codebig">${esc(myId)}</div>
+ <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(link)}" style="display:block;margin:12px auto;border-radius:14px;background:#fff;padding:8px" alt="QR">
+ <div class="field"><label>My call link</label><input readonly value="${link}" onclick="this.select()"></div>
+ <button class="act green" onclick="shareInvite()">↗️ Share Invite</button>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:?&body=${encodeURIComponent(inviteText())}">💬 Text Invite</a>
+ <button class="act" onclick="copyText('${link}')">📋 Copy Link</button>
+ <button class="act" onclick="scanQR()">📷 Scan Someone's QR</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>`)}
+async function scanQR(){if(!('BarcodeDetector' in window)){toast('QR scan not supported in this browser — type their ID instead');joinPrompt();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  sheet(`<h2>Scan QR 📷</h2><video id="qrVid" autoplay playsinline style="width:100%;border-radius:14px"></video><button class="act gray" onclick="closeSheet()">Cancel</button>`);
+  const v=$('qrVid');v.srcObject=st;const det=new BarcodeDetector({formats:['qr_code']});
+  const tick=async()=>{if(!document.body.contains(v)){st.getTracks().forEach(t=>t.stop());return}
+   try{const codes=await det.detect(v);if(codes.length){st.getTracks().forEach(t=>t.stop());
+    const raw=codes[0].rawValue;let id='';try{id=cleanCode(new URL(raw).searchParams.get('call')||raw)}catch(e){id=cleanCode(raw)}
+    if(id){contacts.push({name:id,code:id,tfid:id,phone:'',color:'blue'});LS.set('contacts',contacts);renderAll();toast('Added '+id);openChat(id,id);return}}}catch(e){}
+   setTimeout(tick,400)};tick()}catch(e){toast('Camera blocked for QR scan')}}
+/* TechMusic */
+const ARYA_SONGS=[{title:'Christmas - Bandari',artist:'Tech VR',url:'https://techvr0890.github.io/christmas-song-bandari.mp3'},
+ {title:'Christmas - Fully Persian',artist:'Tech VR',url:'https://techvr0890.github.io/christmas-song-fully-persian.mp3'},
+ {title:'Christmas - Persian Style',artist:'Tech VR',url:'https://techvr0890.github.io/christmas-song-persian-style.mp3'},
+ {title:'Christmas Song for the World',artist:'Tech VR',url:'https://techvr0890.github.io/christmas-song-for-the-world.mp3'},
+ {title:'Sunlight on the Floorboards',artist:'Tech VR',url:'',note:'Spotify single — search it above'}];
+function songRow(s,i,src){return `<div class="row songrow">${s.art?`<img src="${esc(s.art)}">`:`<span class="avatar green">🎵</span>`}
+ <button class="grow" style="text-align:left;font-size:16px;color:inherit" onclick="playSong(${i},'${src}')"><b>${esc(s.title)}</b><div class="sub">${esc(s.artist||'')}${s.note?' • '+esc(s.note):''}</div></button>
+ <button class="vidbtn" onclick="favSong(${i},'${src}')" title="Favorite">❤️</button>
+ <button class="vidbtn" onclick="queueSong(${i},'${src}')" title="Queue">➕</button>
+ <button class="vidbtn" onclick="shareSong(${i},'${src}')" title="Share">↗️</button></div>`}
+let searchSongs=[];
+function renderAryaSongs(){const a=$('aryaSongs');if(a)a.innerHTML=ARYA_SONGS.map((s,i)=>songRow(s,i,'arya')).join('');
+ const m=$('myMusic');if(m){const all=[...mySongs,...favorites];
+  m.innerHTML=(all.length?all.map((s,i)=>songRow(s,i,'mine')).join(''):'<div class="empty">No favorites/my songs yet — tap ❤️ on a song</div>')
+  +`<button class="row" onclick="playQueue()"><span class="grow" style="color:#007aff">▶️ Play Queue (${queue.length})</span></button>
+    <button class="row" onclick="newPlaylist()"><span class="grow" style="color:#007aff">＋ New Playlist (${playlists.length})</span></button>`}}
+function getSong(i,src){return src==='now'?nowSong:src==='arya'?ARYA_SONGS[i]:src==='search'?searchSongs[i]:[...mySongs,...favorites][i]}
+function playSong(i,src){const s=getSong(i,src);if(!s)return;nowSong=s;
+ if(s.url){const a=$('musicAudio');a.src=s.url;a.play().catch(()=>toast('Tap play ▶️'));$('musicStatus').textContent='▶️ '+s.title+' — '+s.artist}
+ else searchMusic(s.title+' '+s.artist)}
+async function searchMusic(q){q=(q||($('musicSearch')||{}).value||'').trim();if(!q){toast('Type a song');return}
+ $('musicResults').innerHTML='<div class="empty">Searching 🎵…</div>';
+ if(spotifyToken()){try{const r=await fetch('https://api.spotify.com/v1/search?type=track&limit=15&q='+encodeURIComponent(q),{headers:{Authorization:'Bearer '+spotifyToken()}});
+  const d=await r.json();searchSongs=(d.tracks.items||[]).map(t=>({title:t.name,artist:t.artists.map(a=>a.name).join(', '),url:t.preview_url||'',art:t.album.images[2]&&t.album.images[2].url,spotify:t.id}));
+  $('musicResults').innerHTML=searchSongs.map((s,i)=>songRow(s,i,'search')).join('')||'<div class="empty">No Spotify results</div>';return}catch(e){}}
+ try{const r=await fetch('https://itunes.apple.com/search?media=music&limit=20&term='+encodeURIComponent(q));const d=await r.json();
+  searchSongs=(d.results||[]).filter(x=>x.previewUrl).map(x=>({title:x.trackName,artist:x.artistName,url:x.previewUrl,art:x.artworkUrl100}));
+  $('musicResults').innerHTML=searchSongs.length?searchSongs.map((s,i)=>songRow(s,i,'search')).join(''):'<div class="empty">No previews found</div>';
+ }catch(e){$('musicResults').innerHTML='<div class="empty">Search failed — check internet</div>'}}
+function favSong(i,src){const s=getSong(i,src);if(s&&!favorites.some(x=>x.title===s.title&&x.url===s.url)){favorites.push(s);LS.set('favSongs',favorites);renderAryaSongs();toast('❤️ Favorited '+s.title)}}
+function queueSong(i,src){const s=getSong(i,src);if(s){queue.push(s);LS.set('queue',queue);renderAryaSongs();toast('➕ Queued '+s.title)}}
+function playQueue(){if(!queue.length){toast('Queue empty');return}const s=queue.shift();LS.set('queue',queue);nowSong=s;
+ const a=$('musicAudio');a.src=s.url;a.play().catch(()=>{});a.onended=()=>playQueue();renderAryaSongs()}
+function newPlaylist(){const n=prompt('Playlist name:','');if(!n)return;playlists.push({name:n,songs:nowSong?[nowSong]:[]});LS.set('playlists',playlists);renderAryaSongs();toast('Playlist '+n+' 🎵')}
+function addSongUrl(){const u=prompt('Paste song URL (YouTube / Spotify / Apple Music / SoundCloud / MP3):','');if(!u)return;
+ const s={title:'My Song',artist:'Link',url:u};mySongs.push(s);LS.set('mySongs',mySongs);renderAryaSongs();embedSongUrl(u)}
+function embedSongUrl(u){const box=$('spotifyEmbed');let html='';
+ const yt=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/),sp=u.match(/spotify\.com\/(track|album|playlist)\/([\w]+)/);
+ if(yt)html=`<iframe width="100%" height="220" src="https://www.youtube.com/embed/${yt[1]}" allow="autoplay;encrypted-media" allowfullscreen style="border:0;border-radius:14px"></iframe>`;
+ else if(sp)html=`<iframe width="100%" height="180" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" allow="encrypted-media" style="border:0;border-radius:14px"></iframe>`;
+ else if(/music\.apple\.com/.test(u))html=`<iframe width="100%" height="180" src="${esc(u.replace('music.apple.com','embed.music.apple.com'))}" allow="encrypted-media" style="border:0;border-radius:14px"></iframe>`;
+ else if(/soundcloud\.com/.test(u))html=`<iframe width="100%" height="180" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}" style="border:0;border-radius:14px"></iframe>`;
+ else if(/\.mp3($|\?)/i.test(u)){$('musicAudio').src=u;$('musicAudio').play().catch(()=>{});return}
+ else{window.open(u,'_blank');return}
+ box.innerHTML=html;toast('Song loaded 🎵')}
+function uploadMp3(input){const f=input.files&&input.files[0];if(!f)return;const url=URL.createObjectURL(f);
+ nowSong={title:f.name,artist:'My upload',url};const a=$('musicAudio');a.src=url;a.play().catch(()=>{});
+ $('musicStatus').textContent='▶️ '+f.name+' (this phone only)';input.value='';toast('MP3 playing 🎵')}
+function musicConnect(app){const q=encodeURIComponent(($('musicSearch')||{}).value||'Tech VR');
+ if(app==='spotify'){spotifyConnect();return}
+ const urls={apple:'https://music.apple.com/us/search?term='+q,youtube:'https://music.youtube.com/search?q='+q,soundcloud:'https://soundcloud.com/search?q='+q};
+ window.open(urls[app],'_blank');toast('Opened '+app+' — paste a song link back with Add Song by URL 🎵')}
+function shareSong(i,src){const s=getSong(i,src);if(!s)return;nowSong=s;
+ const target=callPeer||openChatId;
+ if(target&&!String(target).startsWith('GROUP')){sendTo(target,{type:'music-sync',from:myId,name:myName,title:s.title,artist:s.artist,url:s.url,at:Date.now()+1500,ts:Date.now()});
+  toast('🎵 Playing together with '+convName(target));setTimeout(()=>playSong(i,src),1500);return}
+ const text='🎵 '+s.title+' — '+s.artist+' '+(s.url||'');
+ if(navigator.share)navigator.share({title:s.title,text}).catch(()=>{});else copyText(text)}
+function shareSongToChat(){if(!nowSong){toast('Play/search a song in TechMusic first 🎵');go('music');return}
+ if(openChatId){sendChatText('🎵 '+nowSong.title+' — '+nowSong.artist+' '+(nowSong.url||''));shareSong(0,'now')}}
+function playSharedSong(o){toast('🎵 '+(o.name||o.from)+' shared: '+o.title);
+ const delay=Math.max(0,(o.at||Date.now())-Date.now());
+ setTimeout(()=>{if(o.url){const a=$('musicAudio');a.src=o.url;a.play().catch(()=>toast('Tap ▶️ in TechMusic to hear the shared song'))}},delay)}
+/* Spotify PKCE (own Client ID, no secret) */
+function saveSpotifyClient(){LS.set('spotifyClient',$('spotifyClientId').value.trim());toast('Spotify Client ID saved')}
+function spotifyToken(){const t=sessionStorage.getItem('tfSpotifyToken'),e=+sessionStorage.getItem('tfSpotifyExp')||0;return t&&Date.now()<e?t:''}
+async function spotifyConnect(){if(spotifyToken()){toast('Spotify connected 🟢 Search in TechMusic');return}
+ const cid=LS.get('spotifyClient','')||(($('spotifyClientId')||{}).value||'').trim();
+ if(!cid){sheet(`<h2>Connect Spotify 🟢</h2><p class="note">Full Spotify needs <b>your</b> Spotify login + Premium. One-time free setup:<br>1. developer.spotify.com → Create app<br>2. Redirect URI: <b>${location.origin+location.pathname}</b><br>3. Copy Client ID, paste in Settings → Spotify Client ID<br>4. Tap Connect Spotify again and log in.</p>
+ <button class="act green" onclick="window.open('https://developer.spotify.com/dashboard','_blank')">Open Spotify Developer</button>
+ <button class="act" onclick="window.open('https://open.spotify.com/search/'+encodeURIComponent(($('musicSearch')||{}).value||'Tech VR'),'_blank')">Just Open Spotify Search</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>`);return}
+ const verifier=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now();
+ sessionStorage.setItem('tfSpotifyVerifier',verifier);
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+ const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ location.href='https://accounts.spotify.com/authorize?response_type=code&client_id='+encodeURIComponent(cid)
+  +'&scope='+encodeURIComponent('streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state')
+  +'&redirect_uri='+encodeURIComponent(location.origin+location.pathname)+'&code_challenge_method=S256&code_challenge='+challenge}
+async function spotifyCallback(){const code=new URLSearchParams(location.search).get('code');if(!code)return;
+ const cid=LS.get('spotifyClient',''),verifier=sessionStorage.getItem('tfSpotifyVerifier');if(!cid||!verifier)return;
+ try{const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:location.origin+location.pathname,client_id:cid,code_verifier:verifier})});
+  const d=await r.json();if(d.access_token){sessionStorage.setItem('tfSpotifyToken',d.access_token);
+   sessionStorage.setItem('tfSpotifyExp',Date.now()+(d.expires_in-60)*1000);toast('Spotify connected 🟢');
+   const el=$('spotifyStatus');if(el)el.textContent='Connected ✓ — search plays Spotify previews/embeds'}
+ }catch(e){}
+ history.replaceState({},'',location.pathname)}
+/* Bluetooth / audio output */
+async function bluetoothAudio(){let name='';
+ try{if(navigator.bluetooth&&navigator.bluetooth.requestDevice){
+  const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});
+  name=dev.name||'Bluetooth device';toast('🎧 '+name+' picked — set it as audio output below if asked');
+ }}catch(e){if(e&&e.name!=='NotFoundError')toast('Bluetooth picker cancelled/unavailable')}
+ let outs=[];try{const devs=await navigator.mediaDevices.enumerateDevices();outs=devs.filter(d=>d.kind==='audiooutput')}catch(e){}
+ sheet(`<h2>🎧 Bluetooth / Audio Output</h2>
+ ${name?`<p class="note">Picked: <b>${esc(name)}</b></p>`:''}
+ ${outs.length?outs.map((d,i)=>`<button class="act" onclick="setAudioOut('${esc(d.deviceId)}','${esc(d.label||'Speaker '+(i+1))}')">${esc(d.label||'Audio output '+(i+1))}</button>`).join('')
+ :'<p class="note">No audio outputs listed by this browser.</p>'}
+ <p class="note">iPhone/AirPods: connect in iOS Settings → Bluetooth, then swipe down → AirPlay/audio and pick your AirPods. Safari does not let websites switch AirPods directly. Android/Chrome: pick output above.</p>
+ <button class="act gray" onclick="closeSheet()">Done</button>`);
+ const el=$('btStatus');if(el&&name)el.textContent='🎧 '+name}
+async function setAudioOut(id,label){try{for(const el of[$('remoteVid'),$('musicAudio')])if(el&&el.setSinkId)await el.setSinkId(id);
+ toast('Audio → '+label+' 🎧');const el=$('btStatus');if(el)el.textContent='🎧 '+label}catch(e){toast('Could not switch output here')}closeSheet()}
+/* In-call extras */
+function inCallChat(){if(callPeer)openChat(callPeer,current?current.name:callPeer);else toast('No one in call')}
+const FILTERS=[['Normal','none'],['Beauty','brightness(1.12) contrast(1.05) saturate(1.25)'],['B&W','grayscale(1)'],['Warm','sepia(.45) saturate(1.4)'],['Cool','hue-rotate(25deg) saturate(1.2)'],['Neon','saturate(2.2) contrast(1.25) hue-rotate(-20deg)'],['Mirror','none']];
+function cycleFilter(){filterIdx=(filterIdx+1)%FILTERS.length;const[name,f]=FILTERS[filterIdx];
+ $('remoteVid').style.filter=f;$('localVid').style.filter=f;
+ $('localVid').style.transform=(name==='Mirror'?'scaleX(-1) ':'')+'rotate('+videoRot+'deg)';toast('✨ Filter: '+name)}
+function rotateVideo(){videoRot=(videoRot+90)%360;$('localVid').style.transform='rotate('+videoRot+'deg)';
+ $('remoteVid').style.transform='rotate('+videoRot+'deg)';toast('🔃 Rotated '+videoRot+'° — tap 📹 flip for front/back')}
+async function shareScreen(){if(screenStream){stopShare();return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Screen share not supported in this browser (iPhone Safari limits it)');return}
+ try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});const t=screenStream.getVideoTracks()[0];
+  t.onended=stopShare;
+  if(pc){const snd=pc.getSenders().find(x=>x.track&&x.track.kind==='video');
+   if(snd)await snd.replaceTrack(t);else{pc.addTrack(t,screenStream);await renegotiate()}}
+  $('localVid').srcObject=screenStream;$('localVid').style.display='block';toast('🖥️ Sharing screen — tap again to stop');
+ }catch(e){toast('Screen share cancelled/blocked')}}
+async function stopShare(){if(screenStream){screenStream.getTracks().forEach(t=>t.stop());screenStream=null}
+ if(localStream){$('localVid').srcObject=localStream;const vt=localStream.getVideoTracks()[0];
+  if(pc&&vt){const snd=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(snd)await snd.replaceTrack(vt)}}
+ toast('Screen share stopped')}
+function screenshotCall(){try{const v=$('remoteVid'),c=document.createElement('canvas');
+ c.width=v.videoWidth||720;c.height=v.videoHeight||1280;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='techface-screenshot.png';a.click();toast('📸 Screenshot saved')}
+ catch(e){toast('Screenshot failed — no video yet')}}
+function toggleRecord(){if(recorder&&recorder.state==='recording'){recorder.stop();return}
+ const stream=remoteStream&&remoteStream.getTracks().length?remoteStream:localStream;
+ if(!stream||!window.MediaRecorder){toast('Record not supported / no call video');return}
+ recChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>recChunks.push(e.data);
+ recorder.onstop=()=>{const blob=new Blob(recChunks,{type:recorder.mimeType||'video/webm'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='techface-call.webm';a.click();
+  $('recBtn').textContent='⏺️';toast('⏺️ Recording saved')};
+ recorder.start();$('recBtn').textContent='⏹️';toast('⏺️ Recording… tap again to save')}
+
+async function runSelfTest(){const out=[];const ok=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
+ const origGUM=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
+ try{if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('blocked'))}catch(e){}
+ localStream=null;mediaPromise=null;
+ await ringId('KINGSTON','Kingston',false);
+ ok('ring sent without camera',!!outgoing&&document.getElementById('outgoing').classList.contains('on'));
+ await new Promise(r=>setTimeout(r,300));
+ ok('no-media stream fallback',!!localStream&&localStream.getTracks().length===0);
+ cancelOutgoing();localStream=null;mediaPromise=null;
+ showIncoming({from:'KINGSTON',name:'Kingston',room:'RTEST123',audio:false,ts:Date.now()});
+ const acc=await acceptIncoming();
+ ok('accept without camera (no decline)',acc===true&&callId==='RTEST123'&&document.getElementById('call').classList.contains('on'));
+ endCall(false);localStream=null;mediaPromise=null;
+ openChat('KINGSTON','Kingston');sendChatText('test hi');
+ ok('chat stored+queued/sent',(msgs['KINGSTON']||[]).some(m=>m.text==='test hi'));
+ ok('music library',ARYA_SONGS.length>=5);ok('filters',FILTERS.length>=7);
+ ok('presence probe fn',typeof probePresence==='function');
+ try{if(navigator.mediaDevices&&origGUM)navigator.mediaDevices.getUserMedia=origGUM}catch(e){}
+ const pre=document.createElement('pre');pre.id='testResults';pre.textContent=out.join('\n');
+ pre.style.cssText='position:fixed;inset:0;background:#fff;color:#000;z-index:999;padding:30px;font-size:20px;white-space:pre-wrap';
+ document.body.appendChild(pre);return out}
+
+spotifyCallback();registerCallSW();connectRing();updateNotifUI();document.addEventListener('click',function once(){document.removeEventListener('click',once);if(notifState()==='default')enableNotifications()});
 
 renderAll();autoSelfPreview();
 // Deep link: ?call=ID rings that person directly (no login, no meeting)
 const _qs=new URLSearchParams(location.search);
 const callParam=_qs.get('call')||_qs.get('room');
+if(_qs.get('view'))go(_qs.get('view'));
+if(_qs.get('test'))setTimeout(runSelfTest,800);
+if(_qs.get('chat'))setTimeout(()=>openChat(cleanCode(_qs.get('chat')),convName(cleanCode(_qs.get('chat')))),400);
 if(callParam){const cid=cleanCode(callParam);
+ const _cname=(contacts.find(c=>c.tfid===cid)||{}).name||cid;
  if(cid&&_qs.get('invite')){ // invite recipient: join as guest so the ring can reach the host ID
-  myId='GUEST'+randCode();myName='Guest';renderAll();
+  myId='GUEST'+randCode();myName=(_qs.get('name')||'Guest').slice(0,40);renderAll();
   conns.forEach(c=>{try{c.ws.close()}catch(e){}});connectRing();
-  toast('Joining TechFace call 📹');setTimeout(()=>ringId(cid,cid,false),1600);
- }else if(cid&&cid!==myId)setTimeout(()=>ringId(cid,cid,false),900)}
+  toast('Joining TechFace call with '+_cname+' 📹');setTimeout(()=>ringId(cid,_cname,false),1600);
+ }else if(cid&&cid!==myId)setTimeout(()=>ringId(cid,_cname,false),900)}
 </script></body></html>
