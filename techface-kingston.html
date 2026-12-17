@@ -130,6 +130,43 @@ main{max-width:620px}
 .songrow img{width:52px;height:52px;border-radius:8px}.diag{font-size:13px;color:#6d6d72;line-height:1.5}
 #callBar{overflow-x:auto;justify-content:flex-start}#callBar button{flex:0 0 56px;width:56px;height:56px;font-size:21px}
 @media(prefers-color-scheme:dark){.bubble.them{background:#2c2c2e;color:#fff}.chatbar input{background:#2c2c2e;color:#fff}}
+
+ /* v3.3 FaceTime ringing + call waiting */
+ #incoming,#outgoing{overflow:hidden}
+ .ringSelf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;filter:brightness(.72)}
+ #incoming>div,#outgoing>div{position:relative;z-index:2}
+#incoming>.ringSelf,#outgoing>.ringSelf{position:absolute;inset:0;z-index:0}
+ .ringSelfPiP{position:absolute!important;top:calc(env(safe-area-inset-top) + 18px);right:16px;width:92px;height:132px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.7);transform:scaleX(-1);display:none;z-index:3!important;box-shadow:0 8px 28px rgba(0,0,0,.5);background:#222}
+ .selfLabel{position:absolute!important;top:calc(env(safe-area-inset-top) + 156px);right:16px;width:92px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 6px #000;z-index:3}
+ .bigavatar{position:relative;overflow:visible}
+ .bigavatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;position:relative;z-index:2}
+ .bigavatar:before,.bigavatar:after{content:'';position:absolute;inset:-14px;border:2px solid rgba(52,199,89,.75);border-radius:50%;animation:ringPulse 1.8s ease-out infinite;z-index:0}
+ .bigavatar:after{animation-delay:.9s}
+ @keyframes ringPulse{0%{transform:scale(.82);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+ #callWaiting{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:90;display:none;background:rgba(28,28,30,.96);color:#fff;border-radius:26px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px)}
+ #callWaiting.on{display:block;animation:waitDrop .35s ease}
+ @keyframes waitDrop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+ .waitTop{display:flex;align-items:center;gap:14px;text-align:left}
+ .waitAvatar{width:72px;height:72px;flex:0 0 72px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;background:linear-gradient(135deg,#64d2ff,#007aff);box-shadow:0 0 0 3px rgba(52,199,89,.65)}
+ .waitAvatar img{width:100%;height:100%;object-fit:cover}
+ .waitTop b{font-size:24px;display:block}.waitTop small{color:#c7c7cc;font-size:15px;line-height:1.35;display:block}
+ .waitBtns{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:14px}
+ .waitBtns button{border-radius:16px;padding:15px 8px;font-size:17px;font-weight:800;color:#fff}
+ #waitDecline{background:#ff3b30}#waitAccept{background:#34c759}
+ .waitNote{text-align:center;color:#aeaeb2;font-size:13px;margin-top:9px}
+
+ /* v3.3 in-call PiP minimize + group tiles */
+ #call.minimized{inset:auto;right:14px;bottom:calc(env(safe-area-inset-bottom) + 92px);width:156px;height:224px;border-radius:24px;overflow:hidden;z-index:65;box-shadow:0 18px 55px rgba(0,0,0,.65);border:2px solid rgba(255,255,255,.75);cursor:pointer}
+ #call.minimized #callTop,#call.minimized #callBar{display:none}
+ #call.minimized #localVid{width:48px;height:66px;top:8px;right:8px;border-radius:10px}
+ #call.minimized #groupTiles{display:none}
+ #pipLabel{display:none;position:absolute;left:0;right:0;bottom:0;z-index:5;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.78));padding:22px 8px 8px;text-align:center;font-size:13px;font-weight:800}
+ #call.minimized #pipLabel{display:block}
+ #groupTiles{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;gap:8px;max-width:72%}
+ .groupTile{width:92px;height:128px;border-radius:16px;overflow:hidden;position:relative;background:#222;border:2px solid rgba(255,255,255,.65)}
+ .groupTile video{width:100%;height:100%;object-fit:cover}
+ .groupTile span{position:absolute;left:0;right:0;bottom:0;color:#fff;font-size:12px;font-weight:800;text-align:center;background:rgba(0,0,0,.55);padding:3px}
+ .ctlLabel{font-size:10px;display:block;margin-top:1px}
 </style></head><body>
 <div id="statusbar"><span id="clock">9:41</span><span class="icons">▂▄▆ 📶 🔋</span></div>
 <header><div><h1 id="title">FaceTime</h1><div style="color:#8e8e93;font-size:15px;margin-top:2px">For Kingston · iPhone 17 📹</div></div><button id="editBtn" onclick="openAdd()">＋</button></header>
@@ -161,7 +198,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.2.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.3.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -227,7 +264,7 @@ main{max-width:620px}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.2.0 for Kingston · iPhone 17 — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.3.0 for Kingston · iPhone 17 — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
 </main>
 <nav>
@@ -248,17 +285,18 @@ main{max-width:620px}
  <div id="callStage">
   <video id="remoteVid" autoplay playsinline></video>
   <div id="callAvatar"><div class="bigavatar" id="callAvatarInit">?</div><div id="callAvatarSub">Connecting…</div></div>
-  <video id="localVid" autoplay playsinline muted></video>
+  <video id="localVid" autoplay playsinline muted></video><div id="groupTiles"></div><div id="pipLabel">📹 Tap to return to call</div>
  </div>
  <div id="callBar">
   <button id="muteBtn" onclick="toggleMute()" title="Mute">🎤</button>
   <button id="camBtn" onclick="toggleCam()" title="Camera">📹</button>
   <button id="endBtn" onclick="endCall(true)" title="End">📞</button>
-  <button onclick="flipCam()" title="Flip camera">🔄</button>
+  <button onclick="flipCam()" title="Flip camera">🔄</button><button id="speakerBtn" onclick="toggleSpeaker()" title="Speaker">🔊</button><button onclick="addToCall()" title="Add to Call">➕👥</button><button onclick="minimizeCall()" title="Minimize / descend to PiP">⬇️</button>
   <button onclick="shareCurrent()" title="Share">↗️</button><button onclick="inCallChat()" title="Message">💬</button><button onclick="cycleFilter()" title="Filter">✨</button><button onclick="rotateVideo()" title="Rotate">🔃</button><button onclick="shareScreen()" title="Share screen">🖥️</button><button onclick="screenshotCall()" title="Screenshot">📸</button><button onclick="toggleRecord()" id="recBtn" title="Record">⏺️</button><button onclick="bluetoothAudio()" title="Bluetooth">🎧</button><button onclick="retryCamera()" title="Retry camera">🎥</button>
  </div>
 </div>
 <div id="incoming">
+ <video class="ringSelf" id="inSelfVid" autoplay playsinline muted></video><video class="ringSelfPiP" id="inSelfPiP" autoplay playsinline muted></video><div class="selfLabel" id="inSelfLabel" style="display:none">You</div>
  <div class="inbanner"><span class="cam">📹</span><span>Incoming call from TechFace</span></div>
  <div><div class="bigavatar" id="inAvatar">?</div><h2 id="inName">TechFace</h2><div class="sub2" id="inSub">TechFace Video…</div></div>
  <div class="callbtns">
@@ -267,10 +305,16 @@ main{max-width:620px}
  </div>
 </div>
 <div id="outgoing">
+ <video class="ringSelf" id="outSelfVid" autoplay playsinline muted></video><video class="ringSelfPiP" id="outSelfPiP" autoplay playsinline muted></video><div class="selfLabel" id="outSelfLabel" style="display:none">You</div>
  <div><div class="bigavatar" id="outAvatar">?</div><h2 id="outName">TechFace</h2><div class="sub2" id="outSub">Ringing…</div></div>
  <div>
   <div class="callbtns" style="margin-top:22px"><button class="callbtn decline" onclick="cancelOutgoing()"><span>📞</span>Cancel</button></div><button id="smsFallback" class="act" style="display:none;max-width:340px;margin:18px auto 0" onclick="smsFallback()">💬 Text them to open TechFace</button><div class="sub2" id="wakeSub" style="margin-top:10px"></div>
  </div>
+</div>
+<div id="callWaiting" role="alertdialog" aria-label="Call waiting">
+ <div class="waitTop"><div class="waitAvatar" id="waitAvatar">?</div><div><small>📹 Call waiting • TechFace Video</small><b id="waitName">TechFace</b><small id="waitSub">ID …</small></div></div>
+ <div class="waitBtns"><button id="waitDecline" onclick="declineWaiting()">✕ Decline</button><button id="waitAccept" onclick="acceptWaiting()">📹 Accept &amp; End</button></div>
+ <div class="waitNote">Accept &amp; End hangs up your current call, then answers — ding, faces, talk.</div>
 </div>
 <div id="toast"></div>
 
@@ -630,7 +674,7 @@ function cleanupCall(){
  if(pc){try{pc.close()}catch(e){}pc=null}
  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
  remoteStream=null;$('remoteVid').srcObject=null;$('localVid').srcObject=null;
- clearInterval(timer);$('call').classList.remove('on');callPeer=null;callId=null;isCaller=false;
+ clearInterval(timer);$('call').classList.remove('on');$('call').classList.remove('minimized');closeGroupPeers();callPeer=null;callId=null;isCaller=false;
 }
 function endCall(notify){
  if(notify&&callPeer)sendTo(callPeer,{type:'bye',from:myId,room:callId,ts:Date.now()});
@@ -653,7 +697,7 @@ async function testCamera(){
    phone picked one broker and rotated on failure, so two phones could sit on
    different brokers and never hear each other's ring. Messages carry a unique
    mid and are deduped, so multi-broker delivery is safe. */
-let presence={},incoming=null,outgoing=null,ringTimer=null,outTimer=null,inTimer=null,smsTimer=null,wakeTimer=null,audioCtx=null,ringOsc=null;
+let presence={},incoming=null,outgoing=null,waiting=null,waitTimer=null,waitBeepTimer=null,selfRingTimer=null,ringTimer=null,outTimer=null,inTimer=null,smsTimer=null,wakeTimer=null,audioCtx=null,ringOsc=null;
 /* Join ding: synthesized two-tone (no audio file). Answer = in the call, ding once. */
 let joinDingFor=null,endToneFor=null;
 function ensureCallAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -757,27 +801,152 @@ function handleRingMsg(topic,msg){
  else if(o.type==='reaction'){receiveReaction(o);return}
  else if(o.type==='music-sync'){playSharedSong(o);return}
  else if(o.type==='ring'){handleRing(o)}
+ else if(o.type==='cancel'&&waiting&&waiting.from===o.from&&waiting.room===o.room){addRecent({name:waiting.name||waiting.from,code:waiting.from,audio:!!waiting.audio,dir:'incoming',status:'missed'});clearWaiting();toast('Missed call')}
  else if(o.type==='cancel'&&incoming&&incoming.from===o.from){addRecent({name:incoming.name||incoming.from,code:incoming.from,audio:!!incoming.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;clearTimeout(inTimer);$('incoming').classList.remove('on');toast('Missed call')}
  else if(o.type==='accept'&&outgoing&&outgoing.room===o.room){const out=outgoing;clearOutgoing();
   callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');playJoinDing();Promise.race([getMediaSafe(out.audio),new Promise(r=>setTimeout(r,1200))]).then(()=>callerOffer())}
+ else if(o.type==='waiting'&&outgoing&&outgoing.room===o.room){$('outSub').textContent='FaceTime '+(outgoing.audio?'audio':'video')+'… '+outgoing.name+' is on another call — call waiting 📹'}
  else if((o.type==='busy'||o.type==='unavailable')&&outgoing&&outgoing.room===o.room){$('outSub').textContent='Ringing… waiting for '+outgoing.name+' to open TechFace 📹'}
  else if(o.type==='decline'&&o.manual&&outgoing&&outgoing.room===o.room){const n=outgoing.name;addRecent({name:n,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'declined'});clearOutgoing();
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast(n+' declined')}
+ else if(o.type==='group-invite')showGroupInvite(o);
+ else if(o.type==='group-join')hostGroupJoin(o);
+ else if(o.type==='group-offer')handleGroupOffer(o);
+ else if(o.type==='group-answer')handleGroupAnswer(o);
+ else if(o.type==='group-ice')handleGroupIce(o);
+ else if(o.type==='group-bye')closeGroupPeer(o.from);
  else if(o.type==='offer')handleOffer(o);
  else if(o.type==='answer')handleAnswer(o);
  else if(o.type==='ice')handleIce(o);
  else if(o.type==='bye'&&o.room===callId){toast('Call ended');endCall(false)}
 }
 
+
+
+/* v3.3 in-call controls: speaker, minimize PiP (descend), Add to Call group mesh */
+let speakerOn=true,groupPeers={},groupInvite=null;
+function toggleSpeaker(){speakerOn=!speakerOn;const v=$('remoteVid');v.muted=!speakerOn;v.volume=speakerOn?1:0;
+ const b=$('speakerBtn');if(b){b.textContent=speakerOn?'🔊':'🔈';b.classList.toggle('off',!speakerOn)}
+ toast(speakerOn?'🔊 Speaker ON':'🔈 Speaker OFF — tap 🎧 for headphones/Bluetooth');
+ if(speakerOn&&v.setSinkId)v.setSinkId('').catch(()=>{})}
+function minimizeCall(){if(!current&&!callId){toast('No call to minimize');return}
+ $('call').classList.add('minimized');toast('⬇️ Call minimized — use Messages/Music, tap PiP to return')}
+function expandCall(){$('call').classList.remove('minimized')}
+document.addEventListener('click',e=>{const c=$('call');
+ if(c&&c.classList.contains('minimized')&&c.contains(e.target)){e.stopPropagation();expandCall()}},true);
+function addToCall(){
+ if(!current&&!callId){toast('Start a call first, then Add to Call ➕👥');return}
+ const rows=contacts.filter(c=>c.tfid&&c.tfid!==myId&&c.tfid!==callPeer&&c.tfid!=='HOTLINE')
+  .map(c=>`<button class="row" onclick="inviteToCall('${esc(c.tfid)}','${esc(c.name)}')"><span class="avatar ${esc(c.color||'blue')}">${initials(c.name)}</span><span class="grow">${esc(c.name)}<div class="sub">ID ${esc(c.tfid)} ${presence[c.tfid]?'• 🟢 online':''}</div></span><span>➕ Invite</span></button>`).join('');
+ sheet(`<h2>➕👥 Add to Call</h2><p class="note">Invite another person into this call (group mesh). They get a Join invite in TechFace; their face appears as a tile. Best on Wi-Fi.</p>
+ <div class="card">${rows||'<div class="empty">No other contacts</div>'}</div>
+ <button class="act" onclick="inviteLinkToCall()">🔗 Send Invite Link / Message Instead</button>
+ <button class="act gray" onclick="closeSheet()">Cancel</button>`)}
+function inviteToCall(id,name){closeSheet();
+ sendTo(id,{type:'group-invite',from:myId,name:myName,room:callId,host:myId,withName:current?current.name:'',ts:Date.now()});
+ toast('➕ Invited '+name+' to the call…');wakeNtfy(id,name)}
+function inviteLinkToCall(){closeSheet();const text='📹 Join my TechFace call! Open TechFace and ring me: '+myId+' — '+pageForId(myId)+'?call='+myId+'&invite=1';
+ if(navigator.share)navigator.share({title:'Join my TechFace call',text}).catch(()=>copyText(text));else copyText(text);
+ toast('Invite link ready to send 🔗')}
+function showGroupInvite(o){groupInvite=o;dingTone(988,0,.3,.1);
+ sheet(`<h2>📹 Group Call Invite</h2><p class="note"><b>${esc(o.name||o.from)}</b> invited you to join their TechFace call${o.withName?' with '+esc(o.withName):''}.</p>
+ <button class="act green" onclick="joinGroupCall()">📹 Join Group Call</button>
+ <button class="act gray" onclick="closeSheet()">Not now</button>`)}
+function makeGroupPC(peerId,name){
+ if(groupPeers[peerId])return groupPeers[peerId];
+ const gpc=new RTCPeerConnection(RTC_CFG);const entry={pc:gpc,stream:new MediaStream(),ice:[],name:name||peerId};
+ groupPeers[peerId]=entry;
+ if(localStream)localStream.getTracks().forEach(t=>gpc.addTrack(t,localStream));
+ ['audio','video'].forEach(k=>{if(!localStream||!localStream.getTracks().some(t=>t.kind===k))try{gpc.addTransceiver(k,{direction:'sendrecv'})}catch(e){}});
+ gpc.ontrack=e=>{e.streams[0].getTracks().forEach(t=>{if(!entry.stream.getTracks().includes(t))entry.stream.addTrack(t)});renderGroupTiles();playJoinDing()};
+ gpc.onicecandidate=e=>{if(e.candidate)sendTo(peerId,{type:'group-ice',from:myId,room:callId,cand:e.candidate.toJSON(),ts:Date.now()})};
+ gpc.onconnectionstatechange=()=>{if(gpc.connectionState==='connected')toast('👥 '+(name||peerId)+' joined the call')};
+ renderGroupTiles();return entry}
+function renderGroupTiles(){const box=$('groupTiles');if(!box)return;box.innerHTML='';
+ Object.entries(groupPeers).forEach(([id,e])=>{const d=document.createElement('div');d.className='groupTile';
+  const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=e.stream;
+  const sp=document.createElement('span');sp.textContent=e.name||id;d.appendChild(v);d.appendChild(sp);box.appendChild(d);
+  v.play().catch(()=>{})})}
+async function joinGroupCall(){if(!groupInvite)return;closeSheet();const o=groupInvite;groupInvite=null;
+ callId=o.room;callPeer=o.from;window.__tfDir='incoming';
+ showCallUI(o.name||o.from,false,'Joining group call…');expandCall();
+ await getMediaSafe(false);makeGroupPC(o.from,o.name);
+ sendTo(o.from,{type:'group-join',from:myId,name:myName,room:o.room,ts:Date.now()});toast('Joining group call… 👥')}
+async function hostGroupJoin(o){if(o.room!==callId)return;const e=makeGroupPC(o.from,o.name);
+ const offer=await e.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});
+ await e.pc.setLocalDescription(offer);
+ sendTo(o.from,{type:'group-offer',from:myId,name:myName,room:callId,sdp:e.pc.localDescription.toJSON(),ts:Date.now()})}
+async function handleGroupOffer(o){const e=makeGroupPC(o.from,o.name);
+ if(e.pc.signalingState!=='stable')return;
+ await e.pc.setRemoteDescription(o.sdp);
+ for(const c of e.ice){try{await e.pc.addIceCandidate(c)}catch(err){}}e.ice=[];
+ const ans=await e.pc.createAnswer();await e.pc.setLocalDescription(ans);
+ sendTo(o.from,{type:'group-answer',from:myId,room:callId,sdp:e.pc.localDescription.toJSON(),ts:Date.now()});
+ if(current)current.answered=true}
+async function handleGroupAnswer(o){const e=groupPeers[o.from];if(!e||e.pc.signalingState!=='have-local-offer')return;
+ await e.pc.setRemoteDescription(o.sdp);
+ for(const c of e.ice){try{await e.pc.addIceCandidate(c)}catch(err){}}e.ice=[]}
+async function handleGroupIce(o){const e=groupPeers[o.from];if(!e||!o.cand)return;
+ if(e.pc.remoteDescription){try{await e.pc.addIceCandidate(o.cand)}catch(err){}}else e.ice.push(o.cand)}
+function closeGroupPeer(id){const e=groupPeers[id];if(e){try{e.pc.close()}catch(err){}delete groupPeers[id];renderGroupTiles()}}
+function closeGroupPeers(){Object.keys(groupPeers).forEach(closeGroupPeer);const b=$('groupTiles');if(b)b.innerHTML=''}
+
+/* v3.3 caller/callee faces + own face while ringing */
+function faceFor(id,face){return face||(typeof peerFaces!=='undefined'?peerFaces[id]:'')||''}
+function setBigAvatar(id,name,face){const el=$(id);if(!el)return;const f=faceFor('',face);
+ if(f&&String(f).startsWith('data:image'))el.innerHTML='<img alt="" src="'+f+'">';else el.textContent=initials(name)}
+function attachRingSelf(prefix){
+ const stream=(localStream&&localStream.getVideoTracks&&localStream.getVideoTracks().length)?localStream:((typeof selfStream!=='undefined'&&selfStream)?selfStream:null);
+ const bg=$(prefix+'SelfVid'),pip=$(prefix+'SelfPiP'),lab=$(prefix+'SelfLabel');
+ if(stream){[bg,pip].forEach(v=>{if(v&&v.srcObject!==stream)v.srcObject=stream;if(v)v.style.display='block'});if(lab)lab.style.display='block'}
+ else{[bg,pip].forEach(v=>{if(v)v.style.display='none'});if(lab)lab.style.display='none'}
+}
+function watchRingSelf(prefix){attachRingSelf(prefix);clearInterval(selfRingTimer);
+ selfRingTimer=setInterval(()=>{const on=$(prefix==='out'?'outgoing':'incoming').classList.contains('on');
+  if(!on){clearInterval(selfRingTimer);return}attachRingSelf(prefix)},500)}
+function stopRingSelf(){clearInterval(selfRingTimer);['inSelfVid','inSelfPiP','outSelfVid','outSelfPiP'].forEach(id=>{const v=$(id);if(v){v.style.display='none'}});
+ ['inSelfLabel','outSelfLabel'].forEach(id=>{const e=$(id);if(e)e.style.display='none'})}
+/* v3.3 Call waiting: 1 waiting caller while on a call. Never auto-decline. */
+function showCallWaiting(o){
+ const repeat=waiting&&waiting.room===o.room;
+ waiting=o;
+ if(o.face&&typeof peerFaces!=='undefined')peerFaces[o.from]=o.face;
+ setBigAvatar('waitAvatar',o.name||o.from,faceFor(o.from,o.face));
+ $('waitName').textContent=o.name||o.from;
+ $('waitSub').textContent='ID '+o.from+' • '+(o.audio?'TechFace Audio':'TechFace Video 📹')+' • waiting…';
+ $('callWaiting').classList.add('on');
+ sendTo(o.from,{type:'waiting',from:myId,room:o.room,ts:Date.now()});
+ if(!repeat){toast('📹 Call waiting: '+(o.name||o.from));try{if(navigator.vibrate)navigator.vibrate([180,120,180])}catch(e){}}
+ clearInterval(waitBeepTimer);
+ const beep=()=>{if(!waiting)return;dingTone(740,0,.16,.045);dingTone(988,.18,.18,.04)};
+ if(!repeat)beep();waitBeepTimer=setInterval(beep,4000);
+ clearTimeout(waitTimer);waitTimer=setTimeout(()=>{
+   if(waiting&&waiting.room===o.room){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});
+    clearWaiting();toast('Missed call waiting from '+(o.name||o.from))}},60000);
+}
+function clearWaiting(){waiting=null;clearTimeout(waitTimer);clearInterval(waitBeepTimer);$('callWaiting').classList.remove('on')}
+function declineWaiting(){if(!waiting)return false;const o=waiting;clearWaiting();
+ addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});
+ sendTo(o.from,{type:'decline',manual:true,from:myId,room:o.room,ts:Date.now()});
+ toast('Declined '+(o.name||o.from)+' — current call continues');return true}
+async function acceptWaiting(){ensureCallAudio();if(!waiting)return false;const o=waiting;clearWaiting();
+ if(incoming){const old=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');clearTimeout(inTimer);
+   sendTo(old.from,{type:'decline',manual:true,from:myId,room:old.room,ts:Date.now()})}
+ if(outgoing)cancelOutgoing();
+ if(current||callId)endCall(true); // clean bye + cleanup, then answer waiting
+ incoming=o;return acceptIncoming()}
+
 /* v3.1: NEVER auto-decline. Only red X (manual:true) or 60s timeout ends ringing. */
 function handleRing(o){
- if(current&&callId&&callId!==o.room){sendTo(o.from,{type:'busy',from:myId,room:o.room,ts:Date.now()});return}
- if(incoming&&incoming.room===o.room){showIncoming(o);return} // repeat ring refreshes 60s
- if(incoming&&incoming.room!==o.room){sendTo(o.from,{type:'busy',from:myId,room:o.room,ts:Date.now()});return}
- if(outgoing&&outgoing.id===o.from){ // glare: both called each other -> answer theirs
-   const room=outgoing.room;clearOutgoing();showIncoming(o);return}
- if(outgoing&&Date.now()-outgoing.t>65000)clearOutgoing(); // stale outgoing must not block/decline
- if(outgoing){sendTo(o.from,{type:'busy',from:myId,room:o.room,ts:Date.now()});return}
+ if(waiting&&waiting.room===o.room){showCallWaiting(o);return} // repeat refreshes 60s
+ if(incoming&&incoming.room===o.room){showIncoming(o);return}
+ if(outgoing&&outgoing.id===o.from&&!current){clearOutgoing();showIncoming(o);return} // glare
+ if(outgoing&&Date.now()-outgoing.t>65000&&!current)clearOutgoing();
+ const busyNow=(current&&callId&&callId!==o.room)||incoming||outgoing;
+ if(busyNow){
+   if(waiting){sendTo(o.from,{type:'busy',from:myId,room:o.room,ts:Date.now()});return} // queue full (1)
+   showCallWaiting(o);return;
+ }
  showIncoming(o);
 }
 /* Out-of-app wake via free ntfy.sh. Topic is hashed from ID (obscured, not secret). */
@@ -816,18 +985,18 @@ async function ringId(id,name,audio){ensureCallAudio();
  getMediaSafe(!!audio); // parallel — ring NEVER waits for camera
  const room='R'+randCode()+randCode();
  outgoing={id,name,audio:!!audio,room,t:Date.now()};window.__tfDir='outgoing';
- $('outAvatar').textContent=initials(name);$('outName').textContent=name;
- $('outSub').textContent=(audio?'TechFace Audio':'TechFace Video')+' • Ringing '+id+'…';
- $('outgoing').classList.add('on');
+ setBigAvatar('outAvatar',name,faceFor(id));$('outName').textContent=name;
+ $('outSub').textContent='FaceTime '+(audio?'audio':'video')+'… Ringing '+name+' • ID '+id;
+ $('outgoing').classList.add('on');watchRingSelf('out');getMediaSafe(!!audio).then(()=>attachRingSelf('out'));
  $('smsFallback').style.display='none';$('smsFallback').textContent='💬 Text '+name+' to open TechFace';$('wakeSub').textContent='Sending out-of-app wake alert…';
  wakeNtfy(id,name);
- let n=0;const send=()=>sendTo(id,{type:'ring',from:myId,name:myName,room,audio:!!audio,ts:Date.now(),mid:room+'-ring-'+(++n)});
+ let n=0;const send=()=>sendTo(id,{type:'ring',from:myId,name:myName,face:(typeof myFace!=='undefined'&&myFace&&myFace.length<60000)?myFace:'',room,audio:!!audio,ts:Date.now(),mid:room+'-ring-'+(++n)});
  send();clearInterval(ringTimer);ringTimer=setInterval(()=>{if(outgoing&&outgoing.room===room)send()},3000);
- clearTimeout(smsTimer);smsTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){$('smsFallback').style.display='block';$('outSub').textContent='Ringing… still waiting for '+name+' 📹'}},12000);
+ clearTimeout(smsTimer);smsTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){$('smsFallback').style.display='block';$('outSub').textContent='FaceTime video… still ringing '+name+' 📹'}},12000);
  clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room)wakeNtfy(id,name)},20000);
  clearTimeout(outTimer);outTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){addRecent({name,code:id,audio:!!audio,dir:'outgoing',status:'noanswer'});sendTo(id,{type:'cancel',from:myId,room,ts:Date.now()});clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast('No answer — '+name+' did not pick up')}},60000);
 }
-function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);clearTimeout(smsTimer);clearTimeout(wakeTimer);outgoing=null;$('outgoing').classList.remove('on')}
+function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);clearTimeout(smsTimer);clearTimeout(wakeTimer);outgoing=null;$('outgoing').classList.remove('on');stopRingSelf()}
 function cancelOutgoing(){if(outgoing){addRecent({name:outgoing.name,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'cancelled'});sendTo(outgoing.id,{type:'cancel',from:myId,room:outgoing.room,ts:Date.now()})}clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}}
 let callNotif=null;
 function notifState(){try{if(window.AndroidShare&&AndroidShare.notificationStatus)return AndroidShare.notificationStatus()}catch(e){}
@@ -865,17 +1034,17 @@ function closeCallNotification(){try{if(callNotif)callNotif.close()}catch(e){}ca
  try{if(tfSwReg)tfSwReg.getNotifications({tag:'techface-incoming'}).then(ns=>ns.forEach(n=>n.close())).catch(()=>{})}catch(e){}
  try{if(window.AndroidShare&&AndroidShare.cancelIncomingNotification)AndroidShare.cancelIncomingNotification()}catch(e){}}
 function showIncoming(o){
- incoming=o;$('inAvatar').textContent=initials(o.name||o.from);$('inName').textContent=o.name||o.from;
- $('inSub').textContent='Incoming call from TechFace • '+(o.audio?'Audio':'Video 📹')+' • ID '+o.from;fireCallNotification(o);
- $('incoming').classList.add('on');startRinging();
- clearTimeout(inTimer);inTimer=setTimeout(()=>{if(incoming&&incoming.room===o.room){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},60000);
+ incoming=o;if(o.face&&typeof peerFaces!=='undefined')peerFaces[o.from]=o.face;setBigAvatar('inAvatar',o.name||o.from,faceFor(o.from,o.face));$('inName').textContent=o.name||o.from;
+ $('inSub').textContent='FaceTime '+(o.audio?'audio':'video')+'… • ID '+o.from;fireCallNotification(o);
+ $('incoming').classList.add('on');watchRingSelf('in');if(!o.audio)getMediaSafe(false).then(()=>attachRingSelf('in'));startRinging();
+ clearTimeout(inTimer);inTimer=setTimeout(()=>{if(incoming&&incoming.room===o.room){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});stopRinging();stopRingSelf();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},60000);
 }
-async function acceptIncoming(){ensureCallAudio();if(!incoming)return false;window.__tfDir='incoming';const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
+async function acceptIncoming(){ensureCallAudio();if(!incoming)return false;window.__tfDir='incoming';const o=incoming;incoming=null;stopRinging();stopRingSelf();$('incoming').classList.remove('on');
  callPeer=o.from;callId=o.room;isCaller=false;
  showCallUI(o.name||o.from,!!o.audio,'Connecting…');playJoinDing();
  sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});
  getMediaSafe(!!o.audio);return true}
-function declineIncoming(){if(!incoming)return false;const o=incoming;addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});incoming=null;stopRinging();$('incoming').classList.remove('on');
+function declineIncoming(){if(!incoming)return false;const o=incoming;addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});incoming=null;stopRinging();stopRingSelf();$('incoming').classList.remove('on');
  clearTimeout(inTimer);sendTo(o.from,{type:'decline',manual:true,from:myId,room:o.room,ts:Date.now()});return true}
 function startRinging(){
  try{if(navigator.vibrate)navigator.vibrate([700,400,700,400,700,400,700,400,700])}catch(e){}
@@ -908,7 +1077,7 @@ function saveMyId(){const id=cleanCode($('myIdInput').value);
  conns.forEach(c=>{try{c.ws.close()}catch(e){}});connectRing(); // re-subscribe under new ID
 }
 document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
-/* ===== v3.2 Presence, Messages, TechMusic, Bluetooth, extras ===== */
+/* ===== v3.3 Presence, Messages, TechMusic, Bluetooth, extras ===== */
 let peerNames={},peerStatus={},peerFaces={},myStatus=LS.get('status',''),myFace=LS.get('face','');
 let msgs=LS.get('msgs',{}),unread=LS.get('unread',{}),groups=LS.get('groups',[]),openChatId=null,openChatName='',typingUntil={};
 let favorites=LS.get('favSongs',[]),playlists=LS.get('playlists',[{name:'My Playlist',songs:[]}]),queue=LS.get('queue',[]),mySongs=LS.get('mySongs',[]),nowSong=null,filterIdx=0,videoRot=0,recorder=null,recChunks=[],screenStream=null;
@@ -1159,7 +1328,7 @@ async function runSelfTest(){const out=[];const ok=(n,c)=>out.push((c?'PASS ':'F
  const origGUM=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
  try{if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('blocked'))}catch(e){}
  localStream=null;mediaPromise=null;
- await ringId('KINGSTON','Kingston',false);
+ await ringId(myId==='KINGSTON'?'TECHVR0890':'KINGSTON','Kingston',false);
  ok('ring sent without camera',!!outgoing&&document.getElementById('outgoing').classList.contains('on'));
  await new Promise(r=>setTimeout(r,300));
  ok('no-media stream fallback',!!localStream&&localStream.getTracks().length===0);
@@ -1167,6 +1336,23 @@ async function runSelfTest(){const out=[];const ok=(n,c)=>out.push((c?'PASS ':'F
  showIncoming({from:'KINGSTON',name:'Kingston',room:'RTEST123',audio:false,ts:Date.now()});
  const acc=await acceptIncoming();
  ok('accept without camera (no decline)',acc===true&&callId==='RTEST123'&&document.getElementById('call').classList.contains('on'));
+ endCall(false);localStream=null;mediaPromise=null;
+ // v3.3 call waiting harness: simulate on-call, waiting caller, decline keeps call; accept&end answers
+ showCallUI('Kingston',false,'Connected');callPeer='KINGSTON';callId='RCURRENT';current.answered=true;
+ handleRing({from:'MOM',name:'Mom',room:'RWAIT1',audio:false,ts:Date.now()});
+ ok('call waiting shows (no busy/decline)',!!waiting&&waiting.room==='RWAIT1'&&document.getElementById('callWaiting').classList.contains('on')&&callId==='RCURRENT');
+ ok('decline waiting keeps current call',declineWaiting()===true&&!waiting&&callId==='RCURRENT'&&document.getElementById('call').classList.contains('on'));
+ handleRing({from:'DAD',name:'Dad',room:'RWAIT2',audio:false,ts:Date.now()});
+ const accW=await acceptWaiting();
+ ok('accept&end answers waiting',accW===true&&callId==='RWAIT2'&&callPeer==='DAD'&&!waiting);
+ endCall(false);localStream=null;mediaPromise=null;
+ await ringId(myId==='KINGSTON'?'TECHVR0890':'KINGSTON','Kingston',false);
+ ok('outgoing ringing face UI',document.getElementById('outgoing').classList.contains('on')&&/FaceTime video/.test(document.getElementById('outSub').textContent)&&!!document.getElementById('outSelfPiP'));
+ cancelOutgoing();localStream=null;mediaPromise=null;
+ showCallUI('Kingston',false,'Connected');callPeer='KINGSTON';callId='RPIP';current.answered=true;
+ minimizeCall();ok('minimize to PiP',document.getElementById('call').classList.contains('minimized'));
+ expandCall();ok('expand PiP',!document.getElementById('call').classList.contains('minimized'));
+ ok('in-call controls',!!document.getElementById('speakerBtn')&&typeof addToCall==='function'&&typeof toggleSpeaker==='function'&&typeof flipCam==='function');
  endCall(false);localStream=null;mediaPromise=null;
  openChat('KINGSTON','Kingston');sendChatText('test hi');
  ok('chat stored+queued/sent',(msgs['KINGSTON']||[]).some(m=>m.text==='test hi'));
@@ -1185,6 +1371,22 @@ const _qs=new URLSearchParams(location.search);
 const callParam=_qs.get('call')||_qs.get('room');
 if(_qs.get('view'))go(_qs.get('view'));
 if(_qs.get('test'))setTimeout(runSelfTest,800);
+if(_qs.get('demo'))setTimeout(()=>{const d=_qs.get('demo');
+ const cv=document.createElement('canvas');cv.width=540;cv.height=960;const cx=cv.getContext('2d');
+ const grad=cx.createLinearGradient(0,0,0,960);grad.addColorStop(0,'#64d2ff');grad.addColorStop(1,'#5e5ce6');cx.fillStyle=grad;cx.fillRect(0,0,540,960);
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(270,380,120,0,7);cx.fill();cx.fillStyle='#111';cx.font='bold 90px sans-serif';cx.textAlign='center';cx.fillText('🙂',270,415);
+ cx.fillStyle='rgba(255,255,255,.92)';cx.font='bold 44px sans-serif';cx.fillText('YOUR FACE',270,620);
+ const drawDemo=()=>{cx.fillStyle=grad;cx.fillRect(0,0,540,960);cx.fillStyle='#fff';cx.beginPath();cx.arc(270,380,120,0,7);cx.fill();cx.font='90px sans-serif';cx.textAlign='center';cx.fillText('🙂',270,415);cx.fillStyle='rgba(255,255,255,.95)';cx.font='bold 44px sans-serif';cx.fillText('YOUR FACE',270,620)};drawDemo();setInterval(drawDemo,200);try{localStream=cv.captureStream(10)}catch(e){}
+ if(d==='outgoing'){outgoing={id:'KINGSTON',name:'Kingston',audio:false,room:'RDEMO',t:Date.now()};
+  setBigAvatar('outAvatar','Kingston');$('outName').textContent='Kingston';
+  $('outSub').textContent='FaceTime video… Ringing Kingston • ID KINGSTON';
+  $('outgoing').classList.add('on');watchRingSelf('out')}
+ else if(d==='incoming'){showIncoming({from:'KINGSTON',name:'Kingston',room:'RDEMO',audio:false,ts:Date.now()});attachRingSelf('in')}
+ else if(d==='waiting'||d==='minimized'){callPeer='KINGSTON';callId='RDEMO';showCallUI('Kingston',false,'Video • 2:34');
+  $('remoteVid').srcObject=localStream;$('remoteVid').style.display='block';$('remoteVid').play().catch(()=>{});$('localVid').srcObject=localStream;$('localVid').style.display='block';$('callAvatar').style.display='none';
+  if(d==='waiting')showCallWaiting({from:'MOM',name:'Mom',room:'RWAIT',audio:false,ts:Date.now()});
+  else{go('messages');minimizeCall()}}
+},700);
 if(_qs.get('chat'))setTimeout(()=>openChat(cleanCode(_qs.get('chat')),convName(cleanCode(_qs.get('chat')))),400);
 if(callParam){const cid=cleanCode(callParam);
  const _cname=(contacts.find(c=>c.tfid===cid)||{}).name||cid;
