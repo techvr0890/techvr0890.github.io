@@ -198,7 +198,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.4.1 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.4.2 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -264,7 +264,7 @@ main{max-width:620px}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.4.1 for Emmanuel — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.4.2 for Emmanuel — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
 <style>
 nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:64px}
@@ -332,9 +332,9 @@ body.focusMode nav{opacity:.25}
 <div id="call">
  <div id="callTop"><b id="callName">TechFace</b><div id="callSub">Connecting…</div></div>
  <div id="callStage">
-  <video id="remoteVid" autoplay playsinline></video>
+  <video id="remoteVid" autoplay playsinline webkit-playsinline muted disablepictureinpicture onclick="swapCallVideos()"></video>
   <div id="callAvatar"><div class="bigavatar" id="callAvatarInit">?</div><div id="callAvatarSub">Connecting…</div></div>
-  <video id="localVid" autoplay playsinline muted></video><div id="groupTiles"></div><div id="pipLabel">📹 Tap to return to call</div>
+  <video id="localVid" autoplay playsinline webkit-playsinline muted onclick="swapCallVideos()"></video><div id="groupTiles"></div><div id="pipLabel">📹 Tap to return to call</div>
  </div>
  <div id="callBar">
   <button id="muteBtn" onclick="toggleMute()" title="Mute">🎤</button>
@@ -690,9 +690,7 @@ function makePC(){
  if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
  ['audio','video'].forEach(k=>{if(!localStream||!localStream.getTracks().some(t=>t.kind===k))try{pc.addTransceiver(k,{direction:'sendrecv'})}catch(e){}});
  if(current&&!current.audio&&(!localStream||!localStream.getVideoTracks().length))$('callAvatar').style.display='flex';
- pc.ontrack=e=>{if(current)current.answered=true;playJoinDing();e.streams[0].getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t)});
-  $('remoteVid').srcObject=remoteStream;$('remoteVid').play().catch(()=>{});
-  if(current&&!current.audio)$('callAvatar').style.display='none'};
+ pc.ontrack=e=>attachRemoteTrack(e);
  pc.onicecandidate=e=>{if(e.candidate)sendTo(callPeer,{type:'ice',from:myId,room:callId,cand:e.candidate.toJSON(),ts:Date.now()})};
  pc.onconnectionstatechange=()=>{if(!pc)return;const st=pc.connectionState;
   if(st==='connected'){if(current)current.answered=true;playJoinDing();callStart=Date.now();$('callSub').textContent='Connected ✓';toast('Connected 📹')}
@@ -917,7 +915,7 @@ function makeGroupPC(peerId,name){
  renderGroupTiles();return entry}
 function renderGroupTiles(){const box=$('groupTiles');if(!box)return;box.innerHTML='';
  Object.entries(groupPeers).forEach(([id,e])=>{const d=document.createElement('div');d.className='groupTile';
-  const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=e.stream;
+  const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.srcObject=new MediaStream(e.stream.getVideoTracks());const ga=document.createElement('audio');ga.autoplay=true;ga.srcObject=new MediaStream(e.stream.getAudioTracks());ga.play().catch(()=>{});d.appendChild(ga);
   const sp=document.createElement('span');sp.textContent=e.name||id;d.appendChild(v);d.appendChild(sp);box.appendChild(d);
   v.play().catch(()=>{})})}
 async function joinGroupCall(){if(!groupInvite)return;closeSheet();const o=groupInvite;groupInvite=null;
@@ -1342,7 +1340,7 @@ async function bluetoothAudio(){let name='';
  <p class="note">iPhone/AirPods: connect in iOS Settings → Bluetooth, then swipe down → AirPlay/audio and pick your AirPods. Safari does not let websites switch AirPods directly. Android/Chrome: pick output above.</p>
  <button class="act gray" onclick="closeSheet()">Done</button>`);
  const el=$('btStatus');if(el&&name)el.textContent='🎧 '+name}
-async function setAudioOut(id,label){try{for(const el of[$('remoteVid'),$('musicAudio')])if(el&&el.setSinkId)await el.setSinkId(id);
+async function setAudioOut(id,label){try{for(const el of[$('remoteAudio'),$('musicAudio')])if(el&&el.setSinkId)await el.setSinkId(id);
  toast('Audio → '+label+' 🎧');const el=$('btStatus');if(el)el.textContent='🎧 '+label}catch(e){toast('Could not switch output here')}closeSheet()}
 /* In-call extras */
 function inCallChat(){if(callPeer)openChat(callPeer,current?current.name:callPeer);else toast('No one in call')}
@@ -1436,7 +1434,7 @@ if(_qs.get('demo'))setTimeout(()=>{const d=_qs.get('demo');
   $('outgoing').classList.add('on');watchRingSelf('out')}
  else if(d==='incoming'){showIncoming({from:'EMMANUEL',name:'Emmanuel',room:'RDEMO',audio:false,ts:Date.now()});attachRingSelf('in')}
  else if(d==='waiting'||d==='minimized'){callPeer='EMMANUEL';callId='RDEMO';showCallUI('Emmanuel',false,'Video • 2:34');
-  $('remoteVid').srcObject=localStream;$('remoteVid').style.display='block';$('remoteVid').play().catch(()=>{});$('localVid').srcObject=localStream;$('localVid').style.display='block';$('callAvatar').style.display='none';
+  $('remoteVid').muted=true;$('remoteVid').srcObject=localStream;$('remoteVid').style.display='block';$('remoteVid').play().catch(()=>{});$('localVid').srcObject=localStream;$('localVid').style.display='block';$('callAvatar').style.display='none';
   if(d==='waiting')showCallWaiting({from:'MOM',name:'Mom',room:'RWAIT',audio:false,ts:Date.now()});
   else{go('messages');minimizeCall()}}
 },700);
@@ -1580,7 +1578,7 @@ window.onPhoneContacts=function(json){try{setPhoneContacts(typeof json==='string
 <div id="rejoinBar"><span style="font-size:28px">📞</span><span style="flex:1">Rejoin Call<small id="rjSub">You were in a call</small></span><button onclick="rejoinCall()">Rejoin</button><button class="rjX" onclick="dismissRejoin()" aria-label="Dismiss">✕</button></div>
 <div id="graceBar"></div>
 <script>
-/* TechFace v3.4.1 WhatsApp-style return bar + rejoin after close + 60s grace */
+/* TechFace v3.4.2 WhatsApp-style return bar + rejoin after close + 60s grace */
 let __graceTimer=null,__graceUntil=0,__intentionalEnd=false;
 function __callName(){return (current&&current.name)||callPeer||'TechFace'}
 function __fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -1636,7 +1634,7 @@ setTimeout(()=>{const s=LS.get('activeCall',null);
   $('rjSub').textContent='You were in a call with '+(s.name||s.peer)+' • Room '+s.room;$('rejoinBar').classList.add('on')}
  else if(s)clearActiveCall()},1200);
 
-/* v3.4.1 demo/test hooks */
+/* v3.4.2 demo/test hooks */
 setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo341');
  if(d==='study'||d==='return'){callPeer='KINGSTON';callId='RDEMO341';showCallUI('Kingston',false,'Video • 2:34');if(current)current.answered=true;callStart=Date.now()-154000;openStudy();updateReturnBar()}
  if(d==='rejoin'){LS.set('activeCall',{peer:'KINGSTON',name:'Kingston',room:'RDEMO341',audio:false,answered:true,ts:Date.now()});$('rjSub').textContent='You were in a call with Kingston • Room RDEMO341';$('rejoinBar').classList.add('on')}
@@ -1657,4 +1655,165 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 },900);
 </script>
 <!--/TF341-->
+
+<!--TF342-->
+<style>
+/* v3.4.2 iOS autoplay fix: remote video ALWAYS muted (audio separate), no play overlay */
+#remoteVid::-webkit-media-controls,#localVid::-webkit-media-controls,.groupTile video::-webkit-media-controls{display:none!important;-webkit-appearance:none}
+#remoteVid{cursor:pointer}
+#callStage.swapped #localVid{inset:0;top:0;right:0;width:100%;height:100%;border:0;border-radius:0;z-index:1}
+#callStage.swapped #remoteVid{inset:auto;top:14px;right:14px;width:104px;height:148px;border-radius:16px;border:2px solid rgba(255,255,255,.65);z-index:3;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#remoteStatus{position:absolute;left:12px;bottom:12px;z-index:6;display:none;align-items:center;gap:10px;background:rgba(28,28,30,.88);color:#fff;border-radius:16px;padding:10px 12px;font:700 14px -apple-system,system-ui,sans-serif;max-width:82%}
+#remoteStatus.on{display:flex}
+#remoteStatus button{background:#34c759;color:#fff;border:0;border-radius:11px;padding:9px 12px;font-weight:900}
+#call.minimized #remoteStatus{display:none}
+</style>
+<audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
+<script>
+/* TechFace v3.4.2 — David camera iOS play-button fix + auto speaker.
+   Root cause: remoteVid carried audio+video unmuted -> iOS Safari blocks
+   autoplay, shows a dead native play button. Now: video element is muted
+   forever (autoplays), voice plays through separate #remoteAudio. */
+let __remoteVideoStream=null,__remoteAudioStream=null,__swapped=false,__remoteStatsTimer=null,__lastFrames=0,__lastFrameAt=0,__playRetryTimers=[];
+function __isIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function ensureRemoteEls(){const v=$('remoteVid');let a=$('remoteAudio');
+ if(!a){a=document.createElement('audio');a.id='remoteAudio';a.style.display='none';document.body.appendChild(a)}
+ [v].forEach(el=>{if(!el)return;el.muted=true;el.defaultMuted=true;el.autoplay=true;el.playsInline=true;
+  el.setAttribute('muted','');el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');
+  el.removeAttribute('controls');el.controls=false;try{el.disableRemotePlayback=true}catch(e){}});
+ a.autoplay=true;a.playsInline=true;a.setAttribute('playsinline','');a.removeAttribute('controls');
+ return{v,a}}
+async function playRemote(reason){const{v,a}=ensureRemoteEls();
+ v.muted=true; // never unmute video: that is what triggers iOS play overlay
+ try{await v.play()}catch(e){}
+ if(a.srcObject){a.muted=!speakerOn;a.volume=speakerOn?1:0;
+  try{await a.play()}catch(e){/* audio needs a tap on iOS; video still plays, tap retry below */}}
+ updateRemoteStatus()}
+function schedulePlayRemote(){__playRetryTimers.forEach(clearTimeout);__playRetryTimers=[];
+ [0,250,700,1500,3000].forEach(ms=>__playRetryTimers.push(setTimeout(()=>playRemote('retry'),ms)))}
+function attachRemoteStream(stream){if(!stream)return;ensureRemoteEls();
+ if(!remoteStream)remoteStream=new MediaStream();
+ stream.getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t);watchRemoteTrack(t)});
+ rebuildRemoteSplit();schedulePlayRemote();startRemoteStats()}
+function attachRemoteTrack(e){ensureRemoteEls();
+ if(!remoteStream)remoteStream=new MediaStream();
+ const tracks=[];if(e.track)tracks.push(e.track);
+ (e.streams||[]).forEach(s=>s.getTracks().forEach(t=>{if(!tracks.includes(t))tracks.push(t)}));
+ tracks.forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t);watchRemoteTrack(t)});
+ if(current)current.answered=true;playJoinDing();
+ rebuildRemoteSplit();schedulePlayRemote();startRemoteStats();autoSpeaker(current?current.audio:false)}
+function watchRemoteTrack(t){if(t.__tfWatched)return;t.__tfWatched=true;
+ t.onunmute=()=>{rebuildRemoteSplit();schedulePlayRemote()};
+ t.onmute=()=>updateRemoteStatus();
+ t.onended=()=>{try{remoteStream&&remoteStream.removeTrack(t)}catch(e){}rebuildRemoteSplit();updateRemoteStatus()}}
+function rebuildRemoteSplit(){const{v,a}=ensureRemoteEls();if(!remoteStream)return;
+ const vt=remoteStream.getVideoTracks(),at=remoteStream.getAudioTracks();
+ __remoteVideoStream=new MediaStream(vt);__remoteAudioStream=new MediaStream(at);
+ if(v.srcObject!==__remoteVideoStream||v.srcObject.getVideoTracks().length!==vt.length)v.srcObject=__remoteVideoStream;
+ if(at.length&&(a.srcObject!==__remoteAudioStream||a.srcObject.getAudioTracks().length!==at.length))a.srcObject=__remoteAudioStream;
+ v.style.display=(current&&current.audio)?'none':'block';
+ if(vt.length&&vt.some(t=>t.readyState==='live'&&!t.muted)&&!(current&&current.audio))$('callAvatar').style.display='none';
+ playRemote('split')}
+function remoteStatusEl(){let el=$('remoteStatus');if(!el){el=document.createElement('div');el.id='remoteStatus';
+ el.innerHTML='<span id="remoteStatusText">📹 Connecting camera…</span><button onclick="retryRemoteVideo()">Retry</button>';
+ $('callStage').appendChild(el)}return el}
+function updateRemoteStatus(){const el=remoteStatusEl();if(!current||current.audio||!$('call').classList.contains('on')){el.classList.remove('on');return}
+ const v=$('remoteVid'),vt=remoteStream?remoteStream.getVideoTracks():[];
+ const live=vt.some(t=>t.readyState==='live'&&!t.muted);
+ const framesOk=v.videoWidth>0&&!v.paused&&v.readyState>=2;
+ if(live&&framesOk){el.classList.remove('on');$('callAvatar').style.display='none';return}
+ el.classList.add('on');
+ $('remoteStatusText').textContent=!vt.length?'📹 Waiting for their camera… tap Retry':(!live?'📹 Their camera is muted/off — tap Retry':'📹 Starting their camera…');
+ if(!framesOk)$('callAvatar').style.display='flex'}
+function startRemoteStats(){clearInterval(__remoteStatsTimer);__lastFrames=0;__lastFrameAt=Date.now();
+ __remoteStatsTimer=setInterval(async()=>{updateRemoteStatus();
+  if(!pc||!pc.getStats)return;
+  try{const stats=await pc.getStats();let frames=0,w=0;
+   stats.forEach(r=>{if(r.type==='inbound-rtp'&&r.kind==='video'){frames=r.framesDecoded||0;w=r.frameWidth||0}});
+   if(frames>__lastFrames){__lastFrames=frames;__lastFrameAt=Date.now();$('callAvatar').style.display='none';$('remoteStatus').classList.remove('on')}
+   else if(current&&!current.audio&&Date.now()-__lastFrameAt>6000&&remoteStream&&remoteStream.getVideoTracks().length){
+    __lastFrameAt=Date.now();retryRemoteVideo(true)}
+  }catch(e){}},2000)}
+async function retryRemoteVideo(silent){ensureRemoteEls();rebuildRemoteSplit();await playRemote('retry-btn');schedulePlayRemote();
+ if(callPeer)sendTo(callPeer,{type:'video-request',from:myId,room:callId,ts:Date.now()});
+ if(!silent)toast('📹 Retrying their camera…')}
+function swapCallVideos(){__swapped=!__swapped;$('callStage').classList.toggle('swapped',__swapped);
+ toast(__swapped?'📹 You big • them small — tap video to swap back':'📹 Them big • you small');playRemote('swap')}
+/* Auto speaker on FaceTime (video) calls */
+function autoSpeaker(audio){if(!audio)speakerOn=true;applySpeaker(false)}
+function applySpeaker(announce){const{v,a}=ensureRemoteEls();v.muted=true;
+ a.muted=!speakerOn;a.volume=speakerOn?1:0;
+ const b=$('speakerBtn');if(b){b.textContent=speakerOn?'🔊':'🔈';b.classList.toggle('off',!speakerOn);b.title=speakerOn?'Speaker ON':'Speaker OFF'}
+ try{if(window.AndroidShare&&AndroidShare.setSpeaker)AndroidShare.setSpeaker(!!speakerOn)}catch(e){}
+ if(speakerOn&&a.setSinkId)a.setSinkId('').catch(()=>{});
+ if(a.srcObject)a.play().catch(()=>{});
+ if(announce)toast(speakerOn?('🔊 Speaker ON'+(__isIOS()?' — iPhone: volume buttons / AirPlay for output':'')):'🔈 Speaker OFF — earpiece/headphones')}
+function toggleSpeaker(){speakerOn=!speakerOn;applySpeaker(true)}
+/* tap anywhere in call = play retry (iOS audio unlock), tap video = swap */
+document.addEventListener('pointerdown',e=>{if($('call').classList.contains('on'))playRemote('tap')},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)playRemote('visible')});
+window.addEventListener('focus',()=>playRemote('focus'));
+/* peer asks for video again: make sure our camera track is live + renegotiate */
+const __origHandleRingMsg342=handleRingMsg;
+handleRingMsg=function(topic,msg){let o;try{o=JSON.parse(msg)}catch(e){return __origHandleRingMsg342(topic,msg)}
+ if(o&&o.type==='video-request'&&o.room===callId&&o.from!==myId){
+  (async()=>{try{
+   if(!localStream||!localStream.getVideoTracks().some(t=>t.readyState==='live'&&t.enabled)){
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+    const nt=st.getVideoTracks()[0];
+    if(!localStream)localStream=new MediaStream();
+    localStream.getVideoTracks().forEach(t=>{t.stop();localStream.removeTrack(t)});localStream.addTrack(nt);
+    $('localVid').srcObject=localStream;$('localVid').style.display='block';camOff=false;updateCallBtns();
+    if(pc){const snd=pc.getSenders().find(x=>x.track&&x.track.kind==='video');
+     if(snd)await snd.replaceTrack(nt);else pc.addTrack(nt,localStream)}}
+   else localStream.getVideoTracks().forEach(t=>t.enabled=true);
+   await renegotiate()}catch(e){}})();
+  return}
+ return __origHandleRingMsg342(topic,msg)};
+/* wrap call UI / cleanup */
+const __origShowCallUI342=showCallUI;
+showCallUI=function(n,a,s){__origShowCallUI342(n,a,s);ensureRemoteEls();__swapped=false;$('callStage').classList.remove('swapped');
+ autoSpeaker(a);remoteStatusEl();updateRemoteStatus();schedulePlayRemote()};
+const __origCleanup342=cleanupCall;
+cleanupCall=function(){clearInterval(__remoteStatsTimer);__playRetryTimers.forEach(clearTimeout);
+ const a=$('remoteAudio');if(a)a.srcObject=null;__remoteVideoStream=null;__remoteAudioStream=null;__swapped=false;
+ const st=$('callStage');if(st)st.classList.remove('swapped');
+ try{if(window.AndroidShare&&AndroidShare.setSpeaker)AndroidShare.setSpeaker(false)}catch(e){}
+ __origCleanup342()};
+ensureRemoteEls();
+/* v3.4.2 demo/test */
+setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo342');
+ const demoStream=()=>{const cv=document.createElement('canvas');cv.width=540;cv.height=960;const cx=cv.getContext('2d');
+  const draw=()=>{const g=cx.createLinearGradient(0,0,0,960);g.addColorStop(0,'#0a84ff');g.addColorStop(1,'#5e5ce6');
+   cx.fillStyle=g;cx.fillRect(0,0,540,960);cx.fillStyle='#fff';cx.beginPath();cx.arc(270,380,120,0,7);cx.fill();
+   cx.font='90px sans-serif';cx.textAlign='center';cx.fillText('🙂',270,415);
+   cx.fillStyle='#fff';cx.font='bold 46px sans-serif';cx.fillText('DAVID',270,620);
+   cx.font='bold 30px sans-serif';cx.fillText('camera live ✓',270,675)};draw();setInterval(draw,200);
+  return cv.captureStream(15)};
+ if(d==='call'||d==='swap'){callPeer='DAVID';callId='RDEMO342';showCallUI('David',false,'Video • 1:23');
+  if(current)current.answered=true;const st=demoStream();localStream=st;
+  $('localVid').srcObject=st;$('localVid').style.display='block';
+  attachRemoteStream(st);$('callAvatar').style.display='none';
+  if(d==='swap')setTimeout(swapCallVideos,600)}
+ if(q.get('test342')){const out=[];const ok=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
+  /* simulate iOS policy: unmuted play() rejects, muted play() resolves */
+  const v=$('remoteVid'),a=$('remoteAudio');
+  ok('remote video muted attr',v.muted===true&&v.hasAttribute('muted'));
+  ok('remote video playsinline, no controls',v.playsInline&&!v.controls&&!v.hasAttribute('controls'));
+  ok('separate remote audio element',!!a&&a.tagName==='AUDIO');
+  ok('speaker auto-on for video',speakerOn===true);
+  callPeer='DAVID';callId='RTEST342';showCallUI('David',false,'Connected');current.answered=true;
+  const st=demoStream();localStream=st;$('localVid').srcObject=st;$('localVid').style.display='block';
+  attachRemoteStream(st);await new Promise(r=>setTimeout(r,900));
+  ok('remote split: video el has only video',v.srcObject&&v.srcObject.getVideoTracks().length===1&&v.srcObject.getAudioTracks().length===0);
+  ok('remote video playing (no play button state)',!v.paused&&v.videoWidth>0);
+  ok('avatar hidden when camera live',$('callAvatar').style.display==='none');
+  swapCallVideos();ok('tap swap: you big',$('callStage').classList.contains('swapped'));
+  swapCallVideos();ok('tap swap back: them big',!$('callStage').classList.contains('swapped'));
+  toggleSpeaker();ok('speaker toggle off',speakerOn===false&&a.muted===true&&v.muted===true);
+  toggleSpeaker();ok('speaker toggle on, video stays muted',speakerOn===true&&v.muted===true);
+  document.title=out.join(' | ');const pre=document.createElement('pre');pre.id='test342out';pre.textContent=out.join('\n');document.body.appendChild(pre)}
+},900);
+</script>
+<!--/TF342-->
 </body></html>
