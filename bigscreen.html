@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TechCast Big Screen</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#05030d;color:#fff;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 700px at 50% 20%,#2a1454,#05030d 65%)}
+#screenWrap{width:min(96vw,170vh);aspect-ratio:16/9;background:#000;border-radius:18px;box-shadow:0 0 90px #7c3aed88,0 30px 80px #000;overflow:hidden;position:relative}
+canvas,video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:10px;align-items:center;background:#000a;border:1px solid #fff3;padding:12px;border-radius:22px;backdrop-filter:blur(10px);flex-wrap:wrap;justify-content:center;max-width:96vw;z-index:5}
+input{font-size:26px;font-weight:900;letter-spacing:5px;text-transform:uppercase;text-align:center;width:190px;padding:12px;border-radius:14px;border:0}
+button{border:0;border-radius:14px;padding:14px 18px;font-size:18px;font-weight:800;cursor:pointer;background:#7c3aed;color:#fff}
+.ghost{background:#ffffff22}#stats{font-size:14px;opacity:.9;min-width:180px}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:10px}
+#msg h1{font-size:52px;margin:0}#msg p{font-size:20px;opacity:.85;max-width:640px}
+</style></head><body>
+<div id="stage"><div id="screenWrap">
+<canvas id="cv" width="1280" height="720"></canvas>
+<video id="vid" autoplay playsinline style="display:none"></video>
+<div id="msg"><h1>📺 TechCast Big Screen</h1><p>Type the code from the tablet, tap Watch — its screen appears here huge. On Quest, tap 🥽 VR for a cinema screen in VR.</p></div>
+</div></div>
+<div id="bar">
+<input id="code" maxlength="8" placeholder="CODE">
+<button onclick="watch()">▶ Watch</button>
+<button class="ghost" onclick="fullscreen()">⛶ Fullscreen</button>
+<button class="ghost" id="vrBtn" onclick="enterVR()">🥽 VR</button>
+<button class="ghost" onclick="reconnect()">↻ Reconnect</button>
+<span id="stats">Ready</span>
+</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+let peer=null,conn=null,frames=0,lastT=Date.now(),lastSeq=0,img=new Image(),pending=null,drawing=false,mode='';
+const qp=new URLSearchParams(location.search);if(qp.get('code'))$('code').value=qp.get('code').toUpperCase();
+function stats(t){$('stats').textContent=t}
+function fullscreen(){const el=$('screenWrap');(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}
+function watch(){
+ const code=$('code').value.trim().toUpperCase();if(code.length<4){stats('Type the tablet code first');return}
+ localStorage.setItem('techcast-view-code',code);connect(code);
+}
+function reconnect(){const c=$('code').value.trim().toUpperCase();if(c)connect(c)}
+function connect(code){
+ if(peer){try{peer.destroy()}catch(e){}}
+ const vid='techcast-viewer-'+Math.random().toString(36).slice(2,9);
+ peer=new Peer(vid,{debug:0});stats('Connecting to '+code+'…');
+ peer.on('open',()=>{
+  conn=peer.connect('techcast-'+code.toLowerCase(),{reliable:false});
+  conn.on('open',()=>{conn.send({t:'hello',viewerId:vid});stats('Connected — waiting for picture…')});
+  conn.on('data',d=>{
+   if(!d)return;
+   if(d.t==='meta'){mode=d.mode;stats('Connected ('+(mode==='frames'?'tablet frames':'WebRTC video')+')')}
+   if(d.t==='frame'){pending=d;drawPending()}
+   if(d.t==='bye'){stats('Cast stopped on tablet');$('msg').style.display='flex'}
+  });
+  conn.on('close',()=>stats('Disconnected — tap Reconnect'));
+  conn.on('error',e=>stats('Error '+e.type+' — is tablet casting?'));
+ });
+ peer.on('call',call=>{call.answer();
+  call.on('stream',s=>{const hasVideo=s.getVideoTracks().length>0;
+   if(hasVideo){$('vid').srcObject=s;$('vid').style.display='block';cv.style.display='none';$('msg').style.display='none';stats('🟢 Live WebRTC video')}
+   else{const a=new Audio();a.srcObject=s;a.play().catch(()=>{})}});
+ });
+ peer.on('error',e=>{stats(e.type==='peer-unavailable'?'Tablet not casting yet — start CAST on tablet, check code':'Error '+e.type);
+  setTimeout(()=>{if($('code').value)connect(code)},5000)});
+}
+function drawPending(){if(drawing||!pending)return;drawing=true;const d=pending;pending=null;
+ img.onload=()=>{if(cv.width!==d.w||cv.height!==d.h){cv.width=d.w;cv.height=d.h}
+  ctx.drawImage(img,0,0);$('msg').style.display='none';cv.style.display='block';$('vid').style.display='none';
+  frames++;const now=Date.now();
+  if(now-lastT>2000){stats('🟢 Live '+d.w+'×'+d.h+' • '+Math.round(frames/((now-lastT)/1000))+'fps');frames=0;lastT=now}
+  drawing=false;drawPending()};
+ img.onerror=()=>{drawing=false;drawPending()};
+ img.src='data:image/jpeg;base64,'+d.jpg;
+}
+// ---- WebXR cinema screen (Quest browser) ----
+let xrSession=null,gl=null,prog=null,tex=null;
+async function enterVR(){
+ if(!navigator.xr){stats('No WebXR here — use Quest Browser, or Fullscreen');fullscreen();return}
+ try{
+  const ok=await navigator.xr.isSessionSupported('immersive-vr');
+  if(!ok){stats('VR not supported here — Fullscreen instead');fullscreen();return}
+  const c=document.createElement('canvas');gl=c.getContext('webgl',{xrCompatible:true});
+  await gl.makeXRCompatible();
+  xrSession=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
+  xrSession.updateRenderState({baseLayer:new XRWebGLLayer(xrSession,gl)});
+  const ref=await xrSession.requestReferenceSpace('local');
+  // shader: textured quad
+  const vs=`attribute vec3 p;attribute vec2 uv;uniform mat4 m;varying vec2 v;void main(){v=uv;gl_Position=m*vec4(p,1.);}`;
+  const fs=`precision mediump float;varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}`;
+  function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  // big screen 4.8m wide at z=-3.2, y center 1.5
+  const W=2.4,H=1.35,Y=1.5,Z=-3.2;
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-W,Y-H,Z,0,1, W,Y-H,Z,1,1, -W,Y+H,Z,0,0, W,Y+H,Z,1,0]),gl.STATIC_DRAW);
+  stats('🥽 VR cinema — look at the big screen');
+  xrSession.requestAnimationFrame(function frame(t,fr){
+   if(!xrSession)return;xrSession.requestAnimationFrame(frame);
+   const pose=fr.getViewerPose(ref);if(!pose)return;
+   const layer=xrSession.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
+   gl.clearColor(0.02,0.01,0.06,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   const src=($('vid').style.display!=='none'&&$('vid').videoWidth)?$('vid'):cv;
+   gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+   try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)}catch(e){}
+   gl.useProgram(prog);
+   const pLoc=gl.getAttribLocation(prog,'p'),uvLoc=gl.getAttribLocation(prog,'uv');
+   gl.enableVertexAttribArray(pLoc);gl.enableVertexAttribArray(uvLoc);
+   gl.vertexAttribPointer(pLoc,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(uvLoc,2,gl.FLOAT,false,20,12);
+   for(const view of pose.views){const vp=layer.getViewport(view);gl.viewport(vp.x,vp.y,vp.width,vp.height);
+    const m=mul(view.projectionMatrix,view.transform.inverse.matrix);
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog,'m'),false,m);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  });
+  xrSession.addEventListener('end',()=>{xrSession=null;stats('VR ended')});
+ }catch(e){stats('VR failed: '+e.message+' — use Fullscreen')}
+}
+function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
+if(qp.get('code'))watch();
+if(qp.get('test'))stats('TEST peerjs='+(typeof Peer)+' xr='+!!navigator.xr);
+</script></body></html>

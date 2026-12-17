@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TechCast — Cast My Tablet</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 600px at 50% -10%,#3b1d6e,#0b0618 60%);color:#fff;min-height:100vh;padding:22px}
+.wrap{max-width:760px;margin:auto}h1{font-size:44px;margin:8px 0}.sub{opacity:.85;font-size:18px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px;margin:16px 0;backdrop-filter:blur(8px)}
+.code{font-size:54px;font-weight:900;letter-spacing:8px;text-align:center;background:#0008;border-radius:18px;padding:14px}
+button{border:0;border-radius:18px;padding:18px 22px;font-size:20px;font-weight:800;cursor:pointer}
+.big{width:100%;background:#34c759;color:#fff;font-size:28px;padding:24px}.stop{background:#ff3b30;color:#fff;width:100%}
+.ghost{background:#ffffff22;color:#fff}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1}
+input,select{font-size:20px;padding:14px;border-radius:14px;border:0;width:100%;text-transform:uppercase}
+#status{font-size:18px;line-height:1.5}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff9500}
+video{width:100%;border-radius:18px;background:#000;display:none}
+label{font-weight:700;display:block;margin:12px 0 6px}.small{opacity:.75;font-size:14px;line-height:1.5}
+</style></head><body><div class="wrap">
+<h1>📺 TechCast</h1><div class="sub">Cast this tablet / phone screen to a BIG screen in Quest or browser — like Bigscreen, for your tablet.</div>
+<div class="card"><label>Room code (viewer types this)</label><div class="code" id="code">------</div>
+<div class="row" style="margin-top:12px"><button class="ghost" onclick="newCode()">🎲 New code</button>
+<button class="ghost" onclick="copyLink()">🔗 Copy viewer link</button>
+<button class="ghost" onclick="shareLink()">📤 Share</button></div>
+<label>Or enter your own code</label><input id="codeIn" maxlength="8" placeholder="ABC123" oninput="setCode(this.value)"></div>
+<div class="card"><label>Quality</label><select id="quality" onchange="applyQuality()">
+<option value="low">Smooth — 854px • 10fps (slow Wi-Fi)</option>
+<option value="med" selected>Balanced — 1280px • 12fps</option>
+<option value="high">Sharp — 1600px • 15fps (fast Wi-Fi)</option></select>
+<label><input type="checkbox" id="mic" style="width:auto"> 🎤 Send my microphone too</label>
+<p id="status"><span class="dot"></span> Ready. Tap CAST, allow screen capture, then open the viewer on Quest.</p>
+<button class="big" id="castBtn" onclick="startCast()">📺 CAST MY TABLET</button>
+<button class="stop" id="stopBtn" onclick="stopCast()" style="display:none;margin-top:10px">⏹ STOP CAST</button>
+<video id="preview" autoplay muted playsinline></video></div>
+<div class="card small"><b>How:</b> 1) Tap CAST MY TABLET → Allow / Start now. 2) On Quest or computer open
+<b>techvr0890.github.io/bigscreen.html</b> 3) Type the code → big cinema screen. Keep this app open; you can switch apps, casting keeps going (APK).
+<br><br>Honest limits: tablet APK sends picture frames ~10–15fps (great for videos/apps, not pro gaming), small delay, Netflix/DRM apps may show black (Android blocks them), same Wi-Fi is smoothest. Browser sender uses real WebRTC video (smoother).</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let code=(localStorage.getItem('techcast-code')||'').toUpperCase();
+if(!/^[A-Z0-9]{4,8}$/.test(code)) code=rand();
+let peer=null,conns=new Map(),stream=null,micStream=null,casting=false,seq=0,framesSent=0,lastFpsT=Date.now(),native=false;
+function rand(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function setCode(v){v=(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(v.length>=4){code=v;localStorage.setItem('techcast-code',code);$('code').textContent=code;if(casting)restartPeer()}}
+function newCode(){code=rand();localStorage.setItem('techcast-code',code);$('code').textContent=code;$('codeIn').value='';if(casting)restartPeer();status('New code '+code)}
+$('code').textContent=code;
+function viewerLink(){return 'https://techvr0890.github.io/bigscreen.html?code='+code}
+function copyLink(){navigator.clipboard&&navigator.clipboard.writeText(viewerLink());status('Viewer link copied: '+viewerLink())}
+function shareLink(){if(window.AndroidCast&&AndroidCast.share)AndroidCast.share('Watch my tablet on the big screen! Code '+code+' '+viewerLink());
+ else if(navigator.share)navigator.share({title:'TechCast',text:'Code '+code,url:viewerLink()});else copyLink()}
+function status(t){$('status').innerHTML=t}
+function q(){return {low:{w:854,fps:10,jq:55},med:{w:1280,fps:12,jq:68},high:{w:1600,fps:15,jq:78}}[$('quality').value]}
+function applyQuality(){const v=q();if(window.AndroidCast&&AndroidCast.setQuality)AndroidCast.setQuality(v.fps,v.w,v.jq);
+ if(stream){const t=stream.getVideoTracks()[0];t&&t.applyConstraints&&t.applyConstraints({width:{max:v.w},frameRate:{max:30}}).catch(()=>{})}}
+function makePeer(){
+ if(peer){try{peer.destroy()}catch(e){}}
+ peer=new Peer('techcast-'+code.toLowerCase(),{debug:0});
+ peer.on('open',()=>status('🟢 <b>Live — code '+code+'</b> • waiting for viewer… open bigscreen.html on Quest'));
+ peer.on('connection',c=>{conns.set(c.peer,c);
+  c.on('data',d=>{if(d&&d.t==='hello'){status('🟢 <b>Viewer connected!</b> Casting code '+code);
+    if(stream)callViewer(d.viewerId); if(micStream&&d.viewerId)peer.call(d.viewerId,micStream,{metadata:{mic:true}});
+    c.send({t:'meta',mode:native?'frames':'webrtc',code})}});
+  c.on('close',()=>conns.delete(c.peer));c.on('error',()=>conns.delete(c.peer));});
+ peer.on('error',e=>{if(e.type==='unavailable-id')status('⚠️ Code '+code+' is already casting somewhere — tap New code.');
+  else status('⚠️ Connection: '+e.type+' — retrying…');setTimeout(()=>{if(casting)makePeer()},4000)});
+}
+function restartPeer(){conns.clear();makePeer()}
+function callViewer(viewerId){if(!viewerId||!stream)return;try{peer.call(viewerId,stream,{metadata:{screen:true}})}catch(e){}}
+async function startCast(){
+ casting=true;$('castBtn').style.display='none';$('stopBtn').style.display='block';
+ makePeer();
+ if($('mic').checked){try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){}}
+ if(window.AndroidCast&&AndroidCast.startCapture){native=true;applyQuality();AndroidCast.startCapture();
+  status('📺 Asking Android for screen permission… tap <b>Start now</b>');return}
+ // Browser sender: real WebRTC screen video
+ try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});
+  $('preview').srcObject=stream;$('preview').style.display='block';applyQuality();
+  stream.getVideoTracks()[0].onended=stopCast;
+  conns.forEach(c=>c.send({t:'meta',mode:'webrtc',code}));
+ }catch(e){status('⚠️ Screen capture blocked/cancelled. In the APK tap Allow; in browser pick a screen/tab.');stopCast()}
+}
+function stopCast(){casting=false;$('castBtn').style.display='block';$('stopBtn').style.display='none';
+ if(window.AndroidCast&&AndroidCast.stopCapture)AndroidCast.stopCapture();
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+ conns.forEach(c=>{try{c.send({t:'bye'});c.close()}catch(e){}});conns.clear();
+ if(peer){try{peer.destroy()}catch(e){}peer=null}
+ $('preview').style.display='none';status('⏹ Cast stopped. Code '+code+' ready again.')}
+window.onNativeFrame=function(b64,w,h){if(!casting)return;seq++;framesSent++;
+ const msg={t:'frame',jpg:b64,w,h,seq,ts:Date.now()};
+ conns.forEach(c=>{if(c.open){try{c.send(msg)}catch(e){}}});
+ const now=Date.now();if(now-lastFpsT>2000){const fps=Math.round(framesSent/((now-lastFpsT)/1000));
+  status('🟢 <b>Casting '+w+'×'+h+' • ~'+fps+'fps</b> • '+conns.size+' viewer(s) • code '+code);
+  framesSent=0;lastFpsT=now}};
+window.onNativeStatus=function(t){status(t)};
+window.onNativeStopped=function(){if(casting)stopCast()};
+if(new URLSearchParams(location.search).get('test')){document.title='TEST '+code;status('TEST code='+code+' peerjs='+(typeof Peer))}
+</script></body></html>
