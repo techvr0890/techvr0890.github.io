@@ -198,7 +198,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.4.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.4.1 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -264,7 +264,7 @@ main{max-width:620px}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.4.0 for Mom — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.4.1 for Mom — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
 <style>
 nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:64px}
@@ -1559,4 +1559,102 @@ setPhoneContacts=function(list){_origSetPhone(list);const h=$('phoneContactsHead
 window.onPhoneContacts=function(json){try{setPhoneContacts(typeof json==='string'?JSON.parse(json):json)}catch(e){}};
 </script>
 <!--/TF34-->
+
+<!--TF341-->
+<style>
+#returnCallBar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 46px);z-index:90;display:none;align-items:center;gap:12px;background:#25d366;color:#fff;border:0;border-radius:18px;padding:13px 16px;box-shadow:0 10px 32px rgba(0,0,0,.35);font:800 18px -apple-system,system-ui,sans-serif;text-align:left;cursor:pointer}
+#returnCallBar.on{display:flex}
+#returnCallBar .rcIcon{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:23px}
+#returnCallBar small{display:block;font-size:13px;font-weight:700;opacity:.95}
+#returnCallBar .rcTime{margin-left:auto;font-variant-numeric:tabular-nums}
+#rejoinBar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 46px);z-index:91;display:none;align-items:center;gap:12px;background:#128c7e;color:#fff;border-radius:18px;padding:13px 16px;box-shadow:0 10px 32px rgba(0,0,0,.4);font:800 18px -apple-system,system-ui,sans-serif}
+#rejoinBar.on{display:flex}
+#rejoinBar button{background:#25d366;color:#fff;border:0;border-radius:12px;padding:11px 14px;font-weight:900;font-size:16px}
+#rejoinBar .rjX{background:transparent;font-size:20px;padding:6px}
+#rejoinBar small{display:block;font-size:13px;opacity:.95}
+#call.minimized{bottom:calc(env(safe-area-inset-bottom) + 86px)}
+#graceBar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 112px);z-index:90;display:none;background:#075e54;color:#fff;border-radius:14px;padding:11px 14px;font:800 15px -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#graceBar.on{display:block}
+</style>
+<button id="returnCallBar" onclick="returnToCall()"><span class="rcIcon">📞</span><span><span id="rcTitle">Return to Call</span><small id="rcSub">Tap to return</small></span><span class="rcTime" id="rcTime">0:00</span></button>
+<div id="rejoinBar"><span style="font-size:28px">📞</span><span style="flex:1">Rejoin Call<small id="rjSub">You were in a call</small></span><button onclick="rejoinCall()">Rejoin</button><button class="rjX" onclick="dismissRejoin()" aria-label="Dismiss">✕</button></div>
+<div id="graceBar"></div>
+<script>
+/* TechFace v3.4.1 WhatsApp-style return bar + rejoin after close + 60s grace */
+let __graceTimer=null,__graceUntil=0,__intentionalEnd=false;
+function __callName(){return (current&&current.name)||callPeer||'TechFace'}
+function __fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function saveActiveCall(){if(callPeer&&callId&&(current||$('call').classList.contains('on'))){LS.set('activeCall',{peer:callPeer,name:__callName(),room:callId,audio:!!(current&&current.audio),answered:!!(current&&current.answered),dir:(current&&current.dir)||'outgoing',ts:Date.now(),start:callStart||Date.now()})}updateReturnBar()}
+function clearActiveCall(){LS.set('activeCall',null);$('rejoinBar').classList.remove('on');updateReturnBar()}
+function updateReturnBar(){const bar=$('returnCallBar');if(!bar)return;const minimized=$('call').classList.contains('minimized');const active=!!(callPeer&&callId&&$('call').classList.contains('on'));
+ bar.classList.toggle('on',active&&minimized);
+ if(active&&minimized){$('rcTitle').textContent='Return to Call • '+__callName();$('rcSub').textContent='📹 Tap to return to your call';$('rcTime').textContent=__fmtT(Math.max(0,Math.floor((Date.now()-(callStart||Date.now()))/1000)))}}
+setInterval(()=>{if(callPeer&&callId)saveActiveCall();updateReturnBar();
+ if(__graceUntil){const left=Math.ceil((__graceUntil-Date.now())/1000);if(left>0)$('graceBar').textContent='⏳ '+__callName()+' reconnecting… keeping call open '+left+'s — they can Rejoin';else stopGrace(true)}},1000);
+function returnToCall(){expandCall();updateReturnBar();toast('📹 Back in call with '+__callName())}
+const __origMinimize=minimizeCall;minimizeCall=function(){__origMinimize();saveActiveCall();updateReturnBar();try{history.pushState({tfCall:1},'')}catch(e){}};
+const __origExpand=expandCall;expandCall=function(){__origExpand();updateReturnBar()};
+const __origGo=go;go=function(v,btn){__origGo(v,btn);if(callPeer&&callId&&!$('call').classList.contains('minimized')&&$('call').classList.contains('on'))$('call').classList.add('minimized');updateReturnBar()};
+window.addEventListener('popstate',()=>{if($('call').classList.contains('minimized'))returnToCall()});
+window.__tfAndroidBack=function(){if($('call').classList.contains('minimized')){returnToCall();return true}if(callPeer&&callId&&$('call').classList.contains('on')){minimizeCall();return true}return false};
+const __origShowCallUI=showCallUI;showCallUI=function(n,a,s){__origShowCallUI(n,a,s);setTimeout(saveActiveCall,50)};
+const __origSendTo=sendTo;sendTo=function(id,obj){if(obj&&obj.type==='bye'&&__intentionalEnd)obj.manual=true;return __origSendTo(id,obj)};
+const __origEndCall=endCall;endCall=function(notify){
+ if(notify){__intentionalEnd=true;clearActiveCall();stopGrace(false);try{return __origEndCall(true)}finally{__intentionalEnd=false}}
+ if(window.__tfForceEnd||!current||!current.answered){clearActiveCall();return __origEndCall(false)}
+ startGrace();};
+function startGrace(){if(__graceUntil)return;__graceUntil=Date.now()+60000;$('graceBar').classList.add('on');$('callSub').textContent='Reconnecting… waiting 60s';toast('⏳ Partner disconnected — keeping call open 60s for Rejoin');saveActiveCall();updateReturnBar()}
+function stopGrace(expire){const was=__graceUntil;__graceUntil=0;$('graceBar').classList.remove('on');if(expire&&was){window.__tfForceEnd=true;try{__origEndCall(false)}finally{window.__tfForceEnd=false}clearActiveCall();toast('Call ended — partner did not rejoin')}}
+function dismissRejoin(){clearActiveCall()}
+async function rejoinCall(){const s=LS.get('activeCall',null);if(!s){toast('No call to rejoin');return}
+ $('rejoinBar').classList.remove('on');callPeer=s.peer;callId=s.room;isCaller=true;window.__tfDir=s.dir||'outgoing';
+ showCallUI(s.name,s.audio,'Rejoining call…');if(current)current.answered=true;expandCall();
+ const send=()=>sendTo(s.peer,{type:'rejoin',from:myId,name:myName,room:s.room,audio:s.audio,ts:Date.now()});
+ send();setTimeout(send,1500);setTimeout(send,3500);
+ try{await Promise.race([getMediaSafe(s.audio),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+ if(pc){try{pc.close()}catch(e){}pc=null}
+ callerOffer();saveActiveCall();toast('📞 Rejoining '+s.name+'…')}
+const __origHandleRingMsg=handleRingMsg;handleRingMsg=function(topic,msg){let o;try{o=JSON.parse(msg)}catch(e){return __origHandleRingMsg(topic,msg)}
+ if(o&&o.type==='peer-away'&&o.room===callId&&o.from===callPeer){startGrace();return}
+ if(o&&o.type==='rejoin'&&o.from!==myId){
+   const saved=LS.get('activeCall',null);
+   if(callId===o.room||(saved&&saved.room===o.room)){
+     stopGrace(false);callPeer=o.from;callId=o.room;window.__tfDir='incoming';
+     if(!$('call').classList.contains('on'))showCallUI(o.name||o.from,o.audio,'Rejoining…');else{$('callName').textContent=o.name||o.from;$('callSub').textContent='Rejoining…'}
+     if(current)current.answered=true;expandCall();
+     if(pc){try{pc.close()}catch(e){}pc=null}
+     sendTo(o.from,{type:'rejoin-ack',from:myId,name:myName,room:o.room,ts:Date.now()});
+     toast('📞 '+(o.name||o.from)+' is rejoining the call…');playJoinDing();saveActiveCall();return}}
+ if(o&&o.type==='rejoin-ack'&&o.room===callId){$('callSub').textContent='Rejoining… connected soon';toast('📞 '+(o.name||o.from)+' kept the call open — rejoining');return}
+ if(o&&o.type==='bye'&&o.room===callId&&!o.manual){startGrace();return}
+ if(o&&o.type==='bye'&&o.room===callId&&o.manual){clearActiveCall();stopGrace(false)}
+ return __origHandleRingMsg(topic,msg)};
+function __away(){if(callPeer&&callId&&(current||$('call').classList.contains('on'))){saveActiveCall();try{sendTo(callPeer,{type:'peer-away',from:myId,name:myName,room:callId,ts:Date.now()})}catch(e){}}}
+window.addEventListener('pagehide',__away);window.addEventListener('beforeunload',__away);
+setTimeout(()=>{const s=LS.get('activeCall',null);
+ if(s&&s.peer&&s.room&&Date.now()-(s.ts||0)<30*60*1000&&!(callPeer&&callId)){
+  $('rjSub').textContent='You were in a call with '+(s.name||s.peer)+' • Room '+s.room;$('rejoinBar').classList.add('on')}
+ else if(s)clearActiveCall()},1200);
+
+/* v3.4.1 demo/test hooks */
+setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo341');
+ if(d==='study'||d==='return'){callPeer='KINGSTON';callId='RDEMO341';showCallUI('Kingston',false,'Video • 2:34');if(current)current.answered=true;callStart=Date.now()-154000;openStudy();updateReturnBar()}
+ if(d==='rejoin'){LS.set('activeCall',{peer:'KINGSTON',name:'Kingston',room:'RDEMO341',audio:false,answered:true,ts:Date.now()});$('rjSub').textContent='You were in a call with Kingston • Room RDEMO341';$('rejoinBar').classList.add('on')}
+ if(q.get('test341')){const out=[];const ok=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
+  callPeer='KINGSTON';callId='RTEST341';showCallUI('Kingston',false,'Connected');current.answered=true;
+  openStudy();await new Promise(r=>setTimeout(r,300));
+  ok('minimize->study shows green return bar',$('returnCallBar').classList.contains('on')&&$('view-study').classList.contains('on'));
+  ok('active call persisted',!!(LS.get('activeCall',null)||{}).room);
+  returnToCall();ok('tap return expands call',!$('call').classList.contains('minimized')&&!$('returnCallBar').classList.contains('on'));
+  minimizeCall();window.dispatchEvent(new PopStateEvent('popstate'));ok('back returns to call',!$('call').classList.contains('minimized'));
+  handleRingMsg('techface/'+myId,JSON.stringify({type:'bye',from:'KINGSTON',room:'RTEST341',ts:Date.now(),mid:'t341bye'}));
+  ok('non-manual bye = 60s grace, call kept',__graceUntil>Date.now()+50000&&$('call').classList.contains('on'));
+  handleRingMsg('techface/'+myId,JSON.stringify({type:'rejoin',from:'KINGSTON',name:'Kingston',room:'RTEST341',ts:Date.now(),mid:'t341rj'}));
+  ok('rejoin clears grace',!__graceUntil);
+  window.__tfForceEnd=true;endCall(false);window.__tfForceEnd=false;
+  ok('force end clears saved call',!LS.get('activeCall',null));
+  document.title=out.join(' | ');const pre=document.createElement('pre');pre.id='test341out';pre.textContent=out.join('\n');document.body.appendChild(pre)}
+},900);
+</script>
+<!--/TF341-->
 </body></html>
