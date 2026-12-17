@@ -1,0 +1,31 @@
+{
+  "name": "TechFace \u2014 For Sister",
+  "short_name": "TechFace",
+  "description": "TechFace for Sister: FaceTime-style ringing video calls with Arya and family.",
+  "start_url": "techface-sister.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f2f7",
+  "theme_color": "#34c759",
+  "icons": [
+    {
+      "src": "techface-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "techface-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "techface-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
