@@ -90,6 +90,35 @@ nav button.on{color:#248a3d}
 #statusbar{padding-top:calc(env(safe-area-inset-top) + 14px)}
 main{max-width:620px}
 @media(min-width:430px){h1{font-size:38px}.row{font-size:18px;padding:14px 18px}.bigbtn{font-size:17px;padding:20px 12px}}
+
+/* TechFace v3 iOS FaceTime-style */
+.bigbtn{background:#e9e9ee;color:#000;text-align:left;display:flex;align-items:center;gap:10px;border-radius:12px;padding:14px}
+.bigbtn .ic{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#34c759;color:#fff;align-items:center;justify-content:center;font-size:18px;margin:0;flex:0 0 34px}
+.bigbtn.blue{color:#000}.bigbtn.blue .ic{background:#fff;color:#007aff;border:1px solid #d1d1d6}
+.bigbtn small{display:block;color:#6d6d72;font-weight:400;font-size:12px;margin-top:2px}
+#selfCard{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:12px;margin:14px 0;overflow:hidden}
+#selfTile{position:relative;width:104px;height:138px;flex:0 0 104px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#3a3a3c,#111);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#selfVid{width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1)}
+#selfPlaceholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:8px;text-align:center;padding:8px}
+#selfPlaceholder .avatar{width:56px;height:56px;flex-basis:56px;font-size:22px}
+#selfPlaceholder span{font-size:12px;color:#d1d1d6;line-height:1.25}
+#selfToggle{position:absolute;right:7px;bottom:7px;width:34px;height:34px;border-radius:50%;background:rgba(28,28,30,.82);color:#fff;font-size:16px;z-index:2}
+.selfmeta{flex:1;min-width:0}.selfmeta b{font-size:20px}.selfmeta .sub{white-space:normal;line-height:1.35}
+.pillbtn{display:inline-block;background:#e9f9ee;color:#248a3d;border-radius:999px;padding:8px 13px;font-weight:700;font-size:14px;margin-top:10px}
+.segmented{display:flex;background:#e3e3e8;border-radius:10px;padding:2px;margin:8px 0 4px}
+.segmented button{flex:1;border-radius:8px;padding:7px;font-size:14px;font-weight:600;color:#000}
+.segmented button.on{background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.18)}
+.missed{color:#ff3b30!important;font-weight:600}
+.infobtn{width:34px;height:34px;border-radius:50%;color:#007aff;font-size:22px;flex:0 0 34px}
+.sheet.tall{height:94vh;max-height:94vh;border-radius:18px 18px 0 0}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheethead h2{text-align:left;margin:2px 0}
+.cancelbtn{color:#007aff;font-size:17px;padding:8px 2px}
+.nc-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.nc-actions button{background:#fff;border-radius:12px;padding:12px 8px;font-weight:650;color:#248a3d;font-size:14px}
+.nc-actions button.blue{color:#007aff}
+.phone-note{font-size:12.5px;color:#6d6d72;line-height:1.4;margin:10px 4px}
+@media(prefers-color-scheme:dark){.bigbtn{background:#2c2c2e;color:#fff}.bigbtn small{color:#aeaeb2}#selfCard{background:#1c1c1e}.segmented{background:#2c2c2e}.segmented button{color:#fff}.segmented button.on{background:#48484a}.nc-actions button{background:#2c2c2e}}
 @media(prefers-color-scheme:dark){body{background:#000;color:#fff}.card,.row,.bigbtn,.field,.act{background:#1c1c1e}.row+.row{border-color:#38383a}.search{background:#1c1c1e}.search input{color:#fff}.field input{background:none;color:#fff}nav{background:rgba(28,28,30,.92);border-color:#38383a}.sheet{background:#1c1c1e}.act.gray{color:#fff}}
 </style></head><body>
 <div id="statusbar"><span id="clock">9:41</span><span class="icons">▂▄▆ 📶 🔋</span></div>
@@ -99,27 +128,45 @@ main{max-width:620px}
  <section class="view on" id="view-home">
   <div class="search">🔍<input id="searchHome" placeholder="Search" oninput="renderAll()"></div>
   <div class="bigbtns">
-   <button class="bigbtn" onclick="newCall()"><span class="ic">📹</span>New FaceTime</button>
-   <button class="bigbtn blue" onclick="createLink()"><span class="ic">🔗</span>Create Link</button>
+   <button class="bigbtn blue" onclick="createLink()"><span class="ic">🔗</span><span>Create Link<small>Invite anyone</small></span></button>
+   <button class="bigbtn" onclick="newCall()"><span class="ic">📹</span><span>New Call<small>New FaceTime</small></span></button>
   </div>
+  <div id="selfCard">
+   <div id="selfTile"><video id="selfVid" autoplay playsinline muted></video>
+    <div id="selfPlaceholder"><span class="avatar green" id="selfAvatar">?</span><span>Your face<br>tap 📹 to show</span></div>
+    <button id="selfToggle" onclick="toggleSelfPreview()" aria-label="Toggle my camera preview">📹</button>
+   </div>
+   <div class="selfmeta"><b id="selfName">TechFace</b><div class="sub">This is how you look on the call. Your camera preview stays on this phone until you call.</div>
+   <button class="pillbtn" id="selfBtn" onclick="toggleSelfPreview()">Show My Face</button></div>
+  </div>
+
   <div class="card">
    <button class="row" onclick="joinPrompt()"><span class="avatar green">⌨</span><span class="grow">Call by ID<div class="sub">Type their TechFace ID and ring them</div></span><span class="chev">›</span></button>
   </div>
   <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdHome">…</b><div class="sub"><span class="dot" id="ringDot"></span><span id="ringStatus">Ringing connecting…</span> • tap to share</div></span><span class="chev">›</span></button></div>
   <div class="card"><button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusHome">Tap to allow — pops up “Incoming call from TechFace”</div></span><span class="chev">›</span></button></div>
   <div class="section">Recents</div>
+  <div class="segmented"><button id="segAll" class="on" onclick="setRecentFilter('all')">All</button><button id="segMissed" onclick="setRecentFilter('missed')">Missed</button></div>
   <div class="card" id="homeRecents"></div>
-  <p class="note">TechFace now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. Keep TechFace open to receive rings.</p>
+  <div class="section">Contacts</div>
+  <div class="card" id="homeContacts"></div>
+  <p class="note">TechFace v3 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. Keep TechFace open to receive rings.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
   <div class="search">🔍<input id="searchContacts" placeholder="Search contacts" oninput="renderAll()"></div>
   <div class="card" id="contactList"></div>
   <button class="act green" onclick="openAdd()">＋ Add Contact</button>
-  <p class="note">Contacts are saved only on this phone. Put your friend's TechFace ID (they see it at the top of their TechFace) and tapping 📹 rings them. Both phones need TechFace open/background + internet.</p>
+  <button class="act" onclick="loadPhoneContacts(true)">📇 Load Phone Contacts</button>
+  <button class="act" onclick="document.getElementById('vcardInput').click()">⬆️ Import Contacts (.vcf)</button>
+  <input type="file" id="vcardInput" accept=".vcf,text/vcard" style="display:none" onchange="importVCard(this)">
+  <div class="section" id="phoneContactsHead" style="display:none">From This Phone</div>
+  <div class="card" id="phoneContactList" style="display:none"></div>
+  <p class="note">TechFace contacts are saved only on this phone. Android app: Load Phone Contacts reads your phone contacts after you allow it. iPhone/Safari: Apple blocks websites from reading all contacts, so use Import (.vcf), Add Contact, or the contact picker if your browser offers it. Tap 📹 to ring a TechFace ID; contacts without the app get a Create Link text/share.</p>
  </section>
  <!-- RECENTS -->
  <section class="view" id="view-recents">
+  <div class="segmented"><button id="segAll2" class="on" onclick="setRecentFilter('all')">All</button><button id="segMissed2" onclick="setRecentFilter('missed')">Missed</button></div>
   <div class="card" id="recentList"></div>
   <button class="act red" onclick="clearRecents()">Clear All Recents</button>
  </section>
@@ -139,7 +186,7 @@ main{max-width:620px}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace for Kingston · iPhone 17 — not affiliated with Apple. Keep TechFace open to receive rings.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.0 for Kingston · iPhone 17 — not affiliated with Apple. Keep TechFace open to receive rings.</p>
  </section>
 </main>
 <nav>
@@ -199,7 +246,7 @@ let myId=cleanCode(LS.get('myid',''));
 if(!myId||myId.length<4){myId='KINGSTON';LS.set('myid',myId)}
 let recents=LS.get('recents',[]);
 let myName=LS.get('name','Kingston');
-let current=null,callStart=0,timer=null;
+let current=null,callStart=0,timer=null,phoneContacts=[],phoneContactsState='',recentFilter='all',selfStream=null,selfPreviewOn=false,selfPreviewWanted=false;
 
 function clock(){try{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:false,timeZone:'America/Chicago'})}catch(e){}}
 clock();setInterval(clock,20000);
@@ -207,7 +254,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTi
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initials(n){return esc((n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}
 function cleanCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24)}
-function roomUrl(code){return 'https://techvr0890.github.io/techface-kingston.html?call='+encodeURIComponent(code)}
+function roomUrl(code){return 'https://techvr0890.github.io/techface.html?call='+encodeURIComponent(code)+'&invite=1'}
 function go(v,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));$('view-'+v).classList.add('on');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  $('title').textContent={home:'FaceTime',contacts:'Contacts',recents:'Recents',settings:'Settings'}[v];window.scrollTo(0,0)}
@@ -219,47 +266,94 @@ function contactRow(c,i){
  <button class="vidbtn" onclick="ringContact(${i},false)" title="Ring video">📹</button>
  <button class="vidbtn" onclick="ringContact(${i},true)" title="Ring audio">📞</button></div>`;
 }
-function recentRow(r){
+function recentLabel(r){return r.status==='missed'?'Missed':r.status==='declined'?'Declined':r.status==='cancelled'?'Cancelled':r.status==='noanswer'?'No answer':r.dir==='incoming'?'Incoming':'Outgoing'}
+function recentRow(r,idx){
  const d=new Date(r.t),when=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
- return `<div class="row"><span class="avatar ${r.color||'green'}">${initials(r.name)}</span>
- <span class="grow">${esc(r.name)}<div class="sub">${r.audio?'📞 Audio':'📹 Video'} • ${when}${r.dur?' • '+r.dur:''}</div></span>
- <button class="vidbtn" onclick="ringId('${esc(r.code)}','${esc(r.name)}',${!!r.audio})">📹</button></div>`;
+ const missed=r.status==='missed'||r.status==='declined';
+ return `<div class="row"><span class="avatar ${r.color||''}">${initials(r.name)}</span>
+ <button class="grow" style="text-align:left;font-size:17px;color:inherit" onclick="callBackRecent(${idx})"><span class="${missed?'missed':''}">${esc(r.name)}</span><div class="sub">${r.audio?'📞':'📹'} ${recentLabel(r)} • ${when}${r.dur?' • '+esc(r.dur):''}</div></button>
+ <button class="vidbtn" onclick="callBackRecent(${idx})" title="Call back">📹</button>
+ <button class="infobtn" onclick="recentInfo(${idx})" title="Call details">ⓘ</button></div>`;
 }
+function filteredRecents(){return recents.map((r,i)=>[r,i]).filter(([r])=>recentFilter==='all'||r.status==='missed'||r.status==='declined')}
+function setRecentFilter(f){recentFilter=f;renderAll()}
+function addRecent(r){recents.unshift(Object.assign({t:Date.now()},r));recents=recents.slice(0,80);LS.set('recents',recents);renderAll()}
+function callBackRecent(i){const r=recents[i];if(!r)return;if(r.code)ringId(r.code,r.name,!!r.audio);else if(r.phone)location.href='tel:'+r.phone}
+function recentInfo(i){const r=recents[i];if(!r)return;const d=new Date(r.t);
+ const c=contacts.find(x=>x.tfid&&x.tfid===r.code)||contacts.find(x=>x.phone&&r.phone&&x.phone===r.phone);
+ const phone=r.phone||(c&&c.phone)||'';
+ sheet(`<div style="text-align:center"><span class="avatar ${r.color||''}" style="width:84px;height:84px;font-size:32px;margin:auto">${initials(r.name)}</span><h2>${esc(r.name)}</h2>
+ <div class="sub" style="margin-bottom:8px">${recentLabel(r)} ${r.audio?'audio':'video'} call<br>${d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${r.dur?' • '+esc(r.dur):''}${r.code?'<br>TechFace ID '+esc(r.code):''}${phone?'<br>'+esc(phone):''}</div></div>
+ ${r.code?`<button class="act green" onclick="closeSheet();ringId('${esc(r.code)}','${esc(r.name)}',false)">📹 Call Back — Video</button>
+ <button class="act" onclick="closeSheet();ringId('${esc(r.code)}','${esc(r.name)}',true)">📞 Call Back — Audio</button>`:''}
+ ${phone?`<a class="act" style="text-decoration:none;text-align:center" href="tel:${esc(phone)}">📱 Call Phone Number</a>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:${esc(phone)}?&body=${encodeURIComponent(inviteText())}">🔗 Create Link &amp; Text</a>`:''}
+ <button class="act red" onclick="deleteRecent(${i})">Delete This Recent</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>`)}
+function deleteRecent(i){recents.splice(i,1);LS.set('recents',recents);closeSheet();renderAll();toast('Recent deleted')}
 function renderAll(){
  const q1=($('searchHome').value||'').toLowerCase(),q2=($('searchContacts').value||'').toLowerCase();
  const list=contacts.map((c,i)=>[c,i]).filter(([c])=>!q2||c.name.toLowerCase().includes(q2));
  $('contactList').innerHTML=list.length?list.map(([c,i])=>contactRow(c,i)).join(''):'<div class="empty">No contacts found</div>';
- const rec=recents.filter(r=>!q1||r.name.toLowerCase().includes(q1));
- $('homeRecents').innerHTML=rec.length?rec.slice(0,6).map(recentRow).join(''):'<div class="empty">No recent calls yet.<br>Tap New FaceTime to start 📹</div>';
- $('recentList').innerHTML=recents.length?recents.map(recentRow).join(''):'<div class="empty">No recent calls</div>';
- $('myIdHome').textContent=myId;$('myIdSet').textContent=myId;$('meName').textContent=myName;$('meAvatar').textContent=initials(myName);$('nameInput').value=myName;
+ const rec=filteredRecents().filter(([r])=>!q1||r.name.toLowerCase().includes(q1));
+ $('homeRecents').innerHTML=rec.length?rec.slice(0,6).map(([r,i])=>recentRow(r,i)).join(''):'<div class="empty">'+(recentFilter==='missed'?'No missed calls':'No recent calls yet.<br>Tap New Call to start 📹')+'</div>';
+ $('recentList').innerHTML=rec.length?rec.map(([r,i])=>recentRow(r,i)).join(''):'<div class="empty">'+(recentFilter==='missed'?'No missed calls':'No recent calls')+'</div>';
+ ['segAll','segAll2'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('on',recentFilter==='all')});
+ ['segMissed','segMissed2'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('on',recentFilter==='missed')});
+ const hc=contacts.map((c,i)=>[c,i]).filter(([c])=>c.tfid!==myId&&(!q1||c.name.toLowerCase().includes(q1))).slice(0,5);
+ $('homeContacts').innerHTML=(hc.length?hc.map(([c,i])=>contactRow(c,i)).join(''):'<div class="empty">No contacts yet</div>')+'<button class="row" onclick="go(\'contacts\')"><span class="grow" style="color:#007aff">See All Contacts</span><span class="chev">›</span></button>';
+ renderPhoneContacts(q2);
+ $('selfName').textContent=myName;$('selfAvatar').textContent=initials(myName);$('myIdHome').textContent=myId;$('myIdSet').textContent=myId;$('meName').textContent=myName;$('meAvatar').textContent=initials(myName);$('nameInput').value=myName;
 }
-function sheet(html){$('sheet').innerHTML='<div class="grab"></div>'+html;$('sheetWrap').classList.add('on')}
+function sheet(html,tall){$('sheet').className='sheet'+(tall?' tall':'');$('sheet').innerHTML='<div class="grab"></div>'+html;$('sheetWrap').classList.add('on')}
 function closeSheet(){$('sheetWrap').classList.remove('on')}
 
+function inviteText(){return 'Join my TechFace video call 📹 Tap this link and it rings me: '+roomUrl(myId)+'  (my TechFace ID: '+myId+')'}
+function contactActions(name,tfid,phone,idx){
+ return `${tfid?`<button class="act green" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',false)">📹 TechFace Video Call</button>
+ <button class="act" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',true)">📞 TechFace Audio Call</button>`:''}
+ ${phone?`<a class="act" style="text-decoration:none;text-align:center" href="tel:${esc(phone)}">📱 Call Phone Number</a>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:${esc(phone)}">💬 Text Them</a>
+ <a class="act green" style="text-decoration:none;text-align:center" href="sms:${esc(phone)}?&body=${encodeURIComponent(inviteText())}">🔗 Create Link &amp; Text It</a>`:''}
+ <button class="act" onclick="shareInvite()">↗️ Create Link &amp; Share</button>
+ <button class="act" onclick="copyText(roomUrl(myId))">📋 Copy My Call Link</button>
+ ${phone?'<p class="phone-note">Create Link &amp; Text opens Messages with the link already typed — you tap Send. Phones do not let apps silently send texts.</p>':''}`;
+}
 function openContact(i){const c=contacts[i];
  sheet(`<div style="text-align:center"><span class="avatar ${c.color||''}" style="width:84px;height:84px;font-size:32px;margin:auto">${initials(c.name)}</span>
- <h2>${esc(c.name)}</h2><div class="sub" style="margin-bottom:8px">TechFace ID ${esc(c.tfid||'—')}${c.phone?' • '+esc(c.phone):''}</div></div>
- <button class="act green" onclick="closeSheet();ringContact(${i},false)">📹 Ring — FaceTime Video</button>
- <button class="act" onclick="closeSheet();ringContact(${i},true)">📞 Ring — FaceTime Audio</button>
- ${c.phone?`<a class="act" style="text-decoration:none;text-align:center" href="sms:${esc(c.phone)}?&body=${encodeURIComponent('Ring me on TechFace 📹 '+roomUrl(c.code))}">💬 Message Link</a>
- <a class="act" style="text-decoration:none;text-align:center" href="tel:${esc(c.phone)}">📱 Call Number</a>`:''}
- <button class="act" onclick="shareLink('${esc(c.code)}','${esc(c.name)}')">↗️ Share Call Link</button>
+ <h2>${esc(c.name)}</h2><div class="sub" style="margin-bottom:8px">${c.tfid?'TechFace ID '+esc(c.tfid):'No TechFace ID yet — send them a link'}${c.phone?'<br>'+esc(c.phone):''}</div></div>
+ ${contactActions(c.name,c.tfid,c.phone,i)}
  <button class="act gray" onclick="openEdit(${i})">✏️ Edit Contact</button>
  <button class="act red" onclick="delContact(${i})">Delete Contact</button>
  <button class="act gray" onclick="closeSheet()">Cancel</button>`);
 }
+function openPhoneContact(i){const c=phoneContacts[i];if(!c)return;
+ const saved=contacts.find(x=>x.phone&&normPhone(x.phone)===normPhone(c.phone));
+ sheet(`<div style="text-align:center"><span class="avatar" style="width:84px;height:84px;font-size:32px;margin:auto">${initials(c.name)}</span>
+ <h2>${esc(c.name)}</h2><div class="sub" style="margin-bottom:8px">${esc(c.phone)}${saved&&saved.tfid?'<br>TechFace ID '+esc(saved.tfid):'<br>From your phone contacts'}</div></div>
+ ${contactActions(c.name,saved?saved.tfid:'',c.phone,-1)}
+ ${saved?'':`<button class="act" onclick="savePhoneContact(${i})">＋ Save to TechFace Contacts</button>`}
+ <button class="act gray" onclick="closeSheet()">Cancel</button>`);
+}
+function savePhoneContact(i){const c=phoneContacts[i];if(!c)return;
+ if(!contacts.some(x=>x.phone&&normPhone(x.phone)===normPhone(c.phone)))
+  contacts.push({name:c.name,code:'',tfid:'',phone:c.phone,color:COLORS[contacts.length%COLORS.length],source:'phone'});
+ contacts.sort((a,b)=>a.name.localeCompare(b.name));LS.set('contacts',contacts);renderAll();toast('Saved '+c.name);openPhoneContact(i)}
+function normPhone(p){return String(p||'').replace(/[^0-9]/g,'').replace(/^1(?=\d{10}$)/,'')}
+function shareInvite(){const text=inviteText();
+ if(window.AndroidShare&&AndroidShare.share){AndroidShare.share(text);return}
+ if(navigator.share){navigator.share({title:'TechFace call link',text,url:roomUrl(myId)}).catch(()=>{})}else copyText(text)}
 function contactForm(c,i){return `<h2>${i<0?'New Contact':'Edit Contact'}</h2>
  <div class="field"><label>Name</label><input id="fName" value="${esc(c.name)}" placeholder="Name"></div>
- <div class="field"><label>Their TechFace ID (top of their TechFace)</label><input id="fCode" value="${esc(c.tfid||c.code||'')}" placeholder="e.g. KINGSTON" autocapitalize="characters"></div>
- <div class="field"><label>Phone (optional, for texting link)</label><input id="fPhone" value="${esc(c.phone)}" placeholder="Optional" inputmode="tel"></div>
+ <div class="field"><label>Their TechFace ID (optional — top of their TechFace)</label><input id="fCode" value="${esc(c.tfid||c.code||'')}" placeholder="e.g. KINGSTON" autocapitalize="characters"></div>
+ <div class="field"><label>Phone (for call / text / Create Link)</label><input id="fPhone" value="${esc(c.phone)}" placeholder="Optional" inputmode="tel"></div>
  <button class="act green" onclick="saveContact(${i})">Save</button>
  <button class="act gray" onclick="closeSheet()">Cancel</button>`}
 function openAdd(){sheet(contactForm({name:'',code:'',phone:''},-1))}
 function openEdit(i){sheet(contactForm(contacts[i],i))}
 function saveContact(i){
- const name=$('fName').value.trim(),code=cleanCode($('fCode').value)||cleanCode(name),phone=$('fPhone').value.replace(/[^0-9+]/g,'');
- if(!name||!code){toast('Add a name and code');return}
+ const name=$('fName').value.trim(),code=cleanCode($('fCode').value),phone=$('fPhone').value.replace(/[^0-9+]/g,'');
+ if(!name||(!code&&!phone)){toast('Add a name plus a TechFace ID or phone');return}
  const c={name,code,tfid:code,phone,color:i>=0?contacts[i].color:COLORS[contacts.length%COLORS.length]};
  if(i>=0)contacts[i]=c;else contacts.push(c);
  LS.set('contacts',contacts);closeSheet();renderAll();subscribePresence();toast('Saved '+name);
@@ -269,14 +363,87 @@ function clearRecents(){recents=[];LS.set('recents',recents);renderAll();toast('
 function saveName(){myName=$('nameInput').value.trim()||'Arya';LS.set('name',myName);renderAll();toast('Name saved')}
 
 function randCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function phoneContactRow(c,i){
+ const saved=contacts.find(x=>x.phone&&normPhone(x.phone)===normPhone(c.phone));
+ return `<div class="row"><span class="avatar">${initials(c.name)}</span>
+ <button class="grow" style="text-align:left;font-size:17px;color:inherit" onclick="openPhoneContact(${i})">${esc(c.name)}<div class="sub">${esc(c.phone)}${saved&&saved.tfid?' • TechFace '+esc(saved.tfid):''}</div></button>
+ ${saved&&saved.tfid?`<button class="vidbtn" onclick="ringId('${esc(saved.tfid)}','${esc(c.name)}',false)" title="TechFace video">📹</button>`
+ :`<a class="vidbtn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="sms:${esc(c.phone)}?&body=${encodeURIComponent(inviteText())}" title="Create Link and text">🔗</a>`}
+ <a class="vidbtn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="tel:${esc(c.phone)}" title="Call phone">📞</a></div>`;
+}
+function renderPhoneContacts(q){
+ q=(q||'').toLowerCase();
+ const list=phoneContacts.map((c,i)=>[c,i]).filter(([c])=>!q||c.name.toLowerCase().includes(q)||c.phone.includes(q));
+ const head=$('phoneContactsHead'),box=$('phoneContactList');
+ if(head&&box){const show=phoneContacts.length>0;head.style.display=show?'block':'none';box.style.display=show?'block':'none';
+  if(show)box.innerHTML=list.length?list.map(([c,i])=>phoneContactRow(c,i)).join(''):'<div class="empty">No phone contacts match</div>'}
+ const nc=$('ncPhoneList');
+ if(nc){const nq=(($('ncSearch')||{}).value||'').toLowerCase();
+  const nl=phoneContacts.map((c,i)=>[c,i]).filter(([c])=>!nq||c.name.toLowerCase().includes(nq)||c.phone.includes(nq));
+  nc.innerHTML=phoneContacts.length?(nl.length?nl.map(([c,i])=>phoneContactRow(c,i)).join(''):'<div class="empty">No phone contacts match</div>')
+   :'<div class="empty">'+(phoneContactsState==='denied'?'Contacts permission is off. Tap Load Phone Contacts and allow it, or add/import contacts.':'No phone contacts loaded yet. Tap Load Phone Contacts.')+'</div>'}
+}
+function setPhoneContacts(list){
+ const seen=new Set();phoneContacts=[];
+ (list||[]).forEach(c=>{const name=String(c.name||'').trim(),phone=String(c.phone||c.tel||'').replace(/[^0-9+]/g,'');
+  const k=normPhone(phone);if(!name||!phone||seen.has(k))return;seen.add(k);phoneContacts.push({name,phone})});
+ phoneContacts.sort((a,b)=>a.name.localeCompare(b.name));phoneContactsState='loaded';renderAll();renderNewCallList();
+}
+window.onPhoneContacts=function(json){try{setPhoneContacts(typeof json==='string'?JSON.parse(json):json)}catch(e){}};
+async function loadPhoneContacts(ask){
+ // Android app bridge: real device contacts
+ try{if(window.AndroidShare&&AndroidShare.getPhoneContacts){
+   const raw=AndroidShare.getPhoneContacts();
+   if(raw&&raw!=='denied'){setPhoneContacts(JSON.parse(raw));if(ask)toast(phoneContacts.length+' phone contacts loaded 📇');return}
+   phoneContactsState='denied';renderPhoneContacts('');
+   if(AndroidShare.requestContacts){AndroidShare.requestContacts();toast('Allow contacts so TechFace can show them 📇')}return;
+ }}catch(e){}
+ // Browser Contact Picker (some Android browsers; iPhone Safari does not offer it)
+ try{if(navigator.contacts&&navigator.contacts.select){
+   const picked=await navigator.contacts.select(['name','tel'],{multiple:true});
+   setPhoneContacts(picked.map(c=>({name:(c.name||[])[0]||'Contact',phone:(c.tel||[])[0]||''})));
+   toast(phoneContacts.length+' contacts picked 📇');return;
+ }}catch(e){if(e&&e.name==='AbortError')return}
+ if(ask)toast('This browser cannot read phone contacts — use Import (.vcf) or Add Contact');
+ const el=$('ncNote');if(el&&ask)el.textContent='iPhone/Safari blocks websites from reading all your contacts. Import a .vcf, add contacts here, or use tel/text/share on each contact. The Android TechFace app can load phone contacts after permission.';
+}
+function importVCard(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ f.text().then(text=>{
+  const cards=text.split(/BEGIN:VCARD/i).slice(1);let added=0;
+  cards.forEach(card=>{
+   const fn=(card.match(/^FN[^:]*:(.+)$/im)||[])[1];
+   const tel=(card.match(/^TEL[^:]*:(.+)$/im)||[])[1];
+   if(!fn||!tel)return;const name=fn.trim(),phone=tel.trim().replace(/[^0-9+]/g,'');
+   if(!contacts.some(x=>x.phone&&normPhone(x.phone)===normPhone(phone))){
+    contacts.push({name,code:'',tfid:'',phone,color:COLORS[contacts.length%COLORS.length],source:'vcf'});added++}
+  });
+  contacts.sort((a,b)=>a.name.localeCompare(b.name));LS.set('contacts',contacts);input.value='';renderAll();renderNewCallList();
+  toast(added?added+' contacts imported 📇':'No new contacts in that file');
+ }).catch(()=>toast('Could not read that file'));
+}
+function renderNewCallList(){
+ const box=$('ncTechList');if(!box)return;
+ const q=(($('ncSearch')||{}).value||'').toLowerCase();
+ const list=contacts.map((c,i)=>[c,i]).filter(([c])=>c.tfid!==myId&&(!q||c.name.toLowerCase().includes(q)||(c.tfid||'').toLowerCase().includes(q)||(c.phone||'').includes(q)));
+ box.innerHTML=list.length?list.map(([c,i])=>contactRow(c,i)).join(''):'<div class="empty">No TechFace contacts match</div>';
+ renderPhoneContacts('');
+}
 function newCall(){
- sheet(`<h2>New FaceTime</h2>
- <div class="field"><label>Their TechFace ID</label><input id="nCode" placeholder="e.g. KINGSTON" autocapitalize="characters"></div>
- <button class="act green" onclick="ringFromInput(false)">📹 Ring Video</button>
- <button class="act" onclick="ringFromInput(true)">📞 Ring Audio</button>
- <button class="act"  <button class="act gray" onclick="closeSheet()">Cancel</button>
- <p class="note">Ringing works when their TechFace is open/background. Your ID is ${esc(myId)}.</p>`);
- setTimeout(()=>$('nCode')&&$('nCode').focus(),150);
+ sheet(`<div class="sheethead"><h2>New Call</h2><button class="cancelbtn" onclick="closeSheet()">Cancel</button></div>
+ <div class="search">🔍<input id="ncSearch" placeholder="Search contacts" oninput="renderNewCallList()"></div>
+ <div class="nc-actions">
+  <button onclick="joinPrompt()">⌨️ Call by ID</button>
+  <button class="blue" onclick="createLink()">🔗 Create Link</button>
+  <button onclick="loadPhoneContacts(true)">📇 Load Phone Contacts</button>
+  <button class="blue" onclick="openAdd()">＋ Add Contact</button>
+ </div>
+ <button class="act" onclick="document.getElementById('vcardInput').click()">⬆️ Import Contacts (.vcf)</button>
+ <p class="phone-note" id="ncNote">Tap 📹 to ring their TechFace. No app yet? Tap 🔗 — Messages opens with your Create Link invite typed, you tap Send.</p>
+ <div class="section">TechFace Contacts</div><div class="card" id="ncTechList"></div>
+ <div class="section">From This Phone</div><div class="card" id="ncPhoneList"></div>`,true);
+ renderNewCallList();loadPhoneContacts(false);
+ setTimeout(()=>$('ncSearch')&&$('ncSearch').focus(),200);
 }
 function startFromInput(audio){const code=cleanCode($('nCode').value);if(!code){toast('Type a code first');return}closeSheet();ringId(code,code,audio)}
 function joinPrompt(){
@@ -288,19 +455,19 @@ function joinPrompt(){
 }
 function joinFromInput(){const code=cleanCode($('jCode').value);if(!code){toast('Type their ID');return}closeSheet();ringId(code,code,false)}
 function createLink(code){
- code=myId;
- sheet(`<h2>Your Call Link 🔗</h2><div class="codebig">${esc(code)}</div>
- <div class="field"><label>Link — send this to anyone</label><input readonly value="${roomUrl(code)}" onclick="this.select()"></div>
- <button class="act green" onclick="closeSheet();toast('Keep TechFace open — they ring you 📹')">📹 Keep TechFace Open &amp; Wait</button>
- <button class="act" onclick="shareLink('${code}','TechFace')">↗️ Share Link</button>
- <button class="act" onclick="copyText('${roomUrl(code)}')">📋 Copy Link</button>
- <a class="act" style="text-decoration:none;text-align:center" href="sms:?&body=${encodeURIComponent('Ring me on TechFace 📹 '+roomUrl(code)+'  code '+code)}">💬 Text Link</a>
+ code=myId;const link=roomUrl(code);
+ sheet(`<h2>Create Link 🔗</h2><div class="codebig">${esc(code)}</div>
+ <div class="field"><label>Your call link — anyone who taps it rings you</label><input readonly value="${link}" onclick="this.select()"></div>
+ <button class="act green" onclick="shareInvite()">↗️ Share Link</button>
+ <a class="act" style="text-decoration:none;text-align:center" href="sms:?&body=${encodeURIComponent(inviteText())}">💬 Text Link</a>
+ <button class="act" onclick="copyText('${link}')">📋 Copy Link</button>
+ <button class="act" onclick="closeSheet();toast('Keep TechFace open — they ring you 📹')">📹 Keep TechFace Open &amp; Wait</button>
  <button class="act gray" onclick="closeSheet()">Done</button>
- <p class="note">Anyone with the link can ring you while TechFace is open — only send it to people you trust.</p>`);
+ <p class="note">Texting opens Messages with the link typed — you tap Send (apps cannot silently send texts). Anyone with the link can ring you while TechFace is open, so only send it to people you trust. This is TechFace, not Apple FaceTime.</p>`);
 }
 function copyText(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied ✓'));else toast(t)}
 function shareLink(code,name){
- const text='Ring '+name+' on TechFace 📹 '+roomUrl(code)+'  (code '+code+')';
+ const text='Join my TechFace video call 📹 Tap to ring me: '+roomUrl(code)+'  (TechFace ID '+code+')';
  if(window.AndroidShare&&AndroidShare.share){AndroidShare.share(text);return}
  if(navigator.share){navigator.share({title:'TechFace call',text,url:roomUrl(code)}).catch(()=>{})}
  else copyText(text);
@@ -313,13 +480,37 @@ let pc=null,localStream=null,remoteStream=null,pendingIce=[],facing='user',muted
 const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:4};
 async function getMedia(audio){
  if(localStream)return localStream;
+ stopSelfPreview(true);
  localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},
   video:audio?false:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}});
  $('localVid').srcObject=localStream;$('localVid').style.display=audio?'none':'block';
  return localStream;
 }
+async function toggleSelfPreview(){if(selfPreviewOn){selfPreviewWanted=false;stopSelfPreview(false);updateSelfUI();return}
+ selfPreviewWanted=true;await startSelfPreview()}
+async function startSelfPreview(){
+ if(selfStream)return true;
+ try{selfStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
+  const v=$('selfVid');v.srcObject=selfStream;v.style.display='block';$('selfPlaceholder').style.display='none';
+  selfPreviewOn=true;updateSelfUI();return true;
+ }catch(e){selfPreviewOn=false;updateSelfUI('Camera blocked — allow camera to show your face');return false}
+}
+function stopSelfPreview(keepWanted){if(selfStream){selfStream.getTracks().forEach(t=>t.stop());selfStream=null}
+ selfPreviewOn=false;if(!keepWanted)selfPreviewWanted=false;
+ const v=$('selfVid');if(v){v.srcObject=null;v.style.display='none'}
+ const ph=$('selfPlaceholder');if(ph)ph.style.display='flex';updateSelfUI()}
+function updateSelfUI(msg){const b=$('selfBtn');if(b)b.textContent=selfPreviewOn?'Hide My Face':'Show My Face';
+ const t=$('selfToggle');if(t)t.textContent=selfPreviewOn?'🚫':'📹';if(msg)toast(msg)}
+async function autoSelfPreview(){
+ try{if(navigator.permissions&&navigator.permissions.query){
+  const st=await navigator.permissions.query({name:'camera'});
+  if(st.state==='granted'){selfPreviewWanted=true;startSelfPreview();return}
+ }}catch(e){}
+ // Android app already asked for camera permission; try quietly there.
+ if(window.AndroidShare){selfPreviewWanted=true;startSelfPreview()}
+}
 function showCallUI(name,audio,sub){
- current={code:callPeer,name,audio:!!audio};callStart=Date.now();
+ current={code:callPeer,name,audio:!!audio,dir:window.__tfDir||'outgoing',answered:false,t:Date.now()};callStart=Date.now();
  $('callName').textContent=name;$('callSub').textContent=sub||'Connecting…';
  $('callAvatarInit').textContent=initials(name);
  $('callAvatar').style.display=audio?'flex':'none';$('remoteVid').style.display=audio?'none':'block';
@@ -341,12 +532,12 @@ function makePC(){
  pc=new RTCPeerConnection(RTC_CFG);pendingIce=[];
  remoteStream=new MediaStream();$('remoteVid').srcObject=remoteStream;
  if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
- pc.ontrack=e=>{e.streams[0].getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t)});
+ pc.ontrack=e=>{if(current)current.answered=true;e.streams[0].getTracks().forEach(t=>{if(!remoteStream.getTracks().includes(t))remoteStream.addTrack(t)});
   $('remoteVid').srcObject=remoteStream;$('remoteVid').play().catch(()=>{});
   if(current&&!current.audio)$('callAvatar').style.display='none'};
  pc.onicecandidate=e=>{if(e.candidate)sendTo(callPeer,{type:'ice',from:myId,room:callId,cand:e.candidate.toJSON(),ts:Date.now()})};
  pc.onconnectionstatechange=()=>{if(!pc)return;const st=pc.connectionState;
-  if(st==='connected'){callStart=Date.now();$('callSub').textContent='Connected ✓';toast('Connected 📹')}
+  if(st==='connected'){if(current)current.answered=true;callStart=Date.now();$('callSub').textContent='Connected ✓';toast('Connected 📹')}
   else if(st==='disconnected')$('callSub').textContent='Reconnecting…';
   else if(st==='failed'){$('callSub').textContent='Connection failed — check Wi-Fi';toast('Call connection failed')}
   else if(st==='closed'&&current)endCall(false)};
@@ -382,11 +573,10 @@ function cleanupCall(){
 function endCall(notify){
  if(notify&&callPeer)sendTo(callPeer,{type:'bye',from:myId,room:callId,ts:Date.now()});
  if(current){const s=Math.max(1,Math.round((Date.now()-callStart)/1000));
-  const dur=s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s';
+  const dur=current.answered?(s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s'):'';
   const found=contacts.find(c=>c.tfid===current.code);
-  recents.unshift({name:current.name,code:current.code,audio:current.audio,t:Date.now(),dur,color:found?found.color:'green'});
-  recents=recents.slice(0,50);LS.set('recents',recents)}
- current=null;cleanupCall();renderAll();
+  addRecent({name:current.name,code:current.code,phone:found?found.phone:'',audio:current.audio,dir:current.dir,status:current.answered?'answered':(current.dir==='incoming'?'missed':'noanswer'),dur,color:found?found.color:''})}
+ current=null;cleanupCall();renderAll();if(selfPreviewWanted)startSelfPreview();
 }
 async function testCamera(){
  try{const st=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
@@ -459,10 +649,10 @@ function handleRingMsg(topic,msg){
  if(!o||o.from===myId||Date.now()-(o.ts||0)>90000||dedupe(o))return;
  if(o.type==='ring'){if(!incoming&&!current&&!outgoing)showIncoming(o);
   else sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()})}
- else if(o.type==='cancel'&&incoming&&incoming.from===o.from){stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Call cancelled')}
+ else if(o.type==='cancel'&&incoming&&incoming.from===o.from){addRecent({name:incoming.name||incoming.from,code:incoming.from,audio:!!incoming.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call')}
  else if(o.type==='accept'&&outgoing&&outgoing.room===o.room){const out=outgoing;clearOutgoing();
   callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');callerOffer()}
- else if(o.type==='decline'&&outgoing&&outgoing.room===o.room){const n=outgoing.name;clearOutgoing();
+ else if(o.type==='decline'&&outgoing&&outgoing.room===o.room){const n=outgoing.name;addRecent({name:n,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'declined'});clearOutgoing();
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast(n+' declined')}
  else if(o.type==='offer')handleOffer(o);
  else if(o.type==='answer')handleAnswer(o);
@@ -470,7 +660,7 @@ function handleRingMsg(topic,msg){
  else if(o.type==='bye'&&o.room===callId){toast('Call ended');endCall(false)}
 }
 function ringContact(i,audio){const c=contacts[i];
- if(!c.tfid){toast('Add '+c.name+'’s TechFace ID first');openEdit(i);return}
+ if(!c.tfid){openContact(i);return}
  ringId(c.tfid,c.name,audio);
 }
 function ringFromInput(audio){const id=cleanCode($('nCode').value);if(!id){toast('Type their TechFace ID');return}closeSheet();ringId(id,id,audio)}
@@ -479,7 +669,7 @@ async function ringId(id,name,audio){
  if(!mqttReady){toast('Ringing still connecting — try again in a few seconds');return}
  try{await getMedia(!!audio)}catch(e){toast('Allow camera & mic to call 🎥');return}
  const room='R'+randCode()+randCode();
- outgoing={id,name,audio:!!audio,room};
+ outgoing={id,name,audio:!!audio,room,t:Date.now()};window.__tfDir='outgoing';
  $('outAvatar').textContent=initials(name);$('outName').textContent=name;
  $('outSub').textContent=(audio?'TechFace Audio':'TechFace Video')+' • Ringing '+id+'…';
  $('outgoing').classList.add('on');
@@ -488,7 +678,7 @@ async function ringId(id,name,audio){
  clearTimeout(outTimer);outTimer=setTimeout(()=>{if(outgoing)$('outSub').textContent='No answer yet — they need TechFace open. Keep waiting or Cancel.'},30000);
 }
 function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);outgoing=null;$('outgoing').classList.remove('on')}
-function cancelOutgoing(){if(outgoing)sendTo(outgoing.id,{type:'cancel',from:myId,room:outgoing.room,ts:Date.now()});clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}}
+function cancelOutgoing(){if(outgoing){addRecent({name:outgoing.name,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'cancelled'});sendTo(outgoing.id,{type:'cancel',from:myId,room:outgoing.room,ts:Date.now()})}clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}}
 let callNotif=null;
 function notifState(){try{if(window.AndroidShare&&AndroidShare.notificationStatus)return AndroidShare.notificationStatus()}catch(e){}
  if(!('Notification' in window))return 'unsupported';return Notification.permission}
@@ -528,14 +718,14 @@ function showIncoming(o){
  incoming=o;$('inAvatar').textContent=initials(o.name||o.from);$('inName').textContent=o.name||o.from;
  $('inSub').textContent='Incoming call from TechFace • '+(o.audio?'Audio':'Video 📹')+' • ID '+o.from;fireCallNotification(o);
  $('incoming').classList.add('on');startRinging();
- clearTimeout(outTimer);outTimer=setTimeout(()=>{if(incoming===o){stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},45000);
+ clearTimeout(outTimer);outTimer=setTimeout(()=>{if(incoming===o){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},45000);
 }
-async function acceptIncoming(){if(!incoming)return false;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
+async function acceptIncoming(){if(!incoming)return false;window.__tfDir='incoming';const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
  callPeer=o.from;callId=o.room;isCaller=false;
  try{await getMedia(!!o.audio)}catch(e){toast('Allow camera & mic 🎥');sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});callPeer=null;callId=null;return false}
  showCallUI(o.name||o.from,!!o.audio,'Connecting…');
  sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});return true}
-function declineIncoming(){if(!incoming)return false;const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
+function declineIncoming(){if(!incoming)return false;const o=incoming;addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});incoming=null;stopRinging();$('incoming').classList.remove('on');
  sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});return true}
 function startRinging(){
  try{if(navigator.vibrate)navigator.vibrate([700,400,700,400,700,400,700,400,700])}catch(e){}
@@ -551,7 +741,7 @@ function startRinging(){
 }
 function stopRinging(){closeCallNotification();try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}try{if(window.AndroidShare&&AndroidShare.stopVibrate)AndroidShare.stopVibrate()}catch(e){}clearInterval(ringOsc);ringOsc=null}
 function shareMyId(){
- const text='Ring me on TechFace 📹 My TechFace ID: '+myId+' — open https://techvr0890.github.io/techface-kingston.html , add me in Contacts with that ID, tap 📹';
+ const text=inviteText();
  if(window.AndroidShare&&AndroidShare.share){AndroidShare.share(text);return}
  if(navigator.share){navigator.share({title:'My TechFace ID',text}).catch(()=>{})}else copyText(text);
 }
@@ -570,8 +760,14 @@ function saveMyId(){const id=cleanCode($('myIdInput').value);
 document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
 registerCallSW();connectRing();updateNotifUI();document.addEventListener('click',function once(){document.removeEventListener('click',once);if(notifState()==='default')enableNotifications()});
 
-renderAll();
+renderAll();autoSelfPreview();
 // Deep link: ?call=ID rings that person directly (no login, no meeting)
-const callParam=new URLSearchParams(location.search).get('call')||new URLSearchParams(location.search).get('room');
-if(callParam){const cid=cleanCode(callParam);if(cid&&cid!==myId)setTimeout(()=>ringId(cid,cid,false),900)}
+const _qs=new URLSearchParams(location.search);
+const callParam=_qs.get('call')||_qs.get('room');
+if(callParam){const cid=cleanCode(callParam);
+ if(cid&&_qs.get('invite')){ // invite recipient: join as guest so the ring can reach the host ID
+  myId='GUEST'+randCode();myName='Guest';renderAll();
+  conns.forEach(c=>{try{c.ws.close()}catch(e){}});connectRing();
+  toast('Joining TechFace call 📹');setTimeout(()=>ringId(cid,cid,false),1600);
+ }else if(cid&&cid!==myId)setTimeout(()=>ringId(cid,cid,false),900)}
 </script></body></html>
