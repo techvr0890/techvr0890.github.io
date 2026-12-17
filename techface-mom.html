@@ -144,13 +144,13 @@ main{max-width:620px}
    <button class="row" onclick="joinPrompt()"><span class="avatar green">⌨</span><span class="grow">Call by ID<div class="sub">Type their TechFace ID and ring them</div></span><span class="chev">›</span></button>
   </div>
   <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdHome">…</b><div class="sub"><span class="dot" id="ringDot"></span><span id="ringStatus">Ringing connecting…</span> • tap to share</div></span><span class="chev">›</span></button></div>
-  <div class="card"><button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusHome">Tap to allow — pops up “Incoming call from TechFace”</div></span><span class="chev">›</span></button></div>
+  <div class="card"><button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusHome">Tap to allow — pops up “Incoming call from TechFace”</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button></div>
   <div class="section">Recents</div>
   <div class="segmented"><button id="segAll" class="on" onclick="setRecentFilter('all')">All</button><button id="segMissed" onclick="setRecentFilter('missed')">Missed</button></div>
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.0.1 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. Keep TechFace open to receive rings.</p>
+  <p class="note">TechFace v3.1.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -179,14 +179,14 @@ main{max-width:620px}
   <div class="card"><button class="row" onclick="shareMyId()"><span class="avatar green">🆔</span><span class="grow">My TechFace ID: <b id="myIdSet">…</b><div class="sub" id="ringStatus2">Ringing connecting…</div></span><span class="chev">›</span></button>
   <button class="row" onclick="editMyId()"><span class="avatar blue">✏️</span><span class="grow">Change My ID<div class="sub">Yours is MOM — change it if you want</div></span><span class="chev">›</span></button></div>
   <div class="card">
-   <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button>
+   <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
    <button class="row" onclick="testCamera()"><span class="avatar blue">📷</span><span class="grow">Test Camera &amp; Mic<div class="sub">Allow permissions when asked</div></span><span class="chev">›</span></button>
    <button class="row" onclick="createLink()"><span class="avatar purple">🔗</span><span class="grow">My Call ID<div class="sub">Share your ID — they tap and ring you</div></span><span class="chev">›</span></button>
    <a class="row" style="text-decoration:none;color:inherit" href="https://techvr0890.github.io/"><span class="avatar orange">▶</span><span class="grow">TechVR0890<div class="sub">techvr0890.github.io</div></span><span class="chev">›</span></a>
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.0.1 for Mom — not affiliated with Apple. Keep TechFace open to receive rings.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.1.0 for Mom — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
 </main>
 <nav>
@@ -226,11 +226,12 @@ main{max-width:620px}
 <div id="outgoing">
  <div><div class="bigavatar" id="outAvatar">?</div><h2 id="outName">TechFace</h2><div class="sub2" id="outSub">Ringing…</div></div>
  <div>
-  <div class="callbtns" style="margin-top:22px"><button class="callbtn decline" onclick="cancelOutgoing()"><span>📞</span>Cancel</button></div>
+  <div class="callbtns" style="margin-top:22px"><button class="callbtn decline" onclick="cancelOutgoing()"><span>📞</span>Cancel</button></div><button id="smsFallback" class="act" style="display:none;max-width:340px;margin:18px auto 0" onclick="smsFallback()">💬 Text them to open TechFace</button><div class="sub2" id="wakeSub" style="margin-top:10px"></div>
  </div>
 </div>
 <div id="toast"></div>
 
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('techface-mom:'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('techface-mom:'+k,JSON.stringify(v))}};
@@ -592,7 +593,7 @@ async function testCamera(){
    phone picked one broker and rotated on failure, so two phones could sit on
    different brokers and never hear each other's ring. Messages carry a unique
    mid and are deduped, so multi-broker delivery is safe. */
-let presence={},incoming=null,outgoing=null,ringTimer=null,outTimer=null,audioCtx=null,ringOsc=null;
+let presence={},incoming=null,outgoing=null,ringTimer=null,outTimer=null,inTimer=null,smsTimer=null,wakeTimer=null,audioCtx=null,ringOsc=null;
 /* Join ding: synthesized two-tone (no audio file). Answer = in the call, ding once. */
 let joinDingFor=null,endToneFor=null;
 function ensureCallAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -609,7 +610,7 @@ function playJoinDing(){if(!callId||joinDingFor===callId)return;joinDingFor=call
 function playEndTone(){if(!callId||endToneFor===callId||joinDingFor!==callId)return;endToneFor=callId;
  dingTone(880,0,.4,.09);dingTone(659.25,.13,.55,.08)}
 
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.connectmq.com:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 let conns=[],mqttReady=false,subId=1,seenMsg=new Map();
 function encStr(str){const b=new TextEncoder().encode(str);return [b.length>>8,b.length&255,...b]}
 function encPacket(type,payload){let len=payload.length,head=[type];do{let d=len%128;len=Math.floor(len/128);if(len>0)d|=128;head.push(d)}while(len>0);return new Uint8Array([...head,...payload])}
@@ -618,10 +619,10 @@ function mqttPublish(topic,msg,retain){const pkt=encPacket(0x30|(retain?1:0),[..
  readyConns().forEach(c=>{try{c.ws.send(pkt)}catch(e){}})}
 function mqttSubscribe(topic){conns.forEach(c=>{if(c.ready)subOn(c,topic);c.topics.add(topic)})}
 function subOn(c,topic){const id=subId++;try{c.ws.send(encPacket(0x82,[id>>8,id&255,...encStr(topic),0]))}catch(e){}}
-function setRingStatus(){const n=readyConns().length;mqttReady=n>0;
- const t=n?('Ringing ON ✓ ('+n+'/'+BROKERS.length+' servers) — keep TechFace open'):'Ringing connecting…';
+function setRingStatus(){const n=readyConns().length;mqttReady=n>0||peerReady;
+ const t=mqttReady?('Ringing ON ✓ ('+(peerReady?'PeerJS + ':'')+n+'/'+BROKERS.length+' servers) — keep TechFace open'):'Ringing connecting…';
  $('ringStatus').textContent=t;$('ringStatus2').textContent=t;$('ringDot').className='dot'+(n?' on':'')}
-function connectRing(){conns=BROKERS.map(url=>({url,ws:null,buf:new Uint8Array(0),ready:false,backoff:1500,ping:null,topics:new Set(['techface/'+myId])}));conns.forEach(connectOne);setRingStatus()}
+function connectRing(){connectPeer();conns=BROKERS.map(url=>({url,ws:null,buf:new Uint8Array(0),ready:false,backoff:1500,ping:null,topics:new Set(['techface/'+myId])}));conns.forEach(connectOne);setRingStatus()}
 function connectOne(c){
  try{c.ws=new WebSocket(c.url,'mqtt')}catch(e){retryOne(c);return}
  c.ws.binaryType='arraybuffer';c.buf=new Uint8Array(0);
@@ -655,8 +656,29 @@ function parseMqtt(c){
  }
 }
 function subscribePresence(){contacts.forEach(ct=>{if(ct.tfid)mqttSubscribe('techface/'+ct.tfid+'/presence')})}
-function sendTo(id,obj){obj.mid=obj.mid||(myId+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
- mqttPublish('techface/'+id,JSON.stringify(obj),false)}
+function sendTo(id,obj){obj.mid=obj.mid||(myId+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));obj.peer=myPeerId||peerIdFor(myId);
+ mqttPublish('techface/'+id,JSON.stringify(obj),false);peerSend(id,obj)}
+/* PeerJS cloud signaling fallback (443, works where nonstandard MQTT ports blocked) */
+let peer=null,peerReady=false,myPeerId=null,peerConns={},peerMap={},peerRetry=null;
+function peerIdFor(id){return 'techface-v31-'+String(id).toLowerCase().replace(/[^a-z0-9-]/g,'-')}
+function connectPeer(suffix){if(typeof Peer==='undefined'){setTimeout(()=>connectPeer(suffix),2000);return}
+ try{if(peer)peer.destroy()}catch(e){}
+ const want=peerIdFor(myId)+(suffix||'');myPeerId=want;
+ try{peer=new Peer(want,{host:'0.peerjs.com',port:443,secure:true,path:'/',debug:0})}catch(e){return}
+ peer.on('open',id=>{myPeerId=id;peerReady=true;setRingStatus();presence[myId]=true});
+ peer.on('connection',conn=>{peerConns[conn.peer]=conn;conn.on('data',o=>{try{if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;handleRingMsg('techface/'+myId,typeof o==='string'?o:JSON.stringify(o))}catch(e){}})});
+ peer.on('disconnected',()=>{peerReady=false;setRingStatus();try{peer.reconnect()}catch(e){}});
+ peer.on('error',err=>{if(err&&err.type==='unavailable-id'&&!suffix){connectPeer('-'+Math.random().toString(36).slice(2,7));return}
+  if(err&&err.type==='peer-unavailable')return;peerReady=false;setRingStatus();
+  clearTimeout(peerRetry);peerRetry=setTimeout(()=>{if(!peerReady)connectPeer(suffix)},8000)});
+ peer.on('close',()=>{peerReady=false;setRingStatus()});
+}
+function peerSend(id,obj){if(!peer||!peerReady&&!peer.open)return;const target=peerMap[id]||peerIdFor(id);
+ try{let conn=peerConns[target];
+  if(!conn||!conn.open){conn=peer.connect(target,{reliable:true});peerConns[target]=conn;
+   conn.on('data',o=>{try{if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;handleRingMsg('techface/'+myId,typeof o==='string'?o:JSON.stringify(o))}catch(e){}});
+   conn.on('open',()=>{try{conn.send(obj)}catch(e){}});return}
+  conn.send(obj)}catch(e){}}
 function dedupe(o){if(!o.mid)return false;const now=Date.now();
  if(seenMsg.has(o.mid))return true;seenMsg.set(o.mid,now);
  if(seenMsg.size>300)for(const[k,v]of seenMsg)if(now-v>120000)seenMsg.delete(k);
@@ -664,19 +686,57 @@ function dedupe(o){if(!o.mid)return false;const now=Date.now();
 function handleRingMsg(topic,msg){
  let o;try{o=JSON.parse(msg)}catch(e){return}
  if(topic.endsWith('/presence')){if(o.id&&o.id!==myId){presence[o.id]=!!o.online;renderAll()}return}
+ if(o&&o.from&&o.peer)peerMap[o.from]=o.peer;
  if(!o||o.from===myId||Date.now()-(o.ts||0)>90000||dedupe(o))return;
- if(o.type==='ring'){if(!incoming&&!current&&!outgoing)showIncoming(o);
-  else sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()})}
- else if(o.type==='cancel'&&incoming&&incoming.from===o.from){addRecent({name:incoming.name||incoming.from,code:incoming.from,audio:!!incoming.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call')}
+ if(o.type==='ring'){handleRing(o)}
+ else if(o.type==='cancel'&&incoming&&incoming.from===o.from){addRecent({name:incoming.name||incoming.from,code:incoming.from,audio:!!incoming.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;clearTimeout(inTimer);$('incoming').classList.remove('on');toast('Missed call')}
  else if(o.type==='accept'&&outgoing&&outgoing.room===o.room){const out=outgoing;clearOutgoing();
   callPeer=out.id;callId=out.room;isCaller=true;showCallUI(out.name,out.audio,'Connecting…');playJoinDing();callerOffer()}
- else if(o.type==='decline'&&outgoing&&outgoing.room===o.room){const n=outgoing.name;addRecent({name:n,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'declined'});clearOutgoing();
+ else if((o.type==='busy'||o.type==='unavailable')&&outgoing&&outgoing.room===o.room){$('outSub').textContent='Ringing… waiting for '+outgoing.name+' to open TechFace 📹'}
+ else if(o.type==='decline'&&o.manual&&outgoing&&outgoing.room===o.room){const n=outgoing.name;addRecent({name:n,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'declined'});clearOutgoing();
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast(n+' declined')}
  else if(o.type==='offer')handleOffer(o);
  else if(o.type==='answer')handleAnswer(o);
  else if(o.type==='ice')handleIce(o);
  else if(o.type==='bye'&&o.room===callId){toast('Call ended');endCall(false)}
 }
+
+/* v3.1: NEVER auto-decline. Only red X (manual:true) or 60s timeout ends ringing. */
+function handleRing(o){
+ if(current&&callId&&callId!==o.room){sendTo(o.from,{type:'busy',from:myId,room:o.room,ts:Date.now()});return}
+ if(incoming&&incoming.room===o.room){showIncoming(o);return} // repeat ring refreshes 60s
+ if(incoming&&incoming.room!==o.room){sendTo(o.from,{type:'busy',from:myId,room:o.room,ts:Date.now()});return}
+ if(outgoing&&outgoing.id===o.from){ // glare: both called each other -> answer theirs
+   const room=outgoing.room;clearOutgoing();showIncoming(o);return}
+ if(outgoing&&Date.now()-outgoing.t>65000)clearOutgoing(); // stale outgoing must not block/decline
+ if(outgoing){sendTo(o.from,{type:'busy',from:myId,room:o.room,ts:Date.now()});return}
+ showIncoming(o);
+}
+/* Out-of-app wake via free ntfy.sh. Topic is hashed from ID (obscured, not secret). */
+function wakeTopic(id){let h1=0x811c9dc5,h2=0x01000193;const str='techface-wake-v31|'+String(id).toUpperCase();
+ for(let r=0;r<3;r++)for(let i=0;i<str.length;i++){h1^=str.charCodeAt(i)+r;h1=Math.imul(h1,0x01000193);h2=Math.imul(h2^str.charCodeAt(i),0x85ebca6b)}
+ return 'techface-'+(h1>>>0).toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0')}
+function pageForId(id){const m={KINGSTON:'techface-kingston.html',MOM:'techface-mom.html',DAD:'techface-dad.html',SISTER:'techface-sister.html',TECHVR0890:'techface.html'};return 'https://techvr0890.github.io/'+(m[String(id).toUpperCase()]||'techface.html')}
+async function wakeNtfy(id,name){try{
+ const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'text/plain'},
+  body:JSON.stringify({topic:wakeTopic(id),title:'Incoming TechFace call 📹',message:myName+' is calling you on TechFace 📹 Tap to open TechFace and answer with the green camera.',priority:5,tags:['video_camera','telephone_receiver'],click:pageForId(id)+'?wake=1'})});
+ const el=$('wakeSub');if(el&&outgoing)el.textContent=r.ok?'Wake alert sent — if they set up Out-of-App Alerts, their phone buzzes now 🔔':'Ringing in TechFace…';
+ }catch(e){const el=$('wakeSub');if(el&&outgoing)el.textContent='Ringing in TechFace…'}}
+function enableOutOfAppAlerts(){enableNotifications();const topic=wakeTopic(myId);
+ sheet(`<h2>🚨 Out-of-App Call Alerts</h2>
+ <p class="note">This makes TechFace ring you in other apps / when TechFace is closed. Free, one-time setup:</p>
+ <p class="note"><b>1.</b> Install the free <b>ntfy</b> app (App Store / Play Store).<br><b>2.</b> Tap the button below — it opens your private alert topic.<br><b>3.</b> In ntfy tap <b>Subscribe</b> and allow notifications.<br><b>4.</b> When someone calls, you get an urgent alert — tap it, TechFace opens, tap the green camera 📹.</p>
+ <div class="field"><label>Your alert topic (only for you)</label><input readonly value="${topic}" onclick="this.select()"></div>
+ <button class="act green" onclick="window.open('https://ntfy.sh/${topic}','_blank')">🔔 Open My Alert Topic &amp; Subscribe</button>
+ <button class="act" onclick="copyText('${topic}')">Copy Topic</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>
+ <p class="note">Real talk: an iPhone web-clip cannot wake itself when fully closed — Apple blocks it. ntfy is the free wake-up bell. In TechFace, calls already ring full-screen.</p>`)}
+function smsFallback(){if(!outgoing)return;const name=outgoing.name,id=outgoing.id;
+ let c=contacts.find(x=>(x.tfid||x.code)===id);let phone=c&&c.phone?String(c.phone).replace(/[^0-9+]/g,''):'';
+ if(!phone){phone=prompt('Text '+name+' — type their phone number (saved only on this phone):','')||'';phone=phone.replace(/[^0-9+]/g,'');
+  if(!phone)return;if(c){c.phone=phone}else{contacts.push({name,code:id,tfid:id,phone,color:'blue'})}LS.set('contacts',contacts);renderAll()}
+ const body=encodeURIComponent('📹 I am calling you on TechFace right now! Open TechFace to answer: '+pageForId(id));
+ location.href='sms:'+phone+'?&body='+body}
 function ringContact(i,audio){const c=contacts[i];
  if(!c.tfid){openContact(i);return}
  ringId(c.tfid,c.name,audio);
@@ -684,18 +744,22 @@ function ringContact(i,audio){const c=contacts[i];
 function ringFromInput(audio){const id=cleanCode($('nCode').value);if(!id){toast('Type their TechFace ID');return}closeSheet();ringId(id,id,audio)}
 async function ringId(id,name,audio){ensureCallAudio();
  if(id===myId){toast('That is your own ID');return}
- if(!mqttReady){toast('Ringing still connecting — try again in a few seconds');return}
+ if(!mqttReady&&!peerReady){toast('Ringing still connecting — wait a few seconds, keep TechFace open');return}
  try{await getMedia(!!audio)}catch(e){toast('Allow camera & mic to call 🎥');return}
  const room='R'+randCode()+randCode();
  outgoing={id,name,audio:!!audio,room,t:Date.now()};window.__tfDir='outgoing';
  $('outAvatar').textContent=initials(name);$('outName').textContent=name;
  $('outSub').textContent=(audio?'TechFace Audio':'TechFace Video')+' • Ringing '+id+'…';
  $('outgoing').classList.add('on');
- const send=()=>sendTo(id,{type:'ring',from:myId,name:myName,room,audio:!!audio,ts:Date.now(),mid:room+'-ring'});
- send();let n=0;clearInterval(ringTimer);ringTimer=setInterval(()=>{if(++n<8)send()},3500);
- clearTimeout(outTimer);outTimer=setTimeout(()=>{if(outgoing)$('outSub').textContent='No answer yet — they need TechFace open. Keep waiting or Cancel.'},30000);
+ $('smsFallback').style.display='none';$('smsFallback').textContent='💬 Text '+name+' to open TechFace';$('wakeSub').textContent='Sending out-of-app wake alert…';
+ wakeNtfy(id,name);
+ let n=0;const send=()=>sendTo(id,{type:'ring',from:myId,name:myName,room,audio:!!audio,ts:Date.now(),mid:room+'-ring-'+(++n)});
+ send();clearInterval(ringTimer);ringTimer=setInterval(()=>{if(outgoing&&outgoing.room===room)send()},3000);
+ clearTimeout(smsTimer);smsTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){$('smsFallback').style.display='block';$('outSub').textContent='Ringing… still waiting for '+name+' 📹'}},12000);
+ clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room)wakeNtfy(id,name)},20000);
+ clearTimeout(outTimer);outTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){addRecent({name,code:id,audio:!!audio,dir:'outgoing',status:'noanswer'});sendTo(id,{type:'cancel',from:myId,room,ts:Date.now()});clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast('No answer — '+name+' did not pick up')}},60000);
 }
-function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);outgoing=null;$('outgoing').classList.remove('on')}
+function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);clearTimeout(smsTimer);clearTimeout(wakeTimer);outgoing=null;$('outgoing').classList.remove('on')}
 function cancelOutgoing(){if(outgoing){addRecent({name:outgoing.name,code:outgoing.id,audio:outgoing.audio,dir:'outgoing',status:'cancelled'});sendTo(outgoing.id,{type:'cancel',from:myId,room:outgoing.room,ts:Date.now()})}clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}}
 let callNotif=null;
 function notifState(){try{if(window.AndroidShare&&AndroidShare.notificationStatus)return AndroidShare.notificationStatus()}catch(e){}
@@ -736,15 +800,15 @@ function showIncoming(o){
  incoming=o;$('inAvatar').textContent=initials(o.name||o.from);$('inName').textContent=o.name||o.from;
  $('inSub').textContent='Incoming call from TechFace • '+(o.audio?'Audio':'Video 📹')+' • ID '+o.from;fireCallNotification(o);
  $('incoming').classList.add('on');startRinging();
- clearTimeout(outTimer);outTimer=setTimeout(()=>{if(incoming===o){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},45000);
+ clearTimeout(inTimer);inTimer=setTimeout(()=>{if(incoming&&incoming.room===o.room){addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'missed'});stopRinging();incoming=null;$('incoming').classList.remove('on');toast('Missed call from '+(o.name||o.from))}},60000);
 }
 async function acceptIncoming(){ensureCallAudio();if(!incoming)return false;window.__tfDir='incoming';const o=incoming;incoming=null;stopRinging();$('incoming').classList.remove('on');
  callPeer=o.from;callId=o.room;isCaller=false;
- try{await getMedia(!!o.audio)}catch(e){toast('Allow camera & mic 🎥');sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});callPeer=null;callId=null;return false}
+ try{await getMedia(!!o.audio)}catch(e){toast('Allow camera & mic, then tap green camera again 🎥');callPeer=null;callId=null;sendTo(o.from,{type:'unavailable',from:myId,room:o.room,ts:Date.now()});showIncoming(o);return false}
  showCallUI(o.name||o.from,!!o.audio,'Connecting…');playJoinDing();
  sendTo(o.from,{type:'accept',from:myId,room:o.room,ts:Date.now()});return true}
 function declineIncoming(){if(!incoming)return false;const o=incoming;addRecent({name:o.name||o.from,code:o.from,audio:!!o.audio,dir:'incoming',status:'declined'});incoming=null;stopRinging();$('incoming').classList.remove('on');
- sendTo(o.from,{type:'decline',from:myId,room:o.room,ts:Date.now()});return true}
+ clearTimeout(inTimer);sendTo(o.from,{type:'decline',manual:true,from:myId,room:o.room,ts:Date.now()});return true}
 function startRinging(){
  try{if(navigator.vibrate)navigator.vibrate([700,400,700,400,700,400,700,400,700])}catch(e){}
  try{if(window.AndroidShare&&AndroidShare.vibrate)AndroidShare.vibrate()}catch(e){}
