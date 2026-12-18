@@ -189,7 +189,7 @@ nav button.on{color:#248a3d}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.6.7 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.6.8 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -263,7 +263,7 @@ nav button.on{color:#248a3d}
   <div class="card">
    <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
    <div class="field"><label>Spotify Client ID (optional, yours — no secret)</label><input id="spotifyClientId" placeholder="Paste Client ID" onchange="saveSpotifyClient()"></div>
-   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.6.7 — Numpad 🌍 + iMessage 💬 + Unlimited ♾️</div>
+   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.6.8 — Numpad 🌍 + iMessage 💬 + Unlimited ♾️</div>
    <div class="field"><label>🍏 FaceTime Bridge server URL (your Worker, HTTPS)</label><input id="ftBridgeUrl" placeholder="https://techface-facetime-bridge.YOURNAME.workers.dev" onchange="saveFtBridge()" autocomplete="off"></div>
    <div class="field"><label>FaceTime app key (from your bridge setup — this phone only)</label><input id="ftAppKey" type="password" placeholder="Paste FaceTime app key" onchange="saveFtBridge()" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
    <div class="field"><label>FaceTime bridge mode</label><select id="ftBridgeMode" onchange="saveFtBridge()" style="width:100%;padding:12px;border-radius:12px;font-size:16px"><option value="chert">Chert via bridge server — audio + video (recommended)</option><option value="chert-direct">Chert Direct — legacy diagnostics only (cannot dial BYOR)</option><option value="sendblue">Sendblue via bridge — audio only (purchased line)</option></select></div>
@@ -285,7 +285,7 @@ nav button.on{color:#248a3d}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.6.7 — not affiliated with Apple.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.6.8 — not affiliated with Apple.</p>
  </section>
 <style>
 nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:64px}
@@ -1038,15 +1038,24 @@ async function wakeNtfy(id,name){try{
   body:JSON.stringify({topic:wakeTopic(id),title:'Incoming TechFace call 📹',message:myName+' is calling you on TechFace 📹 Tap to open TechFace and answer with the green camera.',priority:5,tags:['video_camera','telephone_receiver'],click:pageForId(id)+'?wake=1'})});
  const el=$('wakeSub');if(el&&outgoing)el.textContent=r.ok?'Wake alert sent — if they set up Out-of-App Alerts, their phone buzzes now 🔔':'Ringing in TechFace…';
  }catch(e){const el=$('wakeSub');if(el&&outgoing)el.textContent='Ringing in TechFace…'}}
-function enableOutOfAppAlerts(){enableNotifications();const topic=wakeTopic(myId);
- sheet(`<h2>🚨 Out-of-App Call Alerts</h2>
- <p class="note">This makes TechFace ring you in other apps / when TechFace is closed. Free, one-time setup:</p>
- <p class="note"><b>1.</b> Install the free <b>ntfy</b> app (App Store / Play Store).<br><b>2.</b> Tap the button below — it opens your private alert topic.<br><b>3.</b> In ntfy tap <b>Subscribe</b> and allow notifications.<br><b>4.</b> When someone calls, you get an urgent alert — tap it, TechFace opens, tap the green camera 📹.</p>
+function wakeNative(){try{return !!(window.AndroidShare&&AndroidShare.setWakeTopic)}catch(e){return false}}
+function registerWake(){try{if(wakeNative()){AndroidShare.setWakeTopic(wakeTopic(myId));return true}}catch(e){}return false}
+async function testWake(){const st=$('wakeStatus');if(st)st.textContent='Sending test wake…';
+ try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({topic:wakeTopic(myId),title:'TechFace wake test 📹',message:'Wake works! Calls will ring you out of app. Tap to open TechFace.',priority:5,tags:['video_camera'],click:pageForId(myId)+'?wake=1'})});
+  LS.set('waketest',Date.now());if(st)st.textContent=r.ok?'Test sent ✓ — close TechFace, you should get a buzz/pop-up in seconds.':'Test failed — check internet and retry.';toast(r.ok?'Test wake sent 🔔':'Test failed')}
+ catch(e){if(st)st.textContent='Test failed — check internet.'}}
+function enableOutOfAppAlerts(){enableNotifications();const topic=wakeTopic(myId);const nat=registerWake();
+ const tested=LS.get('waketest',0);
+ sheet(`<h2>🚨 Ring Me Out Of App</h2>
+ <p class="note">${nat?'✅ <b>Android app detected.</b> TechFace now runs a tiny always-on listener (small “TechFace listening” notification) so calls ring full-screen even closed / in other apps. No ntfy app needed on Android.':'<b>iPhone/web:</b> Apple blocks web-clips waking closed, so the free ntfy app is your wake bell.'}</p>
+ <p class="note"><b>1.</b> Allow notifications (tap Allow if asked).<br>${nat?'<b>2.</b> Keep the “TechFace listening for calls” notification — do not force-stop TechFace.<br><b>3.</b> Battery: Settings → Apps → TechFace → Battery → Unrestricted (stops phone killing listener).':'<b>2.</b> Install free <b>ntfy</b> app.<br><b>3.</b> Tap Subscribe button below, allow notifications.'}<br><b>4.</b> Tap <b>Test Wake</b>, close TechFace, wait for buzz.</p>
  <div class="field"><label>Your alert topic (only for you)</label><input readonly value="${topic}" onclick="this.select()"></div>
- <button class="act green" onclick="window.open('https://ntfy.sh/${topic}','_blank')">🔔 Open My Alert Topic &amp; Subscribe</button>
+ <p class="note" id="wakeStatus">${tested?'Last test: '+new Date(tested).toLocaleString():'Not tested yet on this phone.'}</p>
+ <button class="act green" onclick="testWake()">🔔 Test Wake — Ring Me Now</button>
+ ${nat?'':'<button class="act" onclick="window.open(\'https://ntfy.sh/'+topic+'\',\'_blank\')">Open My Alert Topic &amp; Subscribe</button>'}
  <button class="act" onclick="copyText('${topic}')">Copy Topic</button>
  <button class="act gray" onclick="closeSheet()">Done</button>
- <p class="note">Real talk: an iPhone web-clip cannot wake itself when fully closed — Apple blocks it. ntfy is the free wake-up bell. In TechFace, calls already ring full-screen.</p>`)}
+ <p class="note">Caller must use TechFace 📹 call. Wake sends instantly now (was 20s delay — fixed v3.6.8).</p>`)}
 function smsFallback(){if(!outgoing)return;const name=outgoing.name,id=outgoing.id;
  let c=contacts.find(x=>(x.tfid||x.code)===id);let phone=c&&c.phone?String(c.phone).replace(/[^0-9+]/g,''):'';
  if(!phone){phone=prompt('Text '+name+' — type their phone number (saved only on this phone):','')||'';phone=phone.replace(/[^0-9+]/g,'');
@@ -1072,7 +1081,7 @@ async function ringId(id,name,audio){ensureCallAudio();
  let n=0;const send=()=>sendTo(id,{type:'ring',from:myId,name:myName,face:(typeof myFace!=='undefined'&&myFace&&myFace.length<60000)?myFace:'',room,audio:!!audio,ts:Date.now(),mid:room+'-ring-'+(++n)});
  send();clearInterval(ringTimer);ringTimer=setInterval(()=>{if(outgoing&&outgoing.room===room)send()},3000);
  clearTimeout(smsTimer);smsTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){$('smsFallback').style.display='block';$('outSub').textContent='FaceTime video… still ringing '+name+' 📹'}},12000);
- clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room)wakeNtfy(id,name)},20000);
+ clearTimeout(wakeTimer);wakeNtfy(id,name);wakeTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room)wakeNtfy(id,name)},20000);
  clearTimeout(outTimer);outTimer=setTimeout(()=>{if(outgoing&&outgoing.room===room){addRecent({name,code:id,audio:!!audio,dir:'outgoing',status:'noanswer'});sendTo(id,{type:'cancel',from:myId,room,ts:Date.now()});clearOutgoing();if(localStream&&!current){localStream.getTracks().forEach(t=>t.stop());localStream=null}toast('No answer — '+name+' did not pick up')}},60000);
 }
 function clearOutgoing(){clearInterval(ringTimer);clearTimeout(outTimer);clearTimeout(smsTimer);clearTimeout(wakeTimer);outgoing=null;$('outgoing').classList.remove('on');stopRingSelf()}
@@ -1080,7 +1089,7 @@ function cancelOutgoing(){if(outgoing){addRecent({name:outgoing.name,code:outgoi
 let callNotif=null;
 function notifState(){try{if(window.AndroidShare&&AndroidShare.notificationStatus)return AndroidShare.notificationStatus()}catch(e){}
  if(!('Notification' in window))return 'unsupported';return Notification.permission}
-function updateNotifUI(){const st=notifState(),t=st==='granted'?'ON ✓ — incoming calls pop up':st==='denied'?'Blocked — allow notifications in phone Settings':'Tap to allow — pops up “Incoming call from TechFace”';
+function updateNotifUI(){try{registerWake()}catch(e){}const st=notifState(),t=st==='granted'?'ON ✓ — incoming calls pop up':st==='denied'?'Blocked — allow notifications in phone Settings':'Tap to allow — pops up “Incoming call from TechFace”';
  ['notifStatusHome','notifStatusSet'].forEach(id=>{const e=$(id);if(e)e.textContent=t})}
 async function enableNotifications(){
  if(notifState()==='granted'){updateNotifUI();toast('Call notifications already ON 🔔');return}
@@ -2223,7 +2232,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 </script>
 <!--/TF350-->
 
-<!-- TechFace v3.6.7 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
+<!-- TechFace v3.6.8 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
 <style>
 #ftCall{position:fixed;inset:0;background:#000;z-index:120;display:none}
 #ftCall.on{display:block}
@@ -2231,7 +2240,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 #ftLocal{position:absolute;right:14px;top:64px;width:104px;height:150px;object-fit:cover;border-radius:16px;border:2px solid #fff3;background:#222}
 #ftTop{position:absolute;top:0;left:0;right:0;padding:18px;color:#fff;text-shadow:0 1px 8px #000;z-index:2}
 #ftEnd{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:#ff3b30;color:#fff;font-size:30px;border:none;z-index:2}
-/* v3.6.7 iPhone-style in-call controls (bridge/inbound; Apple link page has Apple's own) */
+/* v3.6.8 iPhone-style in-call controls (bridge/inbound; Apple link page has Apple's own) */
 #ftLocal{z-index:3;cursor:pointer}
 #ftCall.swapped #ftLocal{inset:0;width:100%;height:100%;border-radius:0;border:none}
 #ftCall.swapped #ftRemote,#ftCall.swapped #ftRemoteEl{inset:auto!important;right:14px!important;top:64px!important;width:104px!important;height:150px!important;border-radius:16px;border:2px solid #fff3;z-index:4;cursor:pointer}
@@ -2274,7 +2283,7 @@ function saveFtBridge(){var u=$('ftBridgeUrl').value.trim().replace(/\/+$/,''),m
  ftRenderStatus();toast('FaceTime settings saved on this phone')}
 function clearFtChertKey(){LS.set('ftChertKey','');var k=$('ftChertKey');if(k)k.value='';ftRenderStatus();toast('Chert key removed from this phone')}
 function ftRenderStatus(){var c=ftCfg(),el=$('ftBridgeStatus');if(!el)return;
- el.textContent='v3.6.7 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
+ el.textContent='v3.6.8 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
  var u=$('ftBridgeUrl'),m=$('ftBridgeMode'),k=$('ftChertKey'),f=$('ftChertFrom'),a=$('ftChertAssistant'),ak=$('ftAppKey');
  if(u&&document.activeElement!==u)u.value=c.url;if(m)m.value=c.mode;
  if(ak&&document.activeElement!==ak)ak.value=c.appKey;if(k&&document.activeElement!==k)k.value=c.key;if(f&&document.activeElement!==f)f.value=c.from;if(a&&document.activeElement!==a)a.value=c.assistant}
@@ -2287,7 +2296,7 @@ function ftSetupSheet(){sheet(`<h2>🍏 Call iPhone FaceTime — setup</h2>
  <p class="ft-note">Until that is done, the button below still lets you save their number/email on this phone only, and TechFace-to-TechFace calls keep working free.</p>
  <button class="act gray" onclick="closeSheet()">Got it</button>`)}
 function openFaceTimeForContact(i){var c=contacts[i];if(!c)return;_ftTarget={name:c.name,phone:c.phone||'',tfid:c.tfid||''};openFaceTimeBridge()}
-/* v3.6.7 Unlimited FaceTime Link: Kingston (iPhone) creates an Apple
+/* v3.6.8 Unlimited FaceTime Link: Kingston (iPhone) creates an Apple
    FaceTime link and sends it to Arya; Arya joins free in Chrome, no
    Chert minutes. Arya/Android CANNOT create the link or ring Kingston
    this way — Kingston must create it, join, and admit Arya each call.
@@ -2380,7 +2389,7 @@ async function ftBridgePost(c,path,body){
  return data}
 function ftSleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function ftStopStreamTracks(s){try{if(s&&s.getTracks)s.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}}
-/* v3.6.7: inbound wait room / self-preview can hold camera+mic and make
+/* v3.6.8: inbound wait room / self-preview can hold camera+mic and make
    outbound getUserMedia fail ("Could not start video source"). Fully release
    everything first, brief settle, then acquire with a fallback ladder. */
 async function ftReleaseForOutbound(){
@@ -2426,7 +2435,7 @@ async function startFaceTimeBridge(){if(_ftBusy)return;var to=($('ftTo')||{}).va
   $('ftStatus').textContent='FaceTime ringing on their iPhone… tap ✕ to end';
   _ftBusy=false;
  }catch(e){var em=String(e&&e.message||e);
-  em+=' [diag v3.6.7 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
+  em+=' [diag v3.6.8 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
   try{endFaceTimeBridge(true)}catch(_e){}
   ftFail(em)}}
 async function ftGetLocal(video){
@@ -2455,7 +2464,7 @@ async function ftGetLocal(video){
  var lv=$('ftLocal');if(lv){lv.srcObject=stream;lv.play().catch(function(){})}
  return stream}
 
-/* v3.6.7 iPhone-style controls for bridge (Chert/LiveKit) + inbound calls.
+/* v3.6.8 iPhone-style controls for bridge (Chert/LiveKit) + inbound calls.
    Apple FaceTime LINK mode opens Apple's own web page in Chrome — TechFace
    cannot overlay controls inside Apple's page; Apple's controls are used there. */
 var _ftMuted=false,_ftFacing='user',_ftSpeaker=true,_ftFxIdx=0,_ftScreenTrack=null,_ftCamTrack=null,_ftTimerInt=null,_ftCallStarted=0;
@@ -2594,7 +2603,7 @@ document.addEventListener('DOMContentLoaded',ftRenderStatus);setTimeout(ftRender
 /* ?test363=1 self-test: mock bridge+LiveKit, no real call/keys */
 if(location.search.includes('test363')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.7 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.7'));
+ ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
  ok('app key field',!!$('ftAppKey'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');ftRenderStatus();
  ok('bridge mode status',ftCfg().mode==='chert'&&$('ftBridgeStatus').textContent.includes('bridge server'));
@@ -2620,7 +2629,7 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
  var d=document.createElement('div');d.id='test363out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 
-<!-- TechFace v3.6.7 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
+<!-- TechFace v3.6.8 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
 <style>
 #ftIncoming{position:fixed;inset:0;background:linear-gradient(180deg,#123524,#000);z-index:130;display:none;text-align:center;color:#fff;padding-top:16vh}
 #ftIncoming.on{display:block}
@@ -2635,7 +2644,7 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
 <div class="ftInBtns"><button id="ftInDecline" onclick="ftDeclineInbound()" aria-label="Decline">✕</button>
 <button id="ftInAccept" onclick="ftAnswerInbound()" aria-label="Answer">📹</button></div></div>
 <script>
-/* v3.6.7 inbound: wait in fixed LiveKit room publishing a SILENT audio track
+/* v3.6.8 inbound: wait in fixed LiveKit room publishing a SILENT audio track
    (Chert audio-ready gate needs one unmuted audio publisher; mic/cam stay OFF
    until Arya taps green camera). Bridge participant = Kingston ringing. */
 var _ftInRoom=null,_ftInState='off',_ftInSilent=null,_ftInRingTimer=null,_ftInSuppress={},_ftInJoinedAt=0,_ftInRemoteId=null;
@@ -2677,7 +2686,7 @@ function ftDeclineInbound(missed){
  ftInStatus(missed?'Missed FaceTime 🍏 — waiting again…':'Declined — waiting for next FaceTime 🍏');
  setTimeout(ftJoinInbound,4000);}
 async function ftStopInboundForOutbound(){
- /* v3.6.7: fully leave wait room + stop silent track so outbound can
+ /* v3.6.8: fully leave wait room + stop silent track so outbound can
     grab camera/mic. Null refs BEFORE disconnect so the Disconnected
     handler does not schedule a rejoin mid-outbound. */
  ftInRing(false);var inc=$('ftIncoming');if(inc)inc.classList.remove('on');
@@ -2733,7 +2742,7 @@ setTimeout(ftJoinInbound,2500);
 /* ?test364=1 self-test: mock bridge, no real call/keys */
 if(location.search.includes('test364')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.7 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.7'));
+ ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
  ok('inbound note Kingston number',document.body.innerHTML.includes('628-224-4223'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');
  window.__ftTestMode=true;var calls=[],origFetch=window.fetch;
@@ -2752,7 +2761,7 @@ if(location.search.includes('test364')){(async function(){var out=[];var ok=func
 /* ?test365=1 self-test: camera failure -> audio+avatar fallback, inbound release */
 if(location.search.includes('test365')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.7 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.7'));
+ ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
  window.__ftTestMode=true;
  var disconnected=false;
  _ftInRoom={disconnect:async function(){disconnected=true}};_ftInState='waiting';
@@ -2775,7 +2784,7 @@ if(location.search.includes('test365')){(async function(){var out=[];var ok=func
 /* ?test366=1 self-test: unlimited link validation/save/join, no real call */
 if(location.search.includes('test366')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.7 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.7'));
+ ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
  ok('unlimited in marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('Unlimited'));
  window.__ftTestMode=true;
  var good='https://facetime.apple.com/join#v=1&p=test&k=test';
@@ -2844,7 +2853,7 @@ if(location.search.includes('test366ctl')){(async function(){var out=[];var ok=f
  var d=document.createElement('div');d.id='test366ctlout';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 
-<!-- TechFace v3.6.7: international numpad + iMessage + bottom-controls fix -->
+<!-- TechFace v3.6.8: international numpad + iMessage + bottom-controls fix -->
 <style>
 /* BOTTOM PILL FIX (Arya: buttons don't work calling Kingston):
    videos must never eat taps; pill is FIXED, topmost, big touch targets,
@@ -2877,7 +2886,7 @@ if(location.search.includes('test366ctl')){(async function(){var out=[];var ok=f
 .imMeta{font-size:11px;opacity:.75;text-align:right}
 </style>
 <script>
-/* ---- v3.6.7 controls: bind touchend+click, fire ONCE per tap ---- */
+/* ---- v3.6.8 controls: bind touchend+click, fire ONCE per tap ---- */
 function ftBindControls(){
  document.querySelectorAll('#ftControls button').forEach(function(b){
   if(b.__ftBound)return;b.__ftBound=true;
@@ -2919,7 +2928,7 @@ ftStopCallUI=function(){_ftStopUI367();var c=$('ftCall');if(c)c.classList.add('w
 setInterval(function(){var c=$('ftCall');
  if(c&&c.classList.contains('on')&&c.classList.contains('waiting')&&$('ftRemoteEl'))ftRemoteJoined()},400);
 
-/* ---- v3.6.7 international numpad ---- */
+/* ---- v3.6.8 international numpad ---- */
 var DIAL_KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
 function dialRender(){
  var pad=$('dialPad');
@@ -2980,7 +2989,7 @@ function openKeypad(){go('keypad');dialRender();
  var i=$('dialInput');if(i)setTimeout(function(){try{i.focus()}catch(e){}},250)}
 document.addEventListener('DOMContentLoaded',dialRender);setTimeout(dialRender,400);
 
-/* ---- v3.6.7 iMessage (Chert shared line via Worker) ---- */
+/* ---- v3.6.8 iMessage (Chert shared line via Worker) ---- */
 var _imTo='',_imName='',_imPoll=null,_imSeen={},_imLocal=[],_imPending=null;
 function openIMessageForContact(i){var c=contacts[i];if(!c)return;
  var saved=LS.get('ftTargets',{})[c.name]||'';
@@ -3050,7 +3059,7 @@ async function imSend(){
 /* ?test367=1 self-test: numpad + iMessage payloads + bottom controls */
 if(location.search.includes('test367')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,700)});
- ok('v3.6.7 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.7'));
+ ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
  window.__ftTestMode=true;
  /* numpad */
  go('keypad');dialRender();
