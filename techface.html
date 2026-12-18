@@ -2241,7 +2241,7 @@ function openFaceTimeBridge(){var t=_ftTarget||{name:'iPhone',phone:''};var save
  sheet(`<div style="text-align:center"><span class="avatar green" style="width:84px;height:84px;font-size:36px;margin:auto">🍏</span>
  <h2>Call ${esc(t.name)} on FaceTime</h2><div class="sub">Rings their real iPhone FaceTime via ${c.mode==='sendblue'?'Sendblue (audio only)':'Chert bridge (audio + video)'}</div></div>
  <div class="field"><label>Their iPhone number or Apple email (saved on this phone only)</label>
- <input id="ftTo" value="${esc(to)}" placeholder="+1 555 123 4567 or name@icloud.com" inputmode="tel" autocomplete="off"></div>
+ <input id="ftTo" value="${esc(to)}" placeholder="+1 555 123 4567 or name@icloud.com" inputmode="email" type="text" autocomplete="off" autocapitalize="none"></div>
  <button class="act green" onclick="startFaceTimeBridge()">🍏 Call iPhone FaceTime</button>
  ${c.url?'':'<p class="ft-note">⚠️ Not set up yet: paste bridge Worker URL + FaceTime app key in Settings. Chert key stays on the bridge server, never in this app.</p>'}
  <button class="act" onclick="ftSetupSheet()">How to set up (free trial)</button>
