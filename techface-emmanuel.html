@@ -198,7 +198,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.5.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.6.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -252,6 +252,9 @@ main{max-width:620px}
   <div class="card">
    <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
    <div class="field"><label>Spotify Client ID (optional, yours — no secret)</label><input id="spotifyClientId" placeholder="Paste Client ID" onchange="saveSpotifyClient()"></div>
+   <div class="field"><label>🍏 FaceTime Bridge server URL (your server, HTTPS)</label><input id="ftBridgeUrl" placeholder="https://your-bridge.example.com" onchange="saveFtBridge()" autocomplete="off"></div>
+   <div class="field"><label>FaceTime bridge mode</label><select id="ftBridgeMode" onchange="saveFtBridge()" style="width:100%;padding:12px;border-radius:12px;font-size:16px"><option value="chert">Chert — audio + video (free 24h trial, 50 min)</option><option value="sendblue">Sendblue — audio only (purchased line)</option></select></div>
+   <button class="row" onclick="ftSetupSheet()"><span class="avatar green">🍏</span><span class="grow">Call iPhone FaceTime<div class="sub" id="ftBridgeStatus">Not set up yet — tap for free-trial setup</div></span><span class="chev">›</span></button>
    <button class="row" onclick="bluetoothAudio()"><span class="avatar blue">🎧</span><span class="grow">Bluetooth / Audio Output<div class="sub">Headphones / AirPods / speaker</div></span><span class="chev">›</span></button>
    <button class="row" onclick="setMyStatus()"><span class="avatar purple">💭</span><span class="grow">My Status / Story<div class="sub" id="myStatusSub">Tap to set status text</div></span><span class="chev">›</span></button>
    <button class="row" onclick="document.getElementById('faceInput').click()"><span class="avatar pink">🙂</span><span class="grow">My Face Photo<div class="sub">Friends see it on your profile</div></span><span class="chev">›</span></button>
@@ -264,7 +267,7 @@ main{max-width:620px}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.5.0 for Emmanuel — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.6.0 for Emmanuel — not affiliated with Apple. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
 <style>
 nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:64px}
@@ -404,7 +407,8 @@ function contactRow(c,i){
  return `<div class="row"><span class="avatar ${c.color||''}">${initials(c.name)}</span>
  <button class="grow" style="text-align:left;font-size:17px;color:inherit" onclick="openContact(${i})">${esc(c.name)}<div class="sub">${c.tfid?'ID '+esc(c.tfid)+(pres?' • 🟢 online':' • ⚪ not seen online'):'No TechFace ID yet — tap to add'}</div></button>
  <button class="vidbtn" onclick="ringContact(${i},false)" title="Ring video">📹</button>
- <button class="vidbtn" onclick="ringContact(${i},true)" title="Ring audio">📞</button></div>`;
+ <button class="vidbtn" onclick="ringContact(${i},true)" title="Ring audio">📞</button>
+ <button class="vidbtn" onclick="openFaceTimeForContact(${i})" title="Call iPhone FaceTime">🍏</button></div>`;
 }
 function recentLabel(r){return r.status==='missed'?'Missed':r.status==='declined'?'Declined':r.status==='cancelled'?'Cancelled':r.status==='noanswer'?'No answer':r.dir==='incoming'?'Incoming':'Outgoing'}
 function recentRow(r,idx){
@@ -449,8 +453,9 @@ function sheet(html,tall){$('sheet').className='sheet'+(tall?' tall':'');$('shee
 function closeSheet(){$('sheetWrap').classList.remove('on')}
 
 function inviteText(){return 'Join my TechFace video call 📹 Tap this link and it rings me: '+roomUrl(myId)+'  (my TechFace ID: '+myId+')'}
-function contactActions(name,tfid,phone,idx){
- return `${tfid?`<button class="act green" onclick="openChat('${esc(tfid)}','${esc(name)}')">💬 Message</button>
+function contactActions(name,tfid,phone,idx){_ftTarget={name:name,phone:phone||'',tfid:tfid||''};
+ return `<button class="act green" onclick="openFaceTimeBridge()">🍏 Call iPhone FaceTime</button>
+ ${tfid?`<button class="act green" onclick="openChat('${esc(tfid)}','${esc(name)}')">💬 Message</button>
  <button class="act green" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',false)">📹 TechFace Video Call</button>
  <button class="act" onclick="closeSheet();ringId('${esc(tfid)}','${esc(name)}',true)">📞 TechFace Audio Call</button>`:''}
  ${phone?`<a class="act" style="text-decoration:none;text-align:center" href="tel:${esc(phone)}">📱 Call Phone Number</a>
@@ -1578,7 +1583,7 @@ window.onPhoneContacts=function(json){try{setPhoneContacts(typeof json==='string
 <div id="rejoinBar"><span style="font-size:28px">📞</span><span style="flex:1">Rejoin Call<small id="rjSub">You were in a call</small></span><button onclick="rejoinCall()">Rejoin</button><button class="rjX" onclick="dismissRejoin()" aria-label="Dismiss">✕</button></div>
 <div id="graceBar"></div>
 <script>
-/* TechFace v3.5.0 WhatsApp-style return bar + rejoin after close + 60s grace */
+/* TechFace v3.6.0 WhatsApp-style return bar + rejoin after close + 60s grace */
 let __graceTimer=null,__graceUntil=0,__intentionalEnd=false;
 function __callName(){return (current&&current.name)||callPeer||'TechFace'}
 function __fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -1634,7 +1639,7 @@ setTimeout(()=>{const s=LS.get('activeCall',null);
   $('rjSub').textContent='You were in a call with '+(s.name||s.peer)+' • Room '+s.room;$('rejoinBar').classList.add('on')}
  else if(s)clearActiveCall()},1200);
 
-/* v3.5.0 demo/test hooks */
+/* v3.6.0 demo/test hooks */
 setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo341');
  if(d==='study'||d==='return'){callPeer='KINGSTON';callId='RDEMO341';showCallUI('Kingston',false,'Video • 2:34');if(current)current.answered=true;callStart=Date.now()-154000;openStudy();updateReturnBar()}
  if(d==='rejoin'){LS.set('activeCall',{peer:'KINGSTON',name:'Kingston',room:'RDEMO341',audio:false,answered:true,ts:Date.now()});$('rjSub').textContent='You were in a call with Kingston • Room RDEMO341';$('rejoinBar').classList.add('on')}
@@ -1658,7 +1663,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 
 <!--TF342-->
 <style>
-/* v3.5.0 iOS autoplay fix: remote video ALWAYS muted (audio separate), no play overlay */
+/* v3.6.0 iOS autoplay fix: remote video ALWAYS muted (audio separate), no play overlay */
 #remoteVid::-webkit-media-controls,#localVid::-webkit-media-controls,.groupTile video::-webkit-media-controls{display:none!important;-webkit-appearance:none}
 #remoteVid{cursor:pointer}
 #callStage.swapped #localVid{inset:0;top:0;right:0;width:100%;height:100%;border:0;border-radius:0;z-index:1}
@@ -1670,7 +1675,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 </style>
 <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
 <script>
-/* TechFace v3.5.0 — David camera iOS play-button fix + auto speaker.
+/* TechFace v3.6.0 — David camera iOS play-button fix + auto speaker.
    Root cause: remoteVid carried audio+video unmuted -> iOS Safari blocks
    autoplay, shows a dead native play button. Now: video element is muted
    forever (autoplays), voice plays through separate #remoteAudio. */
@@ -1781,7 +1786,7 @@ cleanupCall=function(){clearInterval(__remoteStatsTimer);__playRetryTimers.forEa
  try{if(window.AndroidShare&&AndroidShare.setSpeaker)AndroidShare.setSpeaker(false)}catch(e){}
  __origCleanup342()};
 ensureRemoteEls();
-/* v3.5.0 demo/test */
+/* v3.6.0 demo/test */
 setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo342');
  const demoStream=()=>{const cv=document.createElement('canvas');cv.width=540;cv.height=960;const cx=cv.getContext('2d');
   const draw=()=>{const g=cx.createLinearGradient(0,0,0,960);g.addColorStop(0,'#0a84ff');g.addColorStop(1,'#5e5ce6');
@@ -1833,7 +1838,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 </style>
 <div id="guestBar"></div>
 <script>
-/* TechFace v3.5.0 — anti-lag + never-stuck-Connecting + Iran/International.
+/* TechFace v3.6.0 — anti-lag + never-stuck-Connecting + Iran/International.
    Fixes: 720p->480p/24 capped bitrate, offer/answer/ICE resend+buffer+dedupe,
    ICE-restart/rebuild/audio-only ladder, TURN relay over TCP/TLS 443 first
    for Iran/International (UDP often blocked/throttled there), audio-first
@@ -2135,7 +2140,7 @@ handleRingMsg=function(topic,msg){let o;try{o=JSON.parse(msg)}catch(e){return __
 setTimeout(()=>{injectIranCard();showGuestBar();
  if(TF350_Q.get('guest')==='1'){tfIntl=true;tfLang=TF350_Q.get('lang')==='fa'?'fa':tfLang;injectIranCard();showGuestBar()}
 },600);
-/* v3.5.0 demo/test */
+/* v3.6.0 demo/test */
 setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo350');
  if(d==='connecting'){callPeer='KINGSTON';callId='RDEMO350';isCaller=true;
   showCallUI('Kingston',false,'Connecting…');__sig.gotOffer=true;renderConnBox(T('audioFirst'))}
@@ -2195,4 +2200,119 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 </script>
 <!--/TF350-->
 
+<!-- TechFace v3.6.0 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
+<style>
+#ftCall{position:fixed;inset:0;background:#000;z-index:120;display:none}
+#ftCall.on{display:block}
+#ftRemote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+#ftLocal{position:absolute;right:14px;top:64px;width:104px;height:150px;object-fit:cover;border-radius:16px;border:2px solid #fff3;background:#222}
+#ftTop{position:absolute;top:0;left:0;right:0;padding:18px;color:#fff;text-shadow:0 1px 8px #000;z-index:2}
+#ftEnd{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:#ff3b30;color:#fff;font-size:30px;border:none;z-index:2}
+.ft-note{font-size:13px;line-height:1.45;color:#8e8e93;margin:8px 2px}
+.ft-badge{display:inline-block;background:#34c759;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+</style>
+<div id="ftCall"><video id="ftRemote" autoplay playsinline webkit-playsinline muted></video><video id="ftLocal" autoplay playsinline webkit-playsinline muted></video>
+<div id="ftTop"><b id="ftTitle">FaceTime</b><div id="ftStatus">Connecting…</div></div>
+<button id="ftEnd" onclick="endFaceTimeBridge()" title="End FaceTime bridge call">✕</button></div>
+<script>
+/* v3.6.0 FaceTime bridge: TechFace -> your bridge server -> Chert (LiveKit, audio+video)
+   or Sendblue (Agora, audio only, purchased line) -> their real iPhone FaceTime.
+   No API keys or personal numbers in this page. Keys live only on the bridge server. */
+var _ftTarget=null,_ftRoom=null,_ftAgora=null,_ftLocalStream=null,_ftBusy=false;
+function ftCfg(){return{url:(LS.get('ftBridgeUrl','')||'').replace(/\/+$/,''),mode:LS.get('ftBridgeMode','chert')}}
+function saveFtBridge(){var u=$('ftBridgeUrl').value.trim().replace(/\/+$/,''),m=$('ftBridgeMode').value;
+ LS.set('ftBridgeUrl',u);LS.set('ftBridgeMode',m);ftRenderStatus();toast('FaceTime bridge saved')}
+function ftRenderStatus(){var c=ftCfg(),el=$('ftBridgeStatus');if(!el)return;
+ el.textContent=c.url?('Bridge: '+c.url+' • '+(c.mode==='sendblue'?'Sendblue (audio only)':'Chert (audio + video)')):'Not set up yet — tap “How to set up” below. Free Chert trial: 24h / 50 min.';
+ var u=$('ftBridgeUrl'),m=$('ftBridgeMode');if(u&&document.activeElement!==u)u.value=c.url;if(m)m.value=c.mode}
+function ftSetupSheet(){sheet(`<h2>🍏 Call iPhone FaceTime — setup</h2>
+ <p class="ft-note">Apple has no public FaceTime API, so TechFace uses a <b>bridge line</b>: your bridge server asks Chert or Sendblue to ring their real FaceTime, and you join the same call from TechFace.</p>
+ <p class="ft-note"><b>Chert (recommended, video):</b> free 24-hour trial, 50 minutes total, up to 5 min/call on a shared line. After that Shared is $25/month (50 min/day). Sign up at <b>chert.dev</b>, verify the iPhone number you will call, get your API key + line.</p>
+ <p class="ft-note"><b>Sendblue (audio only):</b> needs a purchased FaceTime line on your Sendblue account. Their bridge returns Agora credentials; you hear them, no video.</p>
+ <p class="ft-note"><b>Then:</b> run the TechFace bridge server template (Node, folder <b>techface-facetime-bridge</b>) with your keys in its <b>.env</b> — never in this app — put it on a public HTTPS address, and paste that address in Settings → FaceTime Bridge. Full steps are in the template README.</p>
+ <p class="ft-note">Until that is done, the button below still lets you save their number/email on this phone only, and TechFace-to-TechFace calls keep working free.</p>
+ <button class="act gray" onclick="closeSheet()">Got it</button>`)}
+function openFaceTimeForContact(i){var c=contacts[i];if(!c)return;_ftTarget={name:c.name,phone:c.phone||'',tfid:c.tfid||''};openFaceTimeBridge()}
+function openFaceTimeBridge(){var t=_ftTarget||{name:'iPhone',phone:''};var saved=LS.get('ftTargets',{});var to=t.phone||saved[t.name]||'';var c=ftCfg();
+ sheet(`<div style="text-align:center"><span class="avatar green" style="width:84px;height:84px;font-size:36px;margin:auto">🍏</span>
+ <h2>Call ${esc(t.name)} on FaceTime</h2><div class="sub">Rings their real iPhone FaceTime via ${c.mode==='sendblue'?'Sendblue (audio only)':'Chert (audio + video)'}</div></div>
+ <div class="field"><label>Their iPhone number or Apple email (saved on this phone only)</label>
+ <input id="ftTo" value="${esc(to)}" placeholder="+1 555 123 4567 or name@icloud.com" inputmode="tel" autocomplete="off"></div>
+ <button class="act green" onclick="startFaceTimeBridge()">🍏 Call iPhone FaceTime</button>
+ ${c.url?'':'<p class="ft-note">⚠️ Bridge server not set up yet. You can save the number now, then follow setup — free Chert trial is 24 hours / 50 minutes, no card in this app.</p>'}
+ <button class="act" onclick="ftSetupSheet()">How to set up (free trial)</button>
+ <a class="act" style="text-decoration:none;text-align:center" href="facetime://${esc(to)}">Open FaceTime app instead (Apple devices only)</a>
+ <button class="act gray" onclick="closeSheet()">Cancel</button>`)}
+function ftFail(msg){_ftBusy=false;var t=_ftTarget||{name:'them'};
+ sheet(`<h2>FaceTime bridge didn't connect</h2><p class="ft-note">${esc(msg)}</p>
+ <p class="ft-note">Check: bridge server running + HTTPS address in Settings, Chert trial still active (24h / 50 min, 5 min per call), the number verified/allow-listed on your Chert line, and they have FaceTime on. Sendblue needs a purchased FaceTime line and is audio only.</p>
+ <button class="act green" onclick="openFaceTimeBridge()">Try again</button>
+ ${t.tfid?`<button class="act" onclick="closeSheet();ringId('${esc(t.tfid)}','${esc(t.name)}',false)">📹 TechFace video call instead (free)</button>`:''}
+ <button class="act" onclick="ftSetupSheet()">Setup help</button>
+ <button class="act gray" onclick="closeSheet()">Done</button>`)}
+function ftLoadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Could not load '+src))};document.head.appendChild(s)})}
+async function startFaceTimeBridge(){if(_ftBusy)return;var to=($('ftTo')||{}).value?$('ftTo').value.trim():'';var t=_ftTarget||{name:'iPhone'};
+ if(!to){toast('Type their iPhone number or Apple email');return}
+ var saved=LS.get('ftTargets',{});saved[t.name]=to;LS.set('ftTargets',saved);
+ var c=ftCfg();
+ if(!c.url){ftFail('No bridge server address yet. Sign up for the free Chert trial (24h, 50 minutes) or a Sendblue FaceTime line, run the bridge template with your keys, then paste its HTTPS address in Settings → FaceTime Bridge. Your number for '+t.name+' is saved on this phone.');return}
+ _ftBusy=true;closeSheet();$('ftCall').classList.add('on');$('ftTitle').textContent='FaceTime • '+t.name;$('ftStatus').textContent='Asking bridge to ring their FaceTime…';
+ try{
+  var ctl=new AbortController();var timer=setTimeout(function(){ctl.abort()},45000);
+  var r=await fetch(c.url+'/facetime-call',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({to:to,mode:c.mode,video:c.mode!=='sendblue',fromName:(typeof myName!=='undefined'?myName:'TechFace')})});
+  clearTimeout(timer);
+  var data=await r.json().catch(function(){return{}});
+  if(!r.ok)throw new Error(data.error||('Bridge answered '+r.status));
+  if(data.livekitUrl&&data.token)await ftJoinLiveKit(data,c);
+  else if(data.agora||data.appId)await ftJoinAgora(data,c);
+  else throw new Error('Bridge replied without LiveKit or Agora credentials.');
+  _ftBusy=false;$('ftStatus').textContent='In FaceTime call • '+(c.mode==='sendblue'?'audio only':'audio + video');
+ }catch(e){$('ftCall').classList.remove('on');ftFail(String(e&&e.message||e))}}
+async function ftGetLocal(video){_ftLocalStream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}:false});
+ var lv=$('ftLocal');lv.srcObject=_ftLocalStream;lv.play().catch(function(){});return _ftLocalStream}
+async function ftJoinLiveKit(data,c){$('ftStatus').textContent='Joining call room…';
+ if(window.__ftTestMode){window.__ftJoined={kind:'livekit',url:data.livekitUrl};return}
+ if(!window.LivekitClient)await ftLoadScript('https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js');
+ var LK=window.LivekitClient;_ftRoom=new LK.Room({adaptiveStream:true,dynacast:true});
+ _ftRoom.on(LK.RoomEvent.TrackSubscribed,function(track){var el=track.attach();
+  if(track.kind==='video'){el.id='ftRemoteEl';el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';$('ftCall').insertBefore(el,$('ftLocal'))}
+  else{document.body.appendChild(el);el.play&&el.play().catch(function(){})}});
+ _ftRoom.on(LK.RoomEvent.Disconnected,function(){endFaceTimeBridge(true)});
+ await _ftRoom.connect(data.livekitUrl,data.token);
+ var stream=await ftGetLocal(c.mode!=='sendblue');
+ for(var tr of stream.getTracks())await _ftRoom.localParticipant.publishTrack(tr);}
+async function ftJoinAgora(data,c){$('ftStatus').textContent='Joining call channel…';var a=data.agora||data;
+ if(window.__ftTestMode){window.__ftJoined={kind:'agora',channel:a.channel};return}
+ if(!window.AgoraRTC)await ftLoadScript('https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4/AgoraRTC_N-production.js');
+ _ftAgora=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
+ _ftAgora.on('user-published',async function(user,mediaType){await _ftAgora.subscribe(user,mediaType);
+  if(mediaType==='audio'&&user.audioTrack)user.audioTrack.play();
+  if(mediaType==='video'&&user.videoTrack)user.videoTrack.play('ftCall')});
+ await _ftAgora.join(a.appId,a.channel,a.token||null,a.uid||null);
+ var stream=await ftGetLocal(false); /* Sendblue FaceTime bridge is audio only */
+ var mic=await AgoraRTC.createMicrophoneAudioTrack();await _ftAgora.publish([mic]);}
+function endFaceTimeBridge(silent){try{if(_ftRoom)_ftRoom.disconnect()}catch(e){} _ftRoom=null;
+ try{if(_ftAgora)_ftAgora.leave()}catch(e){} _ftAgora=null;
+ if(_ftLocalStream){_ftLocalStream.getTracks().forEach(function(t){t.stop()});_ftLocalStream=null}
+ var el=$('ftRemoteEl');if(el)el.remove();
+ $('ftCall').classList.remove('on');_ftBusy=false;if(!silent)toast('FaceTime bridge call ended')}
+document.addEventListener('DOMContentLoaded',ftRenderStatus);setTimeout(ftRenderStatus,800);
+/* ?test360=1 self-test: UI + settings + mocked bridge (no real call, no keys) */
+if(location.search.includes('test360')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
+ await new Promise(function(r){setTimeout(r,600)});
+ ok('settings bridge fields',!!$('ftBridgeUrl')&&!!$('ftBridgeMode')&&!!$('ftBridgeStatus'));
+ LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');ftRenderStatus();
+ ok('settings save/load',ftCfg().url==='https://bridge.example.test'&&ftCfg().mode==='chert'&&$('ftBridgeStatus').textContent.includes('Chert'));
+ _ftTarget={name:'Kingston',phone:'',tfid:'KINGSTON'};openFaceTimeBridge();
+ ok('per-contact FaceTime sheet',document.body.innerHTML.includes('Call iPhone FaceTime')&&!!$('ftTo'));
+ $('ftTo').value='+15551234567';window.__ftTestMode=true;var seen=null;
+ var origFetch=window.fetch;window.fetch=async function(u,o){seen={u:u,body:JSON.parse(o.body)};return{ok:true,json:async function(){return{livekitUrl:'wss://example.livekit.cloud',token:'test-token'}}}};
+ await startFaceTimeBridge();window.fetch=origFetch;
+ ok('POST /facetime-call {to,mode}',seen&&seen.u==='https://bridge.example.test/facetime-call'&&seen.body.to==='+15551234567'&&seen.body.mode==='chert'&&seen.body.video===true);
+ ok('LiveKit join path',window.__ftJoined&&window.__ftJoined.kind==='livekit');
+ ok('target saved locally only',LS.get('ftTargets',{}).Kingston==='+15551234567');
+ endFaceTimeBridge(true);
+ var d=document.createElement('div');d.id='test360out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
+</script>
 </body></html>
