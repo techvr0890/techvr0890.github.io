@@ -198,7 +198,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.6.3 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.6.4 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -252,7 +252,7 @@ main{max-width:620px}
   <div class="card">
    <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
    <div class="field"><label>Spotify Client ID (optional, yours — no secret)</label><input id="spotifyClientId" placeholder="Paste Client ID" onchange="saveSpotifyClient()"></div>
-   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.6.3 — FaceTime Bridge (LiveKit)</div>
+   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.6.4 — FaceTime Bridge + Inbound 🍏</div>
    <div class="field"><label>🍏 FaceTime Bridge server URL (your Worker, HTTPS)</label><input id="ftBridgeUrl" placeholder="https://techface-facetime-bridge.YOURNAME.workers.dev" onchange="saveFtBridge()" autocomplete="off"></div>
    <div class="field"><label>FaceTime app key (from your bridge setup — this phone only)</label><input id="ftAppKey" type="password" placeholder="Paste FaceTime app key" onchange="saveFtBridge()" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
    <div class="field"><label>FaceTime bridge mode</label><select id="ftBridgeMode" onchange="saveFtBridge()" style="width:100%;padding:12px;border-radius:12px;font-size:16px"><option value="chert">Chert via bridge server — audio + video (recommended)</option><option value="chert-direct">Chert Direct — legacy diagnostics only (cannot dial BYOR)</option><option value="sendblue">Sendblue via bridge — audio only (purchased line)</option></select></div>
@@ -260,7 +260,7 @@ main{max-width:620px}
    <div class="field"><label>Chert From line</label><input id="ftChertFrom" placeholder="+16282244223" onchange="saveFtBridge()" autocomplete="off" inputmode="tel"></div>
    <div class="field"><label>Chert Assistant ID (optional)</label><input id="ftChertAssistant" placeholder="Assistant ID from Chert" onchange="saveFtBridge()" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
    <p class="note">⚠️ Private: your API key is saved only in this phone's local storage — it is NOT inside the app/APK. Never share it, screenshot it, or paste it in chat. Anyone with the key can use your FaceTime minutes. <button type="button" onclick="clearFtChertKey()" style="border:0;background:none;color:#ff3b30;font-weight:700;padding:0">Remove key from this phone</button></p>
-   <button class="row" onclick="ftSetupSheet()"><span class="avatar green">🍏</span><span class="grow">Call iPhone FaceTime<div class="sub" id="ftBridgeStatus">Not set up yet — tap for free-trial setup</div></span><span class="chev">›</span></button>
+   <p class="note" id="ftInboundStatus">🍏 Inbound FaceTime: Kingston FaceTimes <b>+1 628-224-4223</b> and TechFace rings here (keep TechFace open, bridge URL + app key set).</p><button class="row" onclick="ftSetupSheet()"><span class="avatar green">🍏</span><span class="grow">Call iPhone FaceTime<div class="sub" id="ftBridgeStatus">Not set up yet — tap for free-trial setup</div></span><span class="chev">›</span></button>
    <button class="row" onclick="bluetoothAudio()"><span class="avatar blue">🎧</span><span class="grow">Bluetooth / Audio Output<div class="sub">Headphones / AirPods / speaker</div></span><span class="chev">›</span></button>
    <button class="row" onclick="setMyStatus()"><span class="avatar purple">💭</span><span class="grow">My Status / Story<div class="sub" id="myStatusSub">Tap to set status text</div></span><span class="chev">›</span></button>
    <button class="row" onclick="document.getElementById('faceInput').click()"><span class="avatar pink">🙂</span><span class="grow">My Face Photo<div class="sub">Friends see it on your profile</div></span><span class="chev">›</span></button>
@@ -2206,7 +2206,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 </script>
 <!--/TF350-->
 
-<!-- TechFace v3.6.3 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
+<!-- TechFace v3.6.4 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
 <style>
 #ftCall{position:fixed;inset:0;background:#000;z-index:120;display:none}
 #ftCall.on{display:block}
@@ -2234,7 +2234,7 @@ function saveFtBridge(){var u=$('ftBridgeUrl').value.trim().replace(/\/+$/,''),m
  ftRenderStatus();toast('FaceTime settings saved on this phone')}
 function clearFtChertKey(){LS.set('ftChertKey','');var k=$('ftChertKey');if(k)k.value='';ftRenderStatus();toast('Chert key removed from this phone')}
 function ftRenderStatus(){var c=ftCfg(),el=$('ftBridgeStatus');if(!el)return;
- el.textContent='v3.6.3 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
+ el.textContent='v3.6.4 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
  var u=$('ftBridgeUrl'),m=$('ftBridgeMode'),k=$('ftChertKey'),f=$('ftChertFrom'),a=$('ftChertAssistant'),ak=$('ftAppKey');
  if(u&&document.activeElement!==u)u.value=c.url;if(m)m.value=c.mode;
  if(ak&&document.activeElement!==ak)ak.value=c.appKey;if(k&&document.activeElement!==k)k.value=c.key;if(f&&document.activeElement!==f)f.value=c.from;if(a&&document.activeElement!==a)a.value=c.assistant}
@@ -2306,7 +2306,7 @@ async function startFaceTimeBridge(){if(_ftBusy)return;var to=($('ftTo')||{}).va
   $('ftStatus').textContent='FaceTime ringing on their iPhone… tap ✕ to end';
   _ftBusy=false;
  }catch(e){var em=String(e&&e.message||e);
-  em+=' [diag v3.6.3 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
+  em+=' [diag v3.6.4 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
   try{endFaceTimeBridge(true)}catch(_e){}
   ftFail(em)}}
 async function ftGetLocal(video){_ftLocalStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{width:{ideal:426,max:640},height:{ideal:240,max:480},frameRate:{ideal:15,max:20}}:false});
@@ -2353,7 +2353,7 @@ document.addEventListener('DOMContentLoaded',ftRenderStatus);setTimeout(ftRender
 /* ?test363=1 self-test: mock bridge+LiveKit, no real call/keys */
 if(location.search.includes('test363')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.3 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.3'));
+ ok('v3.6.4 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.4'));
  ok('app key field',!!$('ftAppKey'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');ftRenderStatus();
  ok('bridge mode status',ftCfg().mode==='chert'&&$('ftBridgeStatus').textContent.includes('bridge server'));
@@ -2377,5 +2377,126 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
  await startFaceTimeBridge();
  ok('direct diagnostics no CORS mislabel',document.body.innerHTML.includes('Native bridge present')&&!document.body.innerHTML.includes('blocked (network/'+'CORS)'));
  var d=document.createElement('div');d.id='test363out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
+</script>
+
+<!-- TechFace v3.6.4 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
+<style>
+#ftIncoming{position:fixed;inset:0;background:linear-gradient(180deg,#123524,#000);z-index:130;display:none;text-align:center;color:#fff;padding-top:16vh}
+#ftIncoming.on{display:block}
+#ftIncoming .big{font-size:84px}
+#ftIncoming h2{font-size:34px;margin:10px}
+.ftInBtns{display:flex;gap:56px;justify-content:center;margin-top:56px}
+.ftInBtns button{width:76px;height:76px;border-radius:50%;border:none;font-size:32px;color:#fff}
+#ftInAccept{background:#34c759}#ftInDecline{background:#ff3b30}
+</style>
+<div id="ftIncoming"><div class="big">🍏</div><h2 id="ftInName">Kingston</h2>
+<div>FaceTime incoming…</div>
+<div class="ftInBtns"><button id="ftInDecline" onclick="ftDeclineInbound()" aria-label="Decline">✕</button>
+<button id="ftInAccept" onclick="ftAnswerInbound()" aria-label="Answer">📹</button></div></div>
+<script>
+/* v3.6.4 inbound: wait in fixed LiveKit room publishing a SILENT audio track
+   (Chert audio-ready gate needs one unmuted audio publisher; mic/cam stay OFF
+   until Arya taps green camera). Bridge participant = Kingston ringing. */
+var _ftInRoom=null,_ftInState='off',_ftInSilent=null,_ftInRingTimer=null,_ftInSuppress={},_ftInJoinedAt=0,_ftInRemoteId=null;
+function ftInStatus(t){var el=$('ftInboundStatus');if(el)el.textContent=t}
+function ftInRing(on){
+ if(on){try{if(navigator.vibrate)navigator.vibrate([700,400,700,400,700,400,700])}catch(e){}
+  var beep=function(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
+   [880,659].forEach(function(f,i){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;
+    g.gain.setValueAtTime(.18,audioCtx.currentTime+i*.28);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+i*.28+.26);
+    o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.28);o.stop(audioCtx.currentTime+i*.28+.28)})}catch(e){}};
+  beep();clearInterval(_ftInRingTimer);_ftInRingTimer=setInterval(beep,1600);
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('Incoming FaceTime 🍏',{body:'Kingston is FaceTiming you — tap green camera in TechFace',tag:'ft-incoming'})}catch(e){}
+ }else{clearInterval(_ftInRingTimer);_ftInRingTimer=null;try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}}
+function ftShowIncoming(id){
+ if(_ftInState==='ringing'||_ftInState==='incall')return;
+ if(_ftInSuppress[id]&&Date.now()-_ftInSuppress[id]<90000)return;
+ _ftInState='ringing';_ftInRemoteId=id;$('ftIncoming').classList.add('on');ftInRing(true);
+ ftInStatus('🍏 Kingston FaceTime ringing…');
+ setTimeout(function(){if(_ftInState==='ringing')ftDeclineInbound(true)},60000);}
+async function ftAnswerInbound(){
+ if(_ftInState!=='ringing'||!_ftInRoom)return;ftInRing(false);$('ftIncoming').classList.remove('on');
+ _ftInState='incall';$('ftCall').classList.add('on');$('ftTitle').textContent='FaceTime • Kingston 🍏';
+ $('ftStatus').textContent='Connecting…';
+ try{
+  var stream=await ftGetLocal(true);
+  if(_ftInSilent){try{await _ftInRoom.localParticipant.unpublishTrack(_ftInSilent)}catch(e){}_ftInSilent=null}
+  for(var tr of stream.getTracks()){var pub=await _ftInRoom.localParticipant.publishTrack(tr,{simulcast:false,videoEncoding:{maxBitrate:250000,maxFramerate:15}});
+   if(pub&&pub.track&&pub.track.unmute)await pub.track.unmute()}
+  _ftRoom=_ftInRoom; /* red ✕ endFaceTimeBridge disconnects + module rejoins wait room */
+  $('ftStatus').textContent='In FaceTime call with Kingston 🍏';
+  if(typeof playJoinDing==='function')playJoinDing();
+ }catch(e){$('ftStatus').textContent='Camera/mic blocked — allow permissions, tap ✕ and answer again'}}
+function ftDeclineInbound(missed){
+ ftInRing(false);$('ftIncoming').classList.remove('on');
+ if(_ftInRemoteId)_ftInSuppress[_ftInRemoteId]=Date.now();
+ _ftInState='off';_ftInRemoteId=null;
+ try{if(_ftInRoom)_ftInRoom.disconnect()}catch(e){}_ftInRoom=null;_ftInSilent=null;
+ ftInStatus(missed?'Missed FaceTime 🍏 — waiting again…':'Declined — waiting for next FaceTime 🍏');
+ setTimeout(ftJoinInbound,4000);}
+async function ftJoinInbound(){
+ var c=ftCfg();
+ if(_ftInRoom||_ftInState==='ringing'||_ftInState==='incall')return;
+ if(c.mode!=='chert'||!c.url||!c.appKey){ftInStatus('🍏 Inbound FaceTime: set bridge URL + app key above, then Kingston FaceTimes +1 628-224-4223');return}
+ if($('ftCall').classList.contains('on'))return; /* outbound in progress */
+ try{
+  var data=await ftBridgePost(c,'/inbound-token',{});
+  if(window.__ftTestMode){window.__ftInJoined=data;_ftInState='waiting';ftInStatus('🍏 Waiting — Kingston FaceTimes +1 628-224-4223');return}
+  if(!window.LivekitClient)await ftLoadScript('https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js');
+  var LK=window.LivekitClient;var room=new LK.Room({adaptiveStream:true,dynacast:true});_ftInRoom=room;
+  room.on(LK.RoomEvent.ParticipantConnected,function(p){
+   if(p.identity.indexOf('facetime-bridge')===0)ftShowIncoming(p.identity)});
+  room.on(LK.RoomEvent.TrackSubscribed,function(track,pub,participant){
+   var el=track.attach();
+   if(track.kind==='video'){el.id='ftRemoteEl';el.muted=true;el.setAttribute('playsinline','');
+    el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111';
+    var old=$('ftRemoteEl');if(old)old.remove();$('ftCall').insertBefore(el,$('ftLocal'))}
+   else{el.id='ftRemoteAudio';document.body.appendChild(el);if(_ftInState==='incall')el.play&&el.play().catch(function(){})}
+   if(participant.identity.indexOf('facetime-bridge')===0)ftShowIncoming(participant.identity)});
+  room.on(LK.RoomEvent.ParticipantDisconnected,function(p){
+   if(p.identity===_ftInRemoteId&&_ftInState==='ringing')ftDeclineInbound(true);
+   else if(p.identity===_ftInRemoteId&&_ftInState==='incall'){endFaceTimeBridge(true);_ftInState='off';_ftInRoom=null;_ftInRemoteId=null;setTimeout(ftJoinInbound,1500)}});
+  room.on(LK.RoomEvent.Disconnected,function(){
+   if(_ftInRoom===room){_ftInRoom=null;_ftInSilent=null;if(_ftInState!=='incall')_ftInState='off';
+    if(_ftInState==='incall'){_ftInState='off';_ftInRemoteId=null}
+    setTimeout(ftJoinInbound,3000)}});
+  await room.connect(data.livekitUrl,data.token);
+  /* silent unmuted audio for Chert audio-ready gate; no mic until answer */
+  try{var ac=new (window.AudioContext||window.webkitAudioContext)();var dst=ac.createMediaStreamDestination();
+   var osc=ac.createOscillator(),g=ac.createGain();g.gain.value=0;osc.connect(g);g.connect(dst);osc.start();
+   _ftInSilent=dst.stream.getAudioTracks()[0];
+   var pub=await room.localParticipant.publishTrack(_ftInSilent,{name:'techface-silent'});
+   if(pub&&pub.track&&pub.track.unmute)await pub.track.unmute();
+  }catch(e){}
+  _ftInState='waiting';_ftInJoinedAt=Date.now();
+  ftInStatus('🍏 Waiting — Kingston FaceTimes +1 628-224-4223, TechFace rings here');
+  /* already a bridge participant waiting? */
+  room.remoteParticipants.forEach(function(p){if(p.identity.indexOf('facetime-bridge')===0)ftShowIncoming(p.identity)});
+ }catch(e){_ftInRoom=null;_ftInState='off';ftInStatus('🍏 Inbound waiting failed: '+String(e&&e.message||e).slice(0,90))}}
+setInterval(function(){
+ if(_ftInState==='waiting'&&Date.now()-_ftInJoinedAt>50*60*1000){ /* token refresh */
+  try{if(_ftInRoom)_ftInRoom.disconnect()}catch(e){}_ftInRoom=null;_ftInState='off'}
+ ftJoinInbound()},20000);
+document.addEventListener('DOMContentLoaded',function(){setTimeout(ftJoinInbound,1500)});
+setTimeout(ftJoinInbound,2500);
+/* ?test364=1 self-test: mock bridge, no real call/keys */
+if(location.search.includes('test364')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
+ await new Promise(function(r){setTimeout(r,600)});
+ ok('v3.6.4 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.4'));
+ ok('inbound note Kingston number',document.body.innerHTML.includes('628-224-4223'));
+ LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');
+ window.__ftTestMode=true;var calls=[],origFetch=window.fetch;
+ window.fetch=async function(u,o){calls.push({u:u,headers:o.headers});
+  if(u.endsWith('/inbound-token'))return{ok:true,json:async function(){return{livekitUrl:'wss://example.livekit.cloud',token:'t',room:'techface-inbound-arya',identity:'techface-arya-inbound'}}};
+  throw new Error('unexpected '+u)};
+ await ftJoinInbound();
+ ok('inbound-token fetched with app key',calls.length===1&&calls[0].headers['X-TechFace-Key']==='test-app-key');
+ ok('waiting in fixed room',window.__ftInJoined&&window.__ftInJoined.room==='techface-inbound-arya'&&_ftInState==='waiting');
+ ftShowIncoming('facetime-bridge-in-test');
+ ok('incoming overlay rings',_ftInState==='ringing'&&$('ftIncoming').classList.contains('on'));
+ ftDeclineInbound();
+ ok('decline hides + suppresses',_ftInState==='off'&&!$('ftIncoming').classList.contains('on'));
+ window.fetch=origFetch;window.__ftTestMode=false;
+ var d=document.createElement('div');d.id='test364out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 </body></html>
