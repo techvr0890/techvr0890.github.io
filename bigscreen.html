@@ -17,7 +17,7 @@ button{border:0;border-radius:14px;padding:14px 18px;font-size:18px;font-weight:
 <div id="stage"><div id="screenWrap">
 <canvas id="cv" width="1280" height="720"></canvas>
 <video id="vid" autoplay playsinline style="display:none"></video>
-<div id="msg"><h1>🥽 Big Screen VR</h1><p>Our own Big Screen VR app (not official Bigscreen). Type the code from the tablet, tap Watch — its screen appears here huge. Then tap 🥽 VR for a cinema screen in VR.</p></div>
+<div id="msg"><h1>🥽 Big Screen VR</h1><p>Our own Big Screen VR app (not official Bigscreen). On the tablet open <b>TechScreen Remote Desktop</b>, tap START STREAMING, type its room code here, tap Watch — then tap 🥽 VR for a cinema screen.</p></div>
 </div></div>
 <div id="bar">
 <input id="code" maxlength="8" placeholder="CODE">
@@ -25,7 +25,7 @@ button{border:0;border-radius:14px;padding:14px 18px;font-size:18px;font-weight:
 <button class="ghost" onclick="fullscreen()">⛶ Fullscreen</button>
 <button class="ghost" id="vrBtn" onclick="enterVR()">🥽 VR</button>
 <button class="ghost" onclick="reconnect()">↻ Reconnect</button>
-<span id="stats">Ready</span>
+<span id="stats">Ready</span><a href="TechScreen-RemoteDesktop.apk" style="color:#7dd3fc;font-weight:800">⬇ TechScreen tablet APK</a><a href="TechCast-BigScreen-VR.apk" style="color:#c4b5fd;font-weight:800">⬇ Quest app</a>
 </div>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');

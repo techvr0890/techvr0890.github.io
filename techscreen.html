@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TechScreen Remote Desktop</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#070a18;color:#eef2ff}
+body{background:radial-gradient(900px 520px at 85% -10%,#312e81 0,transparent 60%),radial-gradient(700px 500px at -10% 110%,#164e63 0,transparent 55%),#070a18}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:rgba(10,14,34,.92);border-right:1px solid #ffffff1f;padding:22px 18px;display:flex;flex-direction:column;gap:18px}
+.logo{display:flex;gap:12px;align-items:center}.mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#22d3ee,#7c3aed);display:grid;place-items:center;font-size:26px;box-shadow:0 10px 30px #7c3aed66}
+.logo b{font-size:22px;display:block}.logo span{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc}
+.nav button{width:100%;text-align:left;background:transparent;color:#cbd5e1;border:0;border-radius:12px;padding:13px 14px;font-size:16px;font-weight:700;margin:3px 0}
+.nav button.on{background:#ffffff14;color:#fff}.profile{margin-top:auto;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:14px}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ec4899);display:grid;place-items:center;font-weight:900;font-size:20px}
+.profile input{width:100%;margin-top:10px;background:#0006;color:#fff;border:1px solid #ffffff2a;border-radius:10px;padding:10px;font-size:15px}
+.small{font-size:13px;color:#aeb8d6;line-height:1.5}
+main{padding:28px;max-width:980px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:38px;margin:0}.pill{border:1px solid #ffffff2a;background:#ffffff10;border-radius:999px;padding:9px 14px;font-weight:800}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin-right:7px}.dot.live{background:#22c55e;box-shadow:0 0 14px #22c55e}
+.card{background:rgba(15,20,45,.88);border:1px solid #ffffff1f;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 24px 60px #0007}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+label{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#a5b4fc;font-weight:900;display:block;margin-bottom:9px}
+.code{font-size:56px;font-weight:950;letter-spacing:10px;text-align:center;background:#020617;border:1px solid #22d3ee55;border-radius:18px;padding:16px 8px;color:#fff}
+input.codein,select{width:100%;font-size:19px;padding:14px;border-radius:13px;border:1px solid #ffffff2a;background:#020617;color:#fff;text-transform:uppercase}
+select{text-transform:none}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row button{flex:1}
+button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:850;cursor:pointer}
+.ghost{background:#ffffff16;color:#fff}.primary{background:linear-gradient(135deg,#06b6d4,#7c3aed);color:#fff}
+.big{width:100%;font-size:25px;padding:22px;border-radius:18px;background:#16a34a;color:#fff;box-shadow:0 16px 40px #16a34a55}
+.stop{width:100%;font-size:22px;padding:20px;border-radius:18px;background:#dc2626;color:#fff;display:none}
+#status{font-size:17px;line-height:1.55;background:#02061788;border-radius:14px;padding:14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:#ffffff0b;border-radius:16px;padding:15px}.step b{font-size:22px;color:#22d3ee}
+.check{display:flex;gap:10px;align-items:center;font-size:16px;text-transform:none;letter-spacing:0;color:#eef2ff}
+video{width:100%;border-radius:16px;background:#000;display:none;margin-top:14px}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid #ffffff1f}.nav{display:flex}.nav button{text-align:center}.profile{margin-top:0}.grid,.steps{grid-template-columns:1fr}main{padding:18px}h1{font-size:31px}.code{font-size:42px}}
+</style></head><body>
+<div class="app">
+<aside class="side">
+ <div class="logo"><div class="mark">▣</div><div><b>TechScreen</b><span>Remote Desktop</span></div></div>
+ <nav class="nav"><button class="on">🖥️ Stream screen</button><button onclick="document.getElementById('help').scrollIntoView()">🥽 Quest setup</button><button onclick="shareLink()">🔗 Share code</button></nav>
+ <div class="profile"><div style="display:flex;gap:11px;align-items:center"><div class="avatar" id="avatar">T</div><div><b id="profileName">TechVR0890</b><div class="small">Local profile • no password</div></div></div>
+ <input id="name" maxlength="24" placeholder="Display name" oninput="saveName(this.value)">
+ <div class="small" style="margin-top:9px">This is our original TechScreen app, not official Bigscreen. It streams to our Big Screen VR viewer, not official Bigscreen rooms.</div></div>
+</aside>
+<main>
+ <div class="top"><div><h1>Stream this tablet</h1><div class="small" style="font-size:16px">Send your tablet screen to the huge screen in Quest.</div></div>
+ <div class="pill"><span class="dot" id="dot"></span><span id="pill">Ready</span></div></div>
+
+ <div class="grid">
+  <section class="card"><label>Room code — type this in Quest</label><div class="code" id="code">------</div>
+   <div class="row"><button class="ghost" onclick="newCode()">🎲 New code</button><button class="ghost" onclick="copyLink()">🔗 Copy viewer link</button><button class="ghost" onclick="shareLink()">📤 Share</button></div>
+   <label style="margin-top:18px">Or use your own code</label><input class="codein" id="codeIn" maxlength="8" placeholder="ABC123" oninput="setCode(this.value)">
+  </section>
+  <section class="card"><label>Stream quality</label>
+   <select id="quality" onchange="applyQuality()">
+    <option value="low">Smooth — 854px • 10fps</option>
+    <option value="med" selected>Balanced — 1280px • 12fps</option>
+    <option value="high">Sharp — 1600px • 15fps</option>
+   </select>
+   <label class="check" style="margin-top:18px"><input type="checkbox" id="mic"> 🎤 Send microphone too</label>
+   <div class="small">Tablet picture is sent as fast frames, so videos and apps look good; fast games will have some delay. Netflix/DRM may show black because Android blocks capture.</div>
+  </section>
+ </div>
+
+ <section class="card"><p id="status">Ready. Tap START STREAMING, choose <b>Start now</b>, then open Big Screen VR on Quest and type the code.</p>
+  <button class="big" id="castBtn" onclick="startCast()">▶ START STREAMING</button>
+  <button class="stop" id="stopBtn" onclick="stopCast()">⏹ STOP STREAMING</button>
+  <video id="preview" autoplay muted playsinline></video></section>
+
+ <section class="card" id="help"><label>Quest setup</label><div class="steps">
+  <div class="step"><b>1</b><p>Start streaming here and allow screen capture.</p></div>
+  <div class="step"><b>2</b><p>On Quest open <b>Big Screen VR</b> or techvr0890.github.io/bigscreen.html</p></div>
+  <div class="step"><b>3</b><p>Type the room code, tap Watch, then ENTER VR.</p></div>
+ </div><p class="small">Keep TechScreen installed on the tablet. You can switch apps while streaming; use STOP STREAMING here to end. Anyone with the code can watch, so use a new code when you want privacy.</p></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+let code=(localStorage.getItem('techcast-code')||'').toUpperCase();
+if(!/^[A-Z0-9]{4,8}$/.test(code))code=rand();
+let peer=null,conns=new Map(),stream=null,micStream=null,casting=false,seq=0,framesSent=0,lastFpsT=Date.now(),native=false;
+function rand(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function saveName(v){v=(v||'').trim().slice(0,24);localStorage.setItem('techscreen-name',v);$('profileName').textContent=v||'TechVR0890';$('avatar').textContent=(v||'T')[0].toUpperCase()}
+$('name').value=localStorage.getItem('techscreen-name')||'';saveName($('name').value);
+function setCode(v){v=(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(v.length>=4){code=v;localStorage.setItem('techcast-code',code);$('code').textContent=code;if(casting)restartPeer()}}
+function newCode(){code=rand();localStorage.setItem('techcast-code',code);$('code').textContent=code;$('codeIn').value='';if(casting)restartPeer();status('New room code '+code)}
+$('code').textContent=code;
+function viewerLink(){return 'https://techvr0890.github.io/bigscreen.html?code='+code}
+function copyLink(){if(navigator.clipboard)navigator.clipboard.writeText(viewerLink());status('Viewer link copied: '+viewerLink())}
+function shareLink(){const t='Watch my tablet in Big Screen VR! Code '+code+' '+viewerLink();
+ if(window.AndroidCast&&AndroidCast.share)AndroidCast.share(t);
+ else if(navigator.share)navigator.share({title:'TechScreen Remote Desktop',text:t,url:viewerLink()});else copyLink()}
+function status(t,live){$('status').innerHTML=t;$('pill').textContent=live?'Live':'Ready';$('dot').className='dot'+(live?' live':'')}
+function q(){return {low:{w:854,fps:10,jq:55},med:{w:1280,fps:12,jq:68},high:{w:1600,fps:15,jq:78}}[$('quality').value]}
+function applyQuality(){const v=q();if(window.AndroidCast&&AndroidCast.setQuality)AndroidCast.setQuality(v.fps,v.w,v.jq);
+ if(stream){const t=stream.getVideoTracks()[0];if(t&&t.applyConstraints)t.applyConstraints({width:{max:v.w},frameRate:{max:30}}).catch(()=>{})}}
+function makePeer(){
+ if(peer){try{peer.destroy()}catch(e){}}
+ peer=new Peer('techcast-'+code.toLowerCase(),{debug:0});
+ peer.on('open',()=>status('🟢 <b>Live — room code '+code+'</b><br>Waiting for Quest viewer…',true));
+ peer.on('connection',c=>{conns.set(c.peer,c);
+  c.on('data',d=>{if(d&&d.t==='hello'){status('🟢 <b>Quest viewer connected!</b><br>Streaming room '+code,true);
+    if(stream)callViewer(d.viewerId);if(micStream&&d.viewerId)peer.call(d.viewerId,micStream,{metadata:{mic:true}});
+    c.send({t:'meta',mode:native?'frames':'webrtc',code,name:$('profileName').textContent})}});
+  c.on('close',()=>conns.delete(c.peer));c.on('error',()=>conns.delete(c.peer));});
+ peer.on('error',e=>{if(e.type==='unavailable-id')status('⚠️ Code '+code+' is already streaming somewhere — tap New code.');
+  else status('⚠️ Connection: '+e.type+' — retrying…');setTimeout(()=>{if(casting)makePeer()},4000)});
+}
+function restartPeer(){conns.clear();makePeer()}
+function callViewer(viewerId){if(viewerId&&stream){try{peer.call(viewerId,stream,{metadata:{screen:true}})}catch(e){}}}
+async function startCast(){
+ casting=true;$('castBtn').style.display='none';$('stopBtn').style.display='block';makePeer();
+ if($('mic').checked){try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){}}
+ if(window.AndroidCast&&AndroidCast.startCapture){native=true;applyQuality();AndroidCast.startCapture();
+  status('📺 Android is asking for screen permission… tap <b>Start now</b>');return}
+ try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});
+  $('preview').srcObject=stream;$('preview').style.display='block';applyQuality();
+  stream.getVideoTracks()[0].onended=stopCast;
+  conns.forEach(c=>c.send({t:'meta',mode:'webrtc',code}));
+ }catch(e){status('⚠️ Screen capture was blocked or cancelled.');stopCast()}
+}
+function stopCast(){casting=false;$('castBtn').style.display='block';$('stopBtn').style.display='none';
+ if(window.AndroidCast&&AndroidCast.stopCapture)AndroidCast.stopCapture();
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+ conns.forEach(c=>{try{c.send({t:'bye'});c.close()}catch(e){}});conns.clear();
+ if(peer){try{peer.destroy()}catch(e){}peer=null}
+ $('preview').style.display='none';status('⏹ Streaming stopped. Room code '+code+' is ready again.')}
+window.onNativeFrame=function(b64,w,h){if(!casting)return;seq++;framesSent++;
+ const msg={t:'frame',jpg:b64,w,h,seq,ts:Date.now()};
+ conns.forEach(c=>{if(c.open){try{c.send(msg)}catch(e){}}});
+ const now=Date.now();if(now-lastFpsT>2000){const fps=Math.round(framesSent/((now-lastFpsT)/1000));
+  status('🟢 <b>Streaming '+w+'×'+h+' • ~'+fps+'fps</b><br>'+conns.size+' viewer(s) • room '+code,true);
+  framesSent=0;lastFpsT=now}};
+window.onNativeStatus=function(t){status(t.replace('bigscreen.html','Big Screen VR'),casting)};
+window.onNativeStopped=function(){if(casting)stopCast()};
+if(new URLSearchParams(location.search).get('test')){document.title='TEST '+code;status('TEST code='+code+' peerjs='+(typeof Peer))}
+</script></body></html>
