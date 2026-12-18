@@ -198,7 +198,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.6.4 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.6.5 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -252,7 +252,7 @@ main{max-width:620px}
   <div class="card">
    <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
    <div class="field"><label>Spotify Client ID (optional, yours — no secret)</label><input id="spotifyClientId" placeholder="Paste Client ID" onchange="saveSpotifyClient()"></div>
-   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.6.4 — FaceTime Bridge + Inbound 🍏</div>
+   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.6.5 — FaceTime Bridge + Inbound + Camera Fix 🍏</div>
    <div class="field"><label>🍏 FaceTime Bridge server URL (your Worker, HTTPS)</label><input id="ftBridgeUrl" placeholder="https://techface-facetime-bridge.YOURNAME.workers.dev" onchange="saveFtBridge()" autocomplete="off"></div>
    <div class="field"><label>FaceTime app key (from your bridge setup — this phone only)</label><input id="ftAppKey" type="password" placeholder="Paste FaceTime app key" onchange="saveFtBridge()" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
    <div class="field"><label>FaceTime bridge mode</label><select id="ftBridgeMode" onchange="saveFtBridge()" style="width:100%;padding:12px;border-radius:12px;font-size:16px"><option value="chert">Chert via bridge server — audio + video (recommended)</option><option value="chert-direct">Chert Direct — legacy diagnostics only (cannot dial BYOR)</option><option value="sendblue">Sendblue via bridge — audio only (purchased line)</option></select></div>
@@ -2206,7 +2206,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 </script>
 <!--/TF350-->
 
-<!-- TechFace v3.6.4 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
+<!-- TechFace v3.6.5 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
 <style>
 #ftCall{position:fixed;inset:0;background:#000;z-index:120;display:none}
 #ftCall.on{display:block}
@@ -2234,7 +2234,7 @@ function saveFtBridge(){var u=$('ftBridgeUrl').value.trim().replace(/\/+$/,''),m
  ftRenderStatus();toast('FaceTime settings saved on this phone')}
 function clearFtChertKey(){LS.set('ftChertKey','');var k=$('ftChertKey');if(k)k.value='';ftRenderStatus();toast('Chert key removed from this phone')}
 function ftRenderStatus(){var c=ftCfg(),el=$('ftBridgeStatus');if(!el)return;
- el.textContent='v3.6.4 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
+ el.textContent='v3.6.5 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
  var u=$('ftBridgeUrl'),m=$('ftBridgeMode'),k=$('ftChertKey'),f=$('ftChertFrom'),a=$('ftChertAssistant'),ak=$('ftAppKey');
  if(u&&document.activeElement!==u)u.value=c.url;if(m)m.value=c.mode;
  if(ak&&document.activeElement!==ak)ak.value=c.appKey;if(k&&document.activeElement!==k)k.value=c.key;if(f&&document.activeElement!==f)f.value=c.from;if(a&&document.activeElement!==a)a.value=c.assistant}
@@ -2282,14 +2282,38 @@ async function ftBridgePost(c,path,body){
  var data=await r.json().catch(function(){return{}});
  if(!r.ok)throw new Error('Bridge '+path+' answered '+r.status+': '+((data&&data.error)||JSON.stringify(data).slice(0,200)));
  return data}
+function ftSleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function ftStopStreamTracks(s){try{if(s&&s.getTracks)s.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}}
+/* v3.6.5: inbound wait room / self-preview can hold camera+mic and make
+   outbound getUserMedia fail ("Could not start video source"). Fully release
+   everything first, brief settle, then acquire with a fallback ladder. */
+async function ftReleaseForOutbound(){
+ if(typeof ftStopInboundForOutbound==='function'){try{await ftStopInboundForOutbound()}catch(e){}}
+ ftStopStreamTracks(_ftLocalStream);_ftLocalStream=null;
+ try{if(typeof localStream!=='undefined'&&localStream&&!current){ftStopStreamTracks(localStream);localStream=null}}catch(e){}
+ try{if(typeof stopSelfPreview==='function')stopSelfPreview(true)}catch(e){}
+ var lv=$('ftLocal');if(lv)lv.srcObject=null;
+ await ftSleep(window.__ftTestMode?0:350);}
+function ftSilentAudioTrack(){
+ try{var ac=new (window.AudioContext||window.webkitAudioContext)();var dst=ac.createMediaStreamDestination();
+  var osc=ac.createOscillator(),g=ac.createGain();g.gain.value=0;osc.connect(g);g.connect(dst);osc.start();
+  return dst.stream.getAudioTracks()[0]}catch(e){return null}}
+function ftAvatarVideoTrack(){
+ try{var cv=document.createElement('canvas');cv.width=426;cv.height=240;var x=cv.getContext('2d');
+  var draw=function(){var gr=x.createLinearGradient(0,0,426,240);gr.addColorStop(0,'#123524');gr.addColorStop(1,'#000');
+   x.fillStyle=gr;x.fillRect(0,0,426,240);x.font='84px sans-serif';x.textAlign='center';x.fillText('🍏',213,118);
+   x.fillStyle='#fff';x.font='bold 30px sans-serif';x.fillText('TechFace',213,182)};
+  draw();setInterval(draw,1000);
+  var st=cv.captureStream(5);return st.getVideoTracks()[0]||null}catch(e){return null}}
 async function startFaceTimeBridge(){if(_ftBusy)return;var to=($('ftTo')||{}).value?$('ftTo').value.trim():'';var t=_ftTarget||{name:'iPhone'};
  if(!to){toast('Type their iPhone number or Apple email');return}
  var saved=LS.get('ftTargets',{});saved[t.name]=to;LS.set('ftTargets',saved);
  var c=ftCfg();
  if(c.mode==='chert-direct'){ftFail('Chert Direct cannot place this call: Chert BYOR needs a LiveKit room + bridge server (POST /api/v1/calls with line_id + participant_token). Native bridge present: '+(window.AndroidChert?'YES':'NO')+'. Set Settings → FaceTime Bridge server URL + app key, mode “Chert via bridge server”, then call again. No call was sent, no minutes used.');return}
  if(c.mode!=='sendblue'&&!c.url){ftFail('No FaceTime Bridge server URL yet. Settings → paste the bridge Worker URL (https://…workers.dev) + FaceTime app key, mode “Chert via bridge server”. Their number for '+t.name+' is saved on this phone.');return}
- _ftBusy=true;closeSheet();$('ftCall').classList.add('on');$('ftTitle').textContent='FaceTime • '+t.name;$('ftStatus').textContent='Joining call room (low-lag)…';
+ _ftBusy=true;closeSheet();$('ftCall').classList.add('on');$('ftTitle').textContent='FaceTime • '+t.name;$('ftStatus').textContent='Freeing camera…';
  try{
+  await ftReleaseForOutbound();
   if(c.mode==='sendblue'){
    var sd=await ftBridgePost(c,'/facetime-call',{to:to,mode:'sendblue',video:false,fromName:(typeof myName!=='undefined'?myName:'TechFace')});
    if(!(sd.agora||sd.appId))throw new Error('Bridge replied without Agora credentials (Sendblue needs purchased line).');
@@ -2306,11 +2330,34 @@ async function startFaceTimeBridge(){if(_ftBusy)return;var to=($('ftTo')||{}).va
   $('ftStatus').textContent='FaceTime ringing on their iPhone… tap ✕ to end';
   _ftBusy=false;
  }catch(e){var em=String(e&&e.message||e);
-  em+=' [diag v3.6.4 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
+  em+=' [diag v3.6.5 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
   try{endFaceTimeBridge(true)}catch(_e){}
   ftFail(em)}}
-async function ftGetLocal(video){_ftLocalStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{width:{ideal:426,max:640},height:{ideal:240,max:480},frameRate:{ideal:15,max:20}}:false});
- var lv=$('ftLocal');lv.srcObject=_ftLocalStream;lv.play().catch(function(){});return _ftLocalStream}
+async function ftGetLocal(video){
+ /* Fallback ladder: low-res cam+mic -> any cam+mic -> mic only (+avatar
+    video) -> silent audio + avatar. Camera failure NEVER kills the call;
+    exactly one unmuted audio track keeps Chert's audio-ready gate happy. */
+ var audio={echoCancellation:true,noiseSuppression:true};
+ var tries=video?[{audio:audio,video:{width:{ideal:426,max:640},height:{ideal:240,max:480},frameRate:{ideal:15,max:20}}},
+                  {audio:audio,video:true},
+                  {audio:audio,video:false}]
+                :[{audio:audio,video:false}];
+ var stream=null;
+ for(var i=0;i<tries.length;i++){
+  try{stream=await navigator.mediaDevices.getUserMedia(tries[i]);break}
+  catch(e){stream=null;await ftSleep(window.__ftTestMode?0:250)}}
+ if(!stream){stream=new MediaStream();var sa=ftSilentAudioTrack();if(sa)stream.addTrack(sa)}
+ if(!stream.addTrack||!stream.getVideoTracks){var _tr=[];try{_tr=stream.getTracks()}catch(e){}
+  var _ms=new MediaStream();_tr.forEach(function(t){try{_ms.addTrack(t)}catch(e){}});
+  _ms.__ftPlainTracks=_tr;stream=_ms}
+ window.__ftCameraFallback=false;
+ if(video&&!stream.getVideoTracks().length){
+  var av=ftAvatarVideoTrack();if(av)stream.addTrack(av);
+  window.__ftCameraFallback=true;
+  var st=$('ftStatus');if(st)st.textContent='Camera busy — calling with voice + avatar 🍏'}
+ _ftLocalStream=stream;
+ var lv=$('ftLocal');if(lv){lv.srcObject=stream;lv.play().catch(function(){})}
+ return stream}
 async function ftJoinLiveKit(data,c){$('ftStatus').textContent='Joining call room…';
  if(window.__ftTestMode){window.__ftJoined={kind:'livekit',url:data.livekitUrl,room:data.room};return}
  if(!window.LivekitClient)await ftLoadScript('https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js');
@@ -2325,12 +2372,18 @@ async function ftJoinLiveKit(data,c){$('ftStatus').textContent='Joining call roo
  _ftRoom.on(LK.RoomEvent.Disconnected,function(){if(_ftCallId||_ftRoom)endFaceTimeBridge(true)});
  await _ftRoom.connect(data.livekitUrl,data.token);
  var stream=await ftGetLocal(true);
- /* Exactly one unmuted audio + one video track, low-res to avoid lag/crash. */
+ /* Exactly one unmuted audio + one video track, low-res to avoid lag/crash.
+    A track that fails to publish never kills the call. */
+ var publishedAudio=false;
  for(var tr of stream.getTracks()){
-  var pub=await _ftRoom.localParticipant.publishTrack(tr,{simulcast:false,
+  try{var pub=await _ftRoom.localParticipant.publishTrack(tr,{simulcast:false,
    videoEncoding:{maxBitrate:250000,maxFramerate:15}});
-  if(pub&&pub.track&&pub.track.unmute)await pub.track.unmute();}
- $('ftStatus').textContent='Camera ready — dialing…'}
+   if(pub&&pub.track&&pub.track.unmute)await pub.track.unmute();
+   if(tr.kind==='audio')publishedAudio=true}catch(e){}}
+ if(!publishedAudio){var sa=ftSilentAudioTrack();
+  if(sa){try{var sp=await _ftRoom.localParticipant.publishTrack(sa,{name:'techface-silent'});
+   if(sp&&sp.track&&sp.track.unmute)await sp.track.unmute()}catch(e){}}}
+ $('ftStatus').textContent=window.__ftCameraFallback?'Voice ready (camera busy) — dialing…':'Camera ready — dialing…'}
 async function ftJoinAgora(data,c){$('ftStatus').textContent='Joining call channel…';var a=data.agora||data;
  if(window.__ftTestMode){window.__ftJoined={kind:'agora',channel:a.channel};return}
  if(!window.AgoraRTC)await ftLoadScript('https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4/AgoraRTC_N-production.js');
@@ -2348,12 +2401,13 @@ function endFaceTimeBridge(silent){var c=ftCfg();var callId=_ftCallId;_ftCallId=
  try{if(_ftAgora)_ftAgora.leave()}catch(e){} _ftAgora=null;
  if(_ftLocalStream){_ftLocalStream.getTracks().forEach(function(t){t.stop()});_ftLocalStream=null}
  var el=$('ftRemoteEl');if(el)el.remove();var au=$('ftRemoteAudio');if(au)au.remove();
- $('ftCall').classList.remove('on');_ftBusy=false;if(!silent)toast('FaceTime bridge call ended')}
+ $('ftCall').classList.remove('on');_ftBusy=false;if(!silent)toast('FaceTime bridge call ended');
+ if(typeof ftJoinInbound==='function')setTimeout(ftJoinInbound,1200)}
 document.addEventListener('DOMContentLoaded',ftRenderStatus);setTimeout(ftRenderStatus,800);
 /* ?test363=1 self-test: mock bridge+LiveKit, no real call/keys */
 if(location.search.includes('test363')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.4 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.4'));
+ ok('v3.6.5 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.5'));
  ok('app key field',!!$('ftAppKey'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');ftRenderStatus();
  ok('bridge mode status',ftCfg().mode==='chert'&&$('ftBridgeStatus').textContent.includes('bridge server'));
@@ -2379,7 +2433,7 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
  var d=document.createElement('div');d.id='test363out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 
-<!-- TechFace v3.6.4 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
+<!-- TechFace v3.6.5 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
 <style>
 #ftIncoming{position:fixed;inset:0;background:linear-gradient(180deg,#123524,#000);z-index:130;display:none;text-align:center;color:#fff;padding-top:16vh}
 #ftIncoming.on{display:block}
@@ -2394,7 +2448,7 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
 <div class="ftInBtns"><button id="ftInDecline" onclick="ftDeclineInbound()" aria-label="Decline">✕</button>
 <button id="ftInAccept" onclick="ftAnswerInbound()" aria-label="Answer">📹</button></div></div>
 <script>
-/* v3.6.4 inbound: wait in fixed LiveKit room publishing a SILENT audio track
+/* v3.6.5 inbound: wait in fixed LiveKit room publishing a SILENT audio track
    (Chert audio-ready gate needs one unmuted audio publisher; mic/cam stay OFF
    until Arya taps green camera). Bridge participant = Kingston ringing. */
 var _ftInRoom=null,_ftInState='off',_ftInSilent=null,_ftInRingTimer=null,_ftInSuppress={},_ftInJoinedAt=0,_ftInRemoteId=null;
@@ -2419,10 +2473,11 @@ async function ftAnswerInbound(){
  _ftInState='incall';$('ftCall').classList.add('on');$('ftTitle').textContent='FaceTime • Kingston 🍏';
  $('ftStatus').textContent='Connecting…';
  try{
+  if(_ftInSilent){try{await _ftInRoom.localParticipant.unpublishTrack(_ftInSilent)}catch(e){}
+   try{_ftInSilent.stop()}catch(e){}_ftInSilent=null}
   var stream=await ftGetLocal(true);
-  if(_ftInSilent){try{await _ftInRoom.localParticipant.unpublishTrack(_ftInSilent)}catch(e){}_ftInSilent=null}
-  for(var tr of stream.getTracks()){var pub=await _ftInRoom.localParticipant.publishTrack(tr,{simulcast:false,videoEncoding:{maxBitrate:250000,maxFramerate:15}});
-   if(pub&&pub.track&&pub.track.unmute)await pub.track.unmute()}
+  for(var tr of stream.getTracks()){try{var pub=await _ftInRoom.localParticipant.publishTrack(tr,{simulcast:false,videoEncoding:{maxBitrate:250000,maxFramerate:15}});
+   if(pub&&pub.track&&pub.track.unmute)await pub.track.unmute()}catch(e){}}
   _ftRoom=_ftInRoom; /* red ✕ endFaceTimeBridge disconnects + module rejoins wait room */
   $('ftStatus').textContent='In FaceTime call with Kingston 🍏';
   if(typeof playJoinDing==='function')playJoinDing();
@@ -2434,6 +2489,15 @@ function ftDeclineInbound(missed){
  try{if(_ftInRoom)_ftInRoom.disconnect()}catch(e){}_ftInRoom=null;_ftInSilent=null;
  ftInStatus(missed?'Missed FaceTime 🍏 — waiting again…':'Declined — waiting for next FaceTime 🍏');
  setTimeout(ftJoinInbound,4000);}
+async function ftStopInboundForOutbound(){
+ /* v3.6.5: fully leave wait room + stop silent track so outbound can
+    grab camera/mic. Null refs BEFORE disconnect so the Disconnected
+    handler does not schedule a rejoin mid-outbound. */
+ ftInRing(false);var inc=$('ftIncoming');if(inc)inc.classList.remove('on');
+ var room=_ftInRoom;_ftInRoom=null;_ftInState='off';_ftInRemoteId=null;
+ if(_ftInSilent){try{_ftInSilent.stop()}catch(e){}_ftInSilent=null}
+ if(room){try{await Promise.race([room.disconnect(),ftSleep(600)])}catch(e){}}
+ ftInStatus('🍏 Outbound FaceTime — inbound waiting paused, resumes after')}
 async function ftJoinInbound(){
  var c=ftCfg();
  if(_ftInRoom||_ftInState==='ringing'||_ftInState==='incall')return;
@@ -2482,7 +2546,7 @@ setTimeout(ftJoinInbound,2500);
 /* ?test364=1 self-test: mock bridge, no real call/keys */
 if(location.search.includes('test364')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.4 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.4'));
+ ok('v3.6.5 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.5'));
  ok('inbound note Kingston number',document.body.innerHTML.includes('628-224-4223'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');
  window.__ftTestMode=true;var calls=[],origFetch=window.fetch;
@@ -2498,5 +2562,27 @@ if(location.search.includes('test364')){(async function(){var out=[];var ok=func
  ok('decline hides + suppresses',_ftInState==='off'&&!$('ftIncoming').classList.contains('on'));
  window.fetch=origFetch;window.__ftTestMode=false;
  var d=document.createElement('div');d.id='test364out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
+/* ?test365=1 self-test: camera failure -> audio+avatar fallback, inbound release */
+if(location.search.includes('test365')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
+ await new Promise(function(r){setTimeout(r,600)});
+ ok('v3.6.5 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.5'));
+ window.__ftTestMode=true;
+ var disconnected=false;
+ _ftInRoom={disconnect:async function(){disconnected=true}};_ftInState='waiting';
+ _ftInSilent={stop:function(){window.__ftSilentStopped=true}};
+ await ftReleaseForOutbound();
+ ok('inbound wait disconnected for outbound',disconnected&&_ftInRoom===null&&_ftInState==='off');
+ ok('silent track stopped',!!window.__ftSilentStopped&&_ftInSilent===null);
+ var tries=0;
+ var fakeAudio={kind:'audio',stop:function(){}};
+ Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async function(c){
+  tries++;if(c.video)throw new Error('Could not start video source');
+  return{getTracks:function(){return[fakeAudio]},getVideoTracks:function(){return[]},getAudioTracks:function(){return[fakeAudio]}}}}});
+ var stream=await ftGetLocal(true);
+ ok('camera failure falls back, call not killed',!!stream&&tries===3);
+ ok('fallback has audio track',stream.getAudioTracks().length===1||(stream.__ftPlainTracks||[]).length===1);
+ ok('fallback adds avatar video',stream.getVideoTracks().length===1&&window.__ftCameraFallback===true);
+ window.__ftTestMode=false;
+ var d=document.createElement('div');d.id='test365out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 </body></html>
