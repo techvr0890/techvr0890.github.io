@@ -189,7 +189,7 @@ nav button.on{color:#248a3d}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.6.8 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.6.9 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -263,7 +263,7 @@ nav button.on{color:#248a3d}
   <div class="card">
    <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
    <div class="field"><label>Spotify Client ID (optional, yours — no secret)</label><input id="spotifyClientId" placeholder="Paste Client ID" onchange="saveSpotifyClient()"></div>
-   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.6.8 — Numpad 🌍 + iMessage 💬 + Unlimited ♾️</div>
+   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.6.9 — Numpad 🌍 + iMessage 💬 + Unlimited ♾️</div>
    <div class="field"><label>🍏 FaceTime Bridge server URL (your Worker, HTTPS)</label><input id="ftBridgeUrl" placeholder="https://techface-facetime-bridge.YOURNAME.workers.dev" onchange="saveFtBridge()" autocomplete="off"></div>
    <div class="field"><label>FaceTime app key (from your bridge setup — this phone only)</label><input id="ftAppKey" type="password" placeholder="Paste FaceTime app key" onchange="saveFtBridge()" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
    <div class="field"><label>FaceTime bridge mode</label><select id="ftBridgeMode" onchange="saveFtBridge()" style="width:100%;padding:12px;border-radius:12px;font-size:16px"><option value="chert">Chert via bridge server — audio + video (recommended)</option><option value="chert-direct">Chert Direct — legacy diagnostics only (cannot dial BYOR)</option><option value="sendblue">Sendblue via bridge — audio only (purchased line)</option></select></div>
@@ -285,7 +285,7 @@ nav button.on{color:#248a3d}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.6.8 — not affiliated with Apple.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.6.9 — not affiliated with Apple.</p>
  </section>
 <style>
 nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:64px}
@@ -1055,7 +1055,7 @@ function enableOutOfAppAlerts(){enableNotifications();const topic=wakeTopic(myId
  ${nat?'':'<button class="act" onclick="window.open(\'https://ntfy.sh/'+topic+'\',\'_blank\')">Open My Alert Topic &amp; Subscribe</button>'}
  <button class="act" onclick="copyText('${topic}')">Copy Topic</button>
  <button class="act gray" onclick="closeSheet()">Done</button>
- <p class="note">Caller must use TechFace 📹 call. Wake sends instantly now (was 20s delay — fixed v3.6.8).</p>`)}
+ <p class="note">Caller must use TechFace 📹 call. Wake sends instantly now (was 20s delay — fixed v3.6.9).</p>`)}
 function smsFallback(){if(!outgoing)return;const name=outgoing.name,id=outgoing.id;
  let c=contacts.find(x=>(x.tfid||x.code)===id);let phone=c&&c.phone?String(c.phone).replace(/[^0-9+]/g,''):'';
  if(!phone){phone=prompt('Text '+name+' — type their phone number (saved only on this phone):','')||'';phone=phone.replace(/[^0-9+]/g,'');
@@ -2232,7 +2232,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 </script>
 <!--/TF350-->
 
-<!-- TechFace v3.6.8 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
+<!-- TechFace v3.6.9 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
 <style>
 #ftCall{position:fixed;inset:0;background:#000;z-index:120;display:none}
 #ftCall.on{display:block}
@@ -2240,7 +2240,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 #ftLocal{position:absolute;right:14px;top:64px;width:104px;height:150px;object-fit:cover;border-radius:16px;border:2px solid #fff3;background:#222}
 #ftTop{position:absolute;top:0;left:0;right:0;padding:18px;color:#fff;text-shadow:0 1px 8px #000;z-index:2}
 #ftEnd{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:#ff3b30;color:#fff;font-size:30px;border:none;z-index:2}
-/* v3.6.8 iPhone-style in-call controls (bridge/inbound; Apple link page has Apple's own) */
+/* v3.6.9 iPhone-style in-call controls (bridge/inbound; Apple link page has Apple's own) */
 #ftLocal{z-index:3;cursor:pointer}
 #ftCall.swapped #ftLocal{inset:0;width:100%;height:100%;border-radius:0;border:none}
 #ftCall.swapped #ftRemote,#ftCall.swapped #ftRemoteEl{inset:auto!important;right:14px!important;top:64px!important;width:104px!important;height:150px!important;border-radius:16px;border:2px solid #fff3;z-index:4;cursor:pointer}
@@ -2283,7 +2283,7 @@ function saveFtBridge(){var u=$('ftBridgeUrl').value.trim().replace(/\/+$/,''),m
  ftRenderStatus();toast('FaceTime settings saved on this phone')}
 function clearFtChertKey(){LS.set('ftChertKey','');var k=$('ftChertKey');if(k)k.value='';ftRenderStatus();toast('Chert key removed from this phone')}
 function ftRenderStatus(){var c=ftCfg(),el=$('ftBridgeStatus');if(!el)return;
- el.textContent='v3.6.8 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
+ el.textContent='v3.6.9 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
  var u=$('ftBridgeUrl'),m=$('ftBridgeMode'),k=$('ftChertKey'),f=$('ftChertFrom'),a=$('ftChertAssistant'),ak=$('ftAppKey');
  if(u&&document.activeElement!==u)u.value=c.url;if(m)m.value=c.mode;
  if(ak&&document.activeElement!==ak)ak.value=c.appKey;if(k&&document.activeElement!==k)k.value=c.key;if(f&&document.activeElement!==f)f.value=c.from;if(a&&document.activeElement!==a)a.value=c.assistant}
@@ -2296,7 +2296,7 @@ function ftSetupSheet(){sheet(`<h2>🍏 Call iPhone FaceTime — setup</h2>
  <p class="ft-note">Until that is done, the button below still lets you save their number/email on this phone only, and TechFace-to-TechFace calls keep working free.</p>
  <button class="act gray" onclick="closeSheet()">Got it</button>`)}
 function openFaceTimeForContact(i){var c=contacts[i];if(!c)return;_ftTarget={name:c.name,phone:c.phone||'',tfid:c.tfid||''};openFaceTimeBridge()}
-/* v3.6.8 Unlimited FaceTime Link: Kingston (iPhone) creates an Apple
+/* v3.6.9 Unlimited FaceTime Link: Kingston (iPhone) creates an Apple
    FaceTime link and sends it to Arya; Arya joins free in Chrome, no
    Chert minutes. Arya/Android CANNOT create the link or ring Kingston
    this way — Kingston must create it, join, and admit Arya each call.
@@ -2389,7 +2389,7 @@ async function ftBridgePost(c,path,body){
  return data}
 function ftSleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function ftStopStreamTracks(s){try{if(s&&s.getTracks)s.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}}
-/* v3.6.8: inbound wait room / self-preview can hold camera+mic and make
+/* v3.6.9: inbound wait room / self-preview can hold camera+mic and make
    outbound getUserMedia fail ("Could not start video source"). Fully release
    everything first, brief settle, then acquire with a fallback ladder. */
 async function ftReleaseForOutbound(){
@@ -2435,7 +2435,7 @@ async function startFaceTimeBridge(){if(_ftBusy)return;var to=($('ftTo')||{}).va
   $('ftStatus').textContent='FaceTime ringing on their iPhone… tap ✕ to end';
   _ftBusy=false;
  }catch(e){var em=String(e&&e.message||e);
-  em+=' [diag v3.6.8 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
+  em+=' [diag v3.6.9 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
   try{endFaceTimeBridge(true)}catch(_e){}
   ftFail(em)}}
 async function ftGetLocal(video){
@@ -2464,7 +2464,7 @@ async function ftGetLocal(video){
  var lv=$('ftLocal');if(lv){lv.srcObject=stream;lv.play().catch(function(){})}
  return stream}
 
-/* v3.6.8 iPhone-style controls for bridge (Chert/LiveKit) + inbound calls.
+/* v3.6.9 iPhone-style controls for bridge (Chert/LiveKit) + inbound calls.
    Apple FaceTime LINK mode opens Apple's own web page in Chrome — TechFace
    cannot overlay controls inside Apple's page; Apple's controls are used there. */
 var _ftMuted=false,_ftFacing='user',_ftSpeaker=true,_ftFxIdx=0,_ftScreenTrack=null,_ftCamTrack=null,_ftTimerInt=null,_ftCallStarted=0;
@@ -2603,7 +2603,7 @@ document.addEventListener('DOMContentLoaded',ftRenderStatus);setTimeout(ftRender
 /* ?test363=1 self-test: mock bridge+LiveKit, no real call/keys */
 if(location.search.includes('test363')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
+ ok('v3.6.9 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.9'));
  ok('app key field',!!$('ftAppKey'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');ftRenderStatus();
  ok('bridge mode status',ftCfg().mode==='chert'&&$('ftBridgeStatus').textContent.includes('bridge server'));
@@ -2629,7 +2629,7 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
  var d=document.createElement('div');d.id='test363out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 
-<!-- TechFace v3.6.8 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
+<!-- TechFace v3.6.9 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
 <style>
 #ftIncoming{position:fixed;inset:0;background:linear-gradient(180deg,#123524,#000);z-index:130;display:none;text-align:center;color:#fff;padding-top:16vh}
 #ftIncoming.on{display:block}
@@ -2644,7 +2644,7 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
 <div class="ftInBtns"><button id="ftInDecline" onclick="ftDeclineInbound()" aria-label="Decline">✕</button>
 <button id="ftInAccept" onclick="ftAnswerInbound()" aria-label="Answer">📹</button></div></div>
 <script>
-/* v3.6.8 inbound: wait in fixed LiveKit room publishing a SILENT audio track
+/* v3.6.9 inbound: wait in fixed LiveKit room publishing a SILENT audio track
    (Chert audio-ready gate needs one unmuted audio publisher; mic/cam stay OFF
    until Arya taps green camera). Bridge participant = Kingston ringing. */
 var _ftInRoom=null,_ftInState='off',_ftInSilent=null,_ftInRingTimer=null,_ftInSuppress={},_ftInJoinedAt=0,_ftInRemoteId=null;
@@ -2686,7 +2686,7 @@ function ftDeclineInbound(missed){
  ftInStatus(missed?'Missed FaceTime 🍏 — waiting again…':'Declined — waiting for next FaceTime 🍏');
  setTimeout(ftJoinInbound,4000);}
 async function ftStopInboundForOutbound(){
- /* v3.6.8: fully leave wait room + stop silent track so outbound can
+ /* v3.6.9: fully leave wait room + stop silent track so outbound can
     grab camera/mic. Null refs BEFORE disconnect so the Disconnected
     handler does not schedule a rejoin mid-outbound. */
  ftInRing(false);var inc=$('ftIncoming');if(inc)inc.classList.remove('on');
@@ -2742,7 +2742,7 @@ setTimeout(ftJoinInbound,2500);
 /* ?test364=1 self-test: mock bridge, no real call/keys */
 if(location.search.includes('test364')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
+ ok('v3.6.9 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.9'));
  ok('inbound note Kingston number',document.body.innerHTML.includes('628-224-4223'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');
  window.__ftTestMode=true;var calls=[],origFetch=window.fetch;
@@ -2761,7 +2761,7 @@ if(location.search.includes('test364')){(async function(){var out=[];var ok=func
 /* ?test365=1 self-test: camera failure -> audio+avatar fallback, inbound release */
 if(location.search.includes('test365')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
+ ok('v3.6.9 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.9'));
  window.__ftTestMode=true;
  var disconnected=false;
  _ftInRoom={disconnect:async function(){disconnected=true}};_ftInState='waiting';
@@ -2784,7 +2784,7 @@ if(location.search.includes('test365')){(async function(){var out=[];var ok=func
 /* ?test366=1 self-test: unlimited link validation/save/join, no real call */
 if(location.search.includes('test366')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
+ ok('v3.6.9 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.9'));
  ok('unlimited in marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('Unlimited'));
  window.__ftTestMode=true;
  var good='https://facetime.apple.com/join#v=1&p=test&k=test';
@@ -2853,7 +2853,7 @@ if(location.search.includes('test366ctl')){(async function(){var out=[];var ok=f
  var d=document.createElement('div');d.id='test366ctlout';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 
-<!-- TechFace v3.6.8: international numpad + iMessage + bottom-controls fix -->
+<!-- TechFace v3.6.9: international numpad + iMessage + bottom-controls fix -->
 <style>
 /* BOTTOM PILL FIX (Arya: buttons don't work calling Kingston):
    videos must never eat taps; pill is FIXED, topmost, big touch targets,
@@ -2886,7 +2886,7 @@ if(location.search.includes('test366ctl')){(async function(){var out=[];var ok=f
 .imMeta{font-size:11px;opacity:.75;text-align:right}
 </style>
 <script>
-/* ---- v3.6.8 controls: bind touchend+click, fire ONCE per tap ---- */
+/* ---- v3.6.9 controls: bind touchend+click, fire ONCE per tap ---- */
 function ftBindControls(){
  document.querySelectorAll('#ftControls button').forEach(function(b){
   if(b.__ftBound)return;b.__ftBound=true;
@@ -2928,7 +2928,7 @@ ftStopCallUI=function(){_ftStopUI367();var c=$('ftCall');if(c)c.classList.add('w
 setInterval(function(){var c=$('ftCall');
  if(c&&c.classList.contains('on')&&c.classList.contains('waiting')&&$('ftRemoteEl'))ftRemoteJoined()},400);
 
-/* ---- v3.6.8 international numpad ---- */
+/* ---- v3.6.9 international numpad ---- */
 var DIAL_KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
 function dialRender(){
  var pad=$('dialPad');
@@ -2989,7 +2989,7 @@ function openKeypad(){go('keypad');dialRender();
  var i=$('dialInput');if(i)setTimeout(function(){try{i.focus()}catch(e){}},250)}
 document.addEventListener('DOMContentLoaded',dialRender);setTimeout(dialRender,400);
 
-/* ---- v3.6.8 iMessage (Chert shared line via Worker) ---- */
+/* ---- v3.6.9 iMessage (Chert shared line via Worker) ---- */
 var _imTo='',_imName='',_imPoll=null,_imSeen={},_imLocal=[],_imPending=null;
 function openIMessageForContact(i){var c=contacts[i];if(!c)return;
  var saved=LS.get('ftTargets',{})[c.name]||'';
@@ -3059,7 +3059,7 @@ async function imSend(){
 /* ?test367=1 self-test: numpad + iMessage payloads + bottom controls */
 if(location.search.includes('test367')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,700)});
- ok('v3.6.8 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.8'));
+ ok('v3.6.9 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.6.9'));
  window.__ftTestMode=true;
  /* numpad */
  go('keypad');dialRender();
@@ -3122,5 +3122,130 @@ if(location.search.includes('test367')){(async function(){var out=[];var ok=func
 if(location.search.includes('shotkey')){setTimeout(function(){openKeypad();dialSet('+98')},600)}
 if(location.search.includes('shotcall')){setTimeout(function(){
  ftStartCallUI('Kingston');$('ftStatus').textContent='Ringing their FaceTime…'},600)}
+</script>
+
+<!-- TechFace v3.6.9 Quest mode: full app, big laser UI, Quest camera + native screen share -->
+<style>
+body.quest{font-size:19px}
+body.quest header h1{font-size:40px}
+body.quest nav button{min-width:96px;font-size:15px;padding:8px 4px}
+body.quest nav button .ic{font-size:34px}
+body.quest .row{padding:20px 16px;font-size:19px}
+body.quest .bigbtn{padding:22px;font-size:21px}
+body.quest .act,body.quest .tfbtn{padding:18px;font-size:19px}
+body.quest input,body.quest textarea,body.quest select{font-size:19px!important;padding:16px!important}
+body.quest #callBar button{width:72px;height:72px;font-size:30px}
+body.quest .ftCtl{min-width:84px;min-height:84px;font-size:16px}
+#questBar{display:none;margin:10px 14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#1c1c1e,#123524);color:#fff}
+body.quest #questBar{display:block}
+#questBar h2{margin:0 0 6px;font-size:28px}
+#questBar .qbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+#questBar button{flex:1;min-width:180px;padding:18px;border:0;border-radius:16px;font-size:19px;font-weight:800;background:#34c759;color:#fff}
+#questBar button.blue{background:#0a84ff}#questBar button.gray{background:#3a3a3c}
+#questStatus{opacity:.9;font-size:16px}
+</style>
+<script>
+(function(){
+var isQuest=/[?&]quest=1/.test(location.search)||/Oculus|Quest/i.test(navigator.userAgent||'');
+window.isQuestMode=function(){return isQuest};
+var questCanvas=null,questCtx=null,questTrack=null,questSharing=false,questStopping=false,questImg=new Image();
+function qStatus(t){var e=document.getElementById('questStatus');if(e)e.textContent=t;if(typeof toast==='function')toast(t)}
+window.questCamTest=async function(){
+ try{
+  var st=await navigator.mediaDevices.getUserMedia({audio:true,video:{width:{ideal:1280},height:{ideal:720}}});
+  var vt=st.getVideoTracks()[0];
+  if(typeof openSheet==='function')openSheet('<h2>🎥 Quest Camera</h2><video id="questCamVid" autoplay playsinline muted style="width:100%;border-radius:18px;background:#000"></video><p class="note">Camera + mic work on this Quest. In a call this is your face video. '+(vt?esc(vt.label||'camera'):'')+'</p><button class="act red" onclick="questCamStop()">Stop Camera Test</button>');
+  var v=document.getElementById('questCamVid');if(v){v.srcObject=st;v.play&&v.play().catch(function(){})}
+  window._questCamStream=st;qStatus('🎥 Quest camera + mic ON');return true;
+ }catch(e){
+  qStatus('🎥 Quest camera blocked/unavailable — voice + avatar still work. Allow Camera + Mic for TechFace Quest in Quest Settings → Apps.');
+  if(typeof openSheet==='function')openSheet('<h2>🎥 Quest Camera</h2><p class="note">Quest did not give TechFace a camera here. Real talk: Quest passthrough cameras are not a selfie camera for panel apps on every headset. Your mic/voice, screen share, messages, music, study, watch, games and FaceTime bridge still work; calls use voice + avatar if no camera.</p><p class="note">Try: Quest Settings → Apps → TechFace Quest → Permissions → Camera + Microphone Allow, then reopen.</p>');
+  return false;
+ }
+};
+window.questCamStop=function(){try{if(window._questCamStream)window._questCamStream.getTracks().forEach(function(t){t.stop()})}catch(e){}window._questCamStream=null;if(typeof closeSheet==='function')closeSheet()};
+window.__questFrame=function(b64,w,h){
+ if(!questCtx)return;
+ questImg.onload=function(){try{questCtx.drawImage(questImg,0,0,questCanvas.width,questCanvas.height)}catch(e){}};
+ questImg.src='data:image/jpeg;base64,'+b64;
+};
+window.__questShareStatus=function(t){qStatus(t)};
+window.__questShareStopped=function(){if(questSharing&&!questStopping)questShareStop(true)};
+async function questShareStop(nativeStopped){
+ questStopping=true;
+ try{if(!nativeStopped&&window.AndroidQuest&&AndroidQuest.stopScreenShare)AndroidQuest.stopScreenShare()}catch(e){}
+ var wasFt=(typeof _ftScreenTrack!=='undefined'&&_ftScreenTrack===questTrack);
+ if(wasFt&&typeof ftShareScreen==='function'){await window.__origFtShareScreen()}
+ else if(typeof pc!=='undefined'&&pc&&typeof localStream!=='undefined'&&localStream){
+  var vt=localStream.getVideoTracks()[0];
+  var snd=pc.getSenders().find(function(x){return x.track&&x.track.kind==='video'});
+  if(snd&&vt)await snd.replaceTrack(vt);
+  var lv=document.getElementById('localVid');if(lv)lv.srcObject=localStream;
+ }
+ try{if(questTrack)questTrack.stop()}catch(e){}
+ questTrack=null;questSharing=false;questStopping=false;
+ qStatus('🖥️ Quest screen share stopped');return false;
+}
+window.questShareToggle=async function(){
+ if(questSharing)return questShareStop(false);
+ if(!window.AndroidQuest||!AndroidQuest.startScreenShare){
+  if(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia){
+   qStatus('🖥️ Opening browser screen share…');
+   if(document.getElementById('ftCall')&&document.getElementById('ftCall').classList.contains('on'))return window.__origFtShareScreen();
+   return window.__origShareScreen();
+  }
+  qStatus('🖥️ Screen share needs the TechFace Quest APK (native capture) — browser panel cannot capture Quest screen.');
+  return false;
+ }
+ questCanvas=document.createElement('canvas');questCanvas.width=1280;questCanvas.height=720;
+ questCtx=questCanvas.getContext('2d');questCtx.fillStyle='#111';questCtx.fillRect(0,0,1280,720);
+ questCtx.fillStyle='#fff';questCtx.font='bold 54px sans-serif';questCtx.fillText('🥽 TechFace Quest screen…',60,360);
+ var stream=questCanvas.captureStream(10);questTrack=stream.getVideoTracks()[0];questSharing=true;
+ AndroidQuest.startScreenShare();
+ var ftOn=document.getElementById('ftCall')&&document.getElementById('ftCall').classList.contains('on');
+ if(ftOn&&typeof ftRepublishVideo==='function'){
+  if(typeof _ftLocalStream!=='undefined'&&_ftLocalStream)_ftCamTrack=_ftLocalStream.getVideoTracks()[0]||_ftCamTrack;
+  _ftScreenTrack=questTrack;await ftRepublishVideo(questTrack,'🖥️ Sharing Quest screen');if(typeof ftSyncCtl==='function')ftSyncCtl();
+ }else if(typeof pc!=='undefined'&&pc){
+  var snd=pc.getSenders().find(function(x){return x.track&&x.track.kind==='video'});
+  if(snd)await snd.replaceTrack(questTrack);else{pc.addTrack(questTrack,stream);if(typeof renegotiate==='function')await renegotiate()}
+  var lv=document.getElementById('localVid');if(lv){lv.srcObject=stream;lv.style.display='block'}
+ }else{
+  if(typeof openSheet==='function')openSheet('<h2>🖥️ Quest Screen Share</h2><video id="questShareVid" autoplay playsinline muted style="width:100%;border-radius:18px;background:#000"></video><p class="note">This is your Quest screen preview. Join/start a TechFace or FaceTime call, tap 🖥️ Share there, and the other person sees this screen. Tap Stop when done.</p><button class="act red" onclick="questShareToggle()">Stop Sharing</button>');
+  var v=document.getElementById('questShareVid');if(v){v.srcObject=stream;v.play&&v.play().catch(function(){})}
+ }
+ qStatus('🖥️ Sharing Quest screen — tap Share again to stop');return true;
+};
+function initQuest(){
+ if(!isQuest)return;
+ document.body.classList.add('quest');
+ var bar=document.createElement('div');bar.id='questBar';
+ bar.innerHTML='<h2>🥽 TechFace Quest</h2><div id="questStatus">Full TechFace on Quest — every tab below. Your ID: <b>'+(typeof myId!=='undefined'?myId:'TECHVR0890')+'</b> • Point controller laser + trigger to tap.</div><div class="qbtns"><button onclick="questCamTest()">🎥 Quest Camera</button><button class="blue" onclick="questShareToggle()">🖥️ Share Quest Screen</button><button class="gray" onclick="go(\'keypad\')">⌨️ Keypad</button></div>';
+ var header=document.querySelector('header');
+ if(header&&header.parentNode)header.parentNode.insertBefore(bar,header.nextSibling);else document.body.insertBefore(bar,document.body.firstChild);
+ if(typeof shareScreen==='function'&&!window.__origShareScreen){window.__origShareScreen=shareScreen;
+  window.shareScreen=async function(){if(isQuest&&window.AndroidQuest)return questShareToggle();return window.__origShareScreen()};}
+ if(typeof ftShareScreen==='function'&&!window.__origFtShareScreen){window.__origFtShareScreen=ftShareScreen;
+  window.ftShareScreen=async function(){if(isQuest&&window.AndroidQuest&&!questStopping)return questShareToggle();return window.__origFtShareScreen()};}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initQuest);else initQuest();
+if(location.search.includes('test369')){setTimeout(async function(){
+ var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
+ ok('quest mode on',isQuest&&document.body.classList.contains('quest'));
+ ok('quest bar',!!document.getElementById('questBar'));
+ ok('full tabs',document.querySelectorAll('nav button[data-v]').length>=11);
+ ok('big nav',parseInt(getComputedStyle(document.querySelector('nav button')).minWidth)>=90);
+ var started=false,stopped=false;
+ window.AndroidQuest={startScreenShare:function(){started=true;window.__questShareStatus('sharing')},stopScreenShare:function(){stopped=true}};
+ var sh=await questShareToggle();ok('quest share starts native',sh===true&&started&&questSharing);
+ window.__questFrame('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',1,1);
+ await new Promise(function(r){setTimeout(r,200)});ok('frame draws canvas',!!questCanvas);
+ var un=await questShareToggle();ok('quest share stops',un===false&&stopped&&!questSharing);
+ var orig=navigator.mediaDevices.getUserMedia;
+ Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async function(){return{getVideoTracks:function(){return[{label:'Quest Cam',stop:function(){}}]},getTracks:function(){return[{stop:function(){}}]}}}}});
+ ok('quest camera test',await questCamTest()===true);questCamStop();
+ var d=document.createElement('div');d.id='test369out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'));
+},800)}
+})();
 </script>
 </body></html>
