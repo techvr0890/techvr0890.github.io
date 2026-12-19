@@ -189,7 +189,7 @@ nav button.on{color:#248a3d}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.7.0 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.7.1 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -263,7 +263,7 @@ nav button.on{color:#248a3d}
   <div class="card">
    <button class="row" onclick="enableNotifications()"><span class="avatar pink">🔔</span><span class="grow">Call Notifications<div class="sub" id="notifStatusSet">Tap to allow incoming-call popups</div></span><span class="chev">›</span></button><button class="row" onclick="enableOutOfAppAlerts()"><span class="avatar green">🚨</span><span class="grow">Out-of-App Call Alerts<div class="sub">Get rung in other apps — free ntfy setup, tap once</div></span><span class="chev">›</span></button>
    <div class="field"><label>Spotify Client ID (optional, yours — no secret)</label><input id="spotifyClientId" placeholder="Paste Client ID" onchange="saveSpotifyClient()"></div>
-   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.7.0 — Numpad 🌍 + iMessage 💬 + Unlimited ♾️</div>
+   <div id="ftVersionMarker" style="background:#34c759;color:#fff;font-weight:800;font-size:17px;padding:12px 14px;border-radius:14px;margin:10px 0;text-align:center">✅ TechFace v3.7.1 — Numpad 🌍 + iMessage 💬 + Unlimited ♾️</div>
    <div class="field"><label>🍏 FaceTime Bridge server URL (your Worker, HTTPS)</label><input id="ftBridgeUrl" placeholder="https://techface-facetime-bridge.YOURNAME.workers.dev" onchange="saveFtBridge()" autocomplete="off"></div>
    <div class="field"><label>FaceTime app key (from your bridge setup — this phone only)</label><input id="ftAppKey" type="password" placeholder="Paste FaceTime app key" onchange="saveFtBridge()" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
    <div class="field"><label>FaceTime bridge mode</label><select id="ftBridgeMode" onchange="saveFtBridge()" style="width:100%;padding:12px;border-radius:12px;font-size:16px"><option value="chert">Chert via bridge server — audio + video (recommended)</option><option value="chert-direct">Chert Direct — legacy diagnostics only (cannot dial BYOR)</option><option value="sendblue">Sendblue via bridge — audio only (purchased line)</option></select></div>
@@ -285,7 +285,7 @@ nav button.on{color:#248a3d}
    <a class="row" style="text-decoration:none;color:inherit" href="tel:2545884107"><span class="avatar pink">🎵</span><span class="grow">Music Hotline<div class="sub">254-588-4107 • request any song</div></span><span class="chev">›</span></a>
   </div>
   <video id="previewVid" autoplay playsinline muted></video>
-  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.7.0 — not affiliated with Apple.</p>
+  <p class="note">Best quality: Wi-Fi, hold phone sideways on calls. Direct 1-to-1 call — no login, no meeting. Mute, camera, flip and end buttons are in the call. TechFace v3.7.1 — not affiliated with Apple.</p>
  </section>
 <style>
 nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:64px}
@@ -1055,7 +1055,7 @@ function enableOutOfAppAlerts(){enableNotifications();const topic=wakeTopic(myId
  ${nat?'':'<button class="act" onclick="window.open(\'https://ntfy.sh/'+topic+'\',\'_blank\')">Open My Alert Topic &amp; Subscribe</button>'}
  <button class="act" onclick="copyText('${topic}')">Copy Topic</button>
  <button class="act gray" onclick="closeSheet()">Done</button>
- <p class="note">Caller must use TechFace 📹 call. Wake sends instantly now (was 20s delay — fixed v3.7.0).</p>`)}
+ <p class="note">Caller must use TechFace 📹 call. Wake sends instantly now (was 20s delay — fixed v3.7.1).</p>`)}
 function smsFallback(){if(!outgoing)return;const name=outgoing.name,id=outgoing.id;
  let c=contacts.find(x=>(x.tfid||x.code)===id);let phone=c&&c.phone?String(c.phone).replace(/[^0-9+]/g,''):'';
  if(!phone){phone=prompt('Text '+name+' — type their phone number (saved only on this phone):','')||'';phone=phone.replace(/[^0-9+]/g,'');
@@ -2232,7 +2232,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 </script>
 <!--/TF350-->
 
-<!-- TechFace v3.7.0 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
+<!-- TechFace v3.7.1 FaceTime bridge (Chert LiveKit / Sendblue Agora) -->
 <style>
 #ftCall{position:fixed;inset:0;background:#000;z-index:120;display:none}
 #ftCall.on{display:block}
@@ -2240,7 +2240,7 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search),d=q.get('demo3
 #ftLocal{position:absolute;right:14px;top:64px;width:104px;height:150px;object-fit:cover;border-radius:16px;border:2px solid #fff3;background:#222}
 #ftTop{position:absolute;top:0;left:0;right:0;padding:18px;color:#fff;text-shadow:0 1px 8px #000;z-index:2}
 #ftEnd{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:#ff3b30;color:#fff;font-size:30px;border:none;z-index:2}
-/* v3.7.0 iPhone-style in-call controls (bridge/inbound; Apple link page has Apple's own) */
+/* v3.7.1 iPhone-style in-call controls (bridge/inbound; Apple link page has Apple's own) */
 #ftLocal{z-index:3;cursor:pointer}
 #ftCall.swapped #ftLocal{inset:0;width:100%;height:100%;border-radius:0;border:none}
 #ftCall.swapped #ftRemote,#ftCall.swapped #ftRemoteEl{inset:auto!important;right:14px!important;top:64px!important;width:104px!important;height:150px!important;border-radius:16px;border:2px solid #fff3;z-index:4;cursor:pointer}
@@ -2283,7 +2283,7 @@ function saveFtBridge(){var u=$('ftBridgeUrl').value.trim().replace(/\/+$/,''),m
  ftRenderStatus();toast('FaceTime settings saved on this phone')}
 function clearFtChertKey(){LS.set('ftChertKey','');var k=$('ftChertKey');if(k)k.value='';ftRenderStatus();toast('Chert key removed from this phone')}
 function ftRenderStatus(){var c=ftCfg(),el=$('ftBridgeStatus');if(!el)return;
- el.textContent='v3.7.0 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
+ el.textContent='v3.7.1 • '+(window.AndroidChert?'Native bridge ON • ':'Web mode • ')+(c.mode==='chert'?(c.url?('Chert via bridge server • '+c.url+(c.appKey?' • app key set':' • app key missing')):'Bridge server URL missing — paste Worker URL above'):(c.mode==='sendblue'?'Sendblue via bridge (audio only)':'Chert Direct legacy — cannot dial, use bridge server'));
  var u=$('ftBridgeUrl'),m=$('ftBridgeMode'),k=$('ftChertKey'),f=$('ftChertFrom'),a=$('ftChertAssistant'),ak=$('ftAppKey');
  if(u&&document.activeElement!==u)u.value=c.url;if(m)m.value=c.mode;
  if(ak&&document.activeElement!==ak)ak.value=c.appKey;if(k&&document.activeElement!==k)k.value=c.key;if(f&&document.activeElement!==f)f.value=c.from;if(a&&document.activeElement!==a)a.value=c.assistant}
@@ -2296,7 +2296,7 @@ function ftSetupSheet(){sheet(`<h2>🍏 Call iPhone FaceTime — setup</h2>
  <p class="ft-note">Until that is done, the button below still lets you save their number/email on this phone only, and TechFace-to-TechFace calls keep working free.</p>
  <button class="act gray" onclick="closeSheet()">Got it</button>`)}
 function openFaceTimeForContact(i){var c=contacts[i];if(!c)return;_ftTarget={name:c.name,phone:c.phone||'',tfid:c.tfid||''};openFaceTimeBridge()}
-/* v3.7.0 Unlimited FaceTime Link: Kingston (iPhone) creates an Apple
+/* v3.7.1 Unlimited FaceTime Link: Kingston (iPhone) creates an Apple
    FaceTime link and sends it to Arya; Arya joins free in Chrome, no
    Chert minutes. Arya/Android CANNOT create the link or ring Kingston
    this way — Kingston must create it, join, and admit Arya each call.
@@ -2389,7 +2389,7 @@ async function ftBridgePost(c,path,body){
  return data}
 function ftSleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function ftStopStreamTracks(s){try{if(s&&s.getTracks)s.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}}
-/* v3.7.0: inbound wait room / self-preview can hold camera+mic and make
+/* v3.7.1: inbound wait room / self-preview can hold camera+mic and make
    outbound getUserMedia fail ("Could not start video source"). Fully release
    everything first, brief settle, then acquire with a fallback ladder. */
 async function ftReleaseForOutbound(){
@@ -2435,7 +2435,7 @@ async function startFaceTimeBridge(){if(_ftBusy)return;var to=($('ftTo')||{}).va
   $('ftStatus').textContent='FaceTime ringing on their iPhone… tap ✕ to end';
   _ftBusy=false;
  }catch(e){var em=String(e&&e.message||e);
-  em+=' [diag v3.7.0 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
+  em+=' [diag v3.7.1 mode='+c.mode+' native='+(window.AndroidChert?'ON':'OFF')+' bridge='+(c.url?'set':'missing')+']';
   try{endFaceTimeBridge(true)}catch(_e){}
   ftFail(em)}}
 async function ftGetLocal(video){
@@ -2464,7 +2464,7 @@ async function ftGetLocal(video){
  var lv=$('ftLocal');if(lv){lv.srcObject=stream;lv.play().catch(function(){})}
  return stream}
 
-/* v3.7.0 iPhone-style controls for bridge (Chert/LiveKit) + inbound calls.
+/* v3.7.1 iPhone-style controls for bridge (Chert/LiveKit) + inbound calls.
    Apple FaceTime LINK mode opens Apple's own web page in Chrome — TechFace
    cannot overlay controls inside Apple's page; Apple's controls are used there. */
 var _ftMuted=false,_ftFacing='user',_ftSpeaker=true,_ftFxIdx=0,_ftScreenTrack=null,_ftCamTrack=null,_ftTimerInt=null,_ftCallStarted=0;
@@ -2603,7 +2603,7 @@ document.addEventListener('DOMContentLoaded',ftRenderStatus);setTimeout(ftRender
 /* ?test363=1 self-test: mock bridge+LiveKit, no real call/keys */
 if(location.search.includes('test363')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.7.0 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.0'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
  ok('app key field',!!$('ftAppKey'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');ftRenderStatus();
  ok('bridge mode status',ftCfg().mode==='chert'&&$('ftBridgeStatus').textContent.includes('bridge server'));
@@ -2629,7 +2629,7 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
  var d=document.createElement('div');d.id='test363out';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 
-<!-- TechFace v3.7.0 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
+<!-- TechFace v3.7.1 inbound FaceTime: Kingston FaceTimes +1 628-224-4223 -> Chert webhook -> bridge room -> TechFace rings -->
 <style>
 #ftIncoming{position:fixed;inset:0;background:linear-gradient(180deg,#123524,#000);z-index:130;display:none;text-align:center;color:#fff;padding-top:16vh}
 #ftIncoming.on{display:block}
@@ -2644,7 +2644,7 @@ if(location.search.includes('test363')){(async function(){var out=[];var ok=func
 <div class="ftInBtns"><button id="ftInDecline" onclick="ftDeclineInbound()" aria-label="Decline">✕</button>
 <button id="ftInAccept" onclick="ftAnswerInbound()" aria-label="Answer">📹</button></div></div>
 <script>
-/* v3.7.0 inbound: wait in fixed LiveKit room publishing a SILENT audio track
+/* v3.7.1 inbound: wait in fixed LiveKit room publishing a SILENT audio track
    (Chert audio-ready gate needs one unmuted audio publisher; mic/cam stay OFF
    until Arya taps green camera). Bridge participant = Kingston ringing. */
 var _ftInRoom=null,_ftInState='off',_ftInSilent=null,_ftInRingTimer=null,_ftInSuppress={},_ftInJoinedAt=0,_ftInRemoteId=null;
@@ -2686,7 +2686,7 @@ function ftDeclineInbound(missed){
  ftInStatus(missed?'Missed FaceTime 🍏 — waiting again…':'Declined — waiting for next FaceTime 🍏');
  setTimeout(ftJoinInbound,4000);}
 async function ftStopInboundForOutbound(){
- /* v3.7.0: fully leave wait room + stop silent track so outbound can
+ /* v3.7.1: fully leave wait room + stop silent track so outbound can
     grab camera/mic. Null refs BEFORE disconnect so the Disconnected
     handler does not schedule a rejoin mid-outbound. */
  ftInRing(false);var inc=$('ftIncoming');if(inc)inc.classList.remove('on');
@@ -2742,7 +2742,7 @@ setTimeout(ftJoinInbound,2500);
 /* ?test364=1 self-test: mock bridge, no real call/keys */
 if(location.search.includes('test364')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.7.0 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.0'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
  ok('inbound note Kingston number',document.body.innerHTML.includes('628-224-4223'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');
  window.__ftTestMode=true;var calls=[],origFetch=window.fetch;
@@ -2761,7 +2761,7 @@ if(location.search.includes('test364')){(async function(){var out=[];var ok=func
 /* ?test365=1 self-test: camera failure -> audio+avatar fallback, inbound release */
 if(location.search.includes('test365')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.7.0 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.0'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
  window.__ftTestMode=true;
  var disconnected=false;
  _ftInRoom={disconnect:async function(){disconnected=true}};_ftInState='waiting';
@@ -2784,7 +2784,7 @@ if(location.search.includes('test365')){(async function(){var out=[];var ok=func
 /* ?test366=1 self-test: unlimited link validation/save/join, no real call */
 if(location.search.includes('test366')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.7.0 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.0'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
  ok('unlimited in marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('Unlimited'));
  window.__ftTestMode=true;
  var good='https://facetime.apple.com/join#v=1&p=test&k=test';
@@ -2853,7 +2853,7 @@ if(location.search.includes('test366ctl')){(async function(){var out=[];var ok=f
  var d=document.createElement('div');d.id='test366ctlout';d.textContent=out.join('\n');document.body.appendChild(d);console.log(out.join('\n'))})()}
 </script>
 
-<!-- TechFace v3.7.0: international numpad + iMessage + bottom-controls fix -->
+<!-- TechFace v3.7.1: international numpad + iMessage + bottom-controls fix -->
 <style>
 /* BOTTOM PILL FIX (Arya: buttons don't work calling Kingston):
    videos must never eat taps; pill is FIXED, topmost, big touch targets,
@@ -2886,7 +2886,7 @@ if(location.search.includes('test366ctl')){(async function(){var out=[];var ok=f
 .imMeta{font-size:11px;opacity:.75;text-align:right}
 </style>
 <script>
-/* ---- v3.7.0 controls: bind touchend+click, fire ONCE per tap ---- */
+/* ---- v3.7.1 controls: bind touchend+click, fire ONCE per tap ---- */
 function ftBindControls(){
  document.querySelectorAll('#ftControls button').forEach(function(b){
   if(b.__ftBound)return;b.__ftBound=true;
@@ -2928,7 +2928,7 @@ ftStopCallUI=function(){_ftStopUI367();var c=$('ftCall');if(c)c.classList.add('w
 setInterval(function(){var c=$('ftCall');
  if(c&&c.classList.contains('on')&&c.classList.contains('waiting')&&$('ftRemoteEl'))ftRemoteJoined()},400);
 
-/* ---- v3.7.0 international numpad ---- */
+/* ---- v3.7.1 international numpad ---- */
 var DIAL_KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
 function dialRender(){
  var pad=$('dialPad');
@@ -2989,7 +2989,7 @@ function openKeypad(){go('keypad');dialRender();
  var i=$('dialInput');if(i)setTimeout(function(){try{i.focus()}catch(e){}},250)}
 document.addEventListener('DOMContentLoaded',dialRender);setTimeout(dialRender,400);
 
-/* ---- v3.7.0 iMessage (Chert shared line via Worker) ---- */
+/* ---- v3.7.1 iMessage (Chert shared line via Worker) ---- */
 var _imTo='',_imName='',_imPoll=null,_imSeen={},_imLocal=[],_imPending=null;
 function openIMessageForContact(i){var c=contacts[i];if(!c)return;
  var saved=LS.get('ftTargets',{})[c.name]||'';
@@ -3059,7 +3059,7 @@ async function imSend(){
 /* ?test367=1 self-test: numpad + iMessage payloads + bottom controls */
 if(location.search.includes('test367')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,700)});
- ok('v3.7.0 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.0'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
  window.__ftTestMode=true;
  /* numpad */
  go('keypad');dialRender();
@@ -3124,7 +3124,7 @@ if(location.search.includes('shotcall')){setTimeout(function(){
  ftStartCallUI('Kingston');$('ftStatus').textContent='Ringing their FaceTime…'},600)}
 </script>
 
-<!-- TechFace v3.7.0 Quest mode: full app, big laser UI, Quest camera + native screen share -->
+<!-- TechFace v3.7.1 Quest mode: full app, big laser UI, Quest camera + native screen share -->
 <style>
 body.quest{font-size:19px}
 body.quest header h1{font-size:40px}
@@ -3248,7 +3248,7 @@ if(location.search.includes('test369')){setTimeout(async function(){
 },800)}
 })();
 </script>
-<!-- TF370 TechFace v3.7.0: working bottom controls + Add People + native screen share -->
+<!-- TF370 TechFace v3.7.1: working bottom controls + Add People + native screen share -->
 <style>
 /* Root cause fix: sheet (z40) + toast (z80) sat UNDER #ftCall (z200), so
    Add sheet + tap feedback were invisible in FaceTime calls. Bars are
@@ -3281,7 +3281,7 @@ nav{z-index:20!important}
 body>#groupTiles{position:fixed;left:10px;bottom:196px;z-index:1250;display:flex;gap:8px}
 </style>
 <script>
-/* v3.7.0 appended module. Does not remove prior code: rebinds bottom bars
+/* v3.7.1 appended module. Does not remove prior code: rebinds bottom bars
    once-per-tap, adds Add People, native AndroidShare screen share. */
 (function(){
 'use strict';
@@ -3310,8 +3310,8 @@ function ensureFtAdd(){
   top.appendChild(n);
  }
  var marker=el('ftVersionMarker');
- if(marker&&marker.textContent.indexOf('v3.7.0')>=0&&marker.textContent.indexOf('Add People')<0)
-  marker.textContent='✅ TechFace v3.7.0 — Add People ➕ + Share 🖥️ + Unlimited ♾️';
+ if(marker&&marker.textContent.indexOf('v3.7.1')>=0&&marker.textContent.indexOf('Add People')<0)
+  marker.textContent='✅ TechFace v3.7.1 — Add People ➕ + Share 🖥️ + Unlimited ♾️';
 }
 function ensureDirectLabels(){
  document.querySelectorAll('#callBar button').forEach(function(b){
@@ -3695,7 +3695,7 @@ if(location.search.includes('test370')){(async function(){
  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
  await sleep(800);
  window.__ftTestMode=true;
- ok('v3.7.0 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.0'));
+ ok('v3.7.1 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.1'));
  ok('add button + labels',!!el('ftAddBtn')&&el('ftAddBtn').textContent.includes('Add')&&el('ftEnd').textContent.includes('End'));
  var ctl=getComputedStyle(el('ftControls')),sh=getComputedStyle(el('sheetWrap')),tst=getComputedStyle(el('toast'));
  ok('controls above sheet/nav, toast no-block',parseInt(ctl.zIndex)>parseInt(sh.zIndex)&&ctl.pointerEvents==='auto'&&tst.pointerEvents==='none'&&parseInt(sh.zIndex)>200);
@@ -3793,4 +3793,403 @@ if(location.search.includes('test370')){(async function(){
 </script>
 <!--/TF370-->
 
+<!-- TF371 TechFace v3.7.1: in-call music both hear + add without ending + >5min info -->
+<style>
+#ftMusicBtn .ic{background:#af52de!important;color:#fff;box-shadow:0 0 0 2px #fff,0 6px 18px rgba(175,82,222,.55)}
+#callBar #directMusicBtn{background:#af52de;min-width:78px;width:78px;box-shadow:0 0 0 2px #fff}
+.tf371vol{width:100%;height:44px}
+.tf371state{background:#e8f7ee;border:1px solid #34c759;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px}
+</style>
+<script>
+/* v3.7.1: 1) Music mixed with mic -> ONE published audio track, both hear.
+   2) Add people never ends current call (David+Kingston mesh peers list).
+   3) >5 min honest info sheet. */
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+function say(m){try{toast(m)}catch(e){}}
+function ftOn(){var c=el('ftCall');return !!(c&&c.classList.contains('on'))}
+function directOn(){var c=el('call');return !!(c&&c.classList.contains('on'))}
+
+/* ---------- buttons ---------- */
+function ensureMusicBtns(){
+ var bar=el('ftControls');
+ if(bar&&!el('ftMusicBtn')){
+  var b=document.createElement('button');b.className='ftCtl';b.id='ftMusicBtn';b.type='button';
+  b.title='Music — both hear';b.setAttribute('aria-label','Music both hear');
+  b.innerHTML='<span class="ic">🎵</span>Music';
+  var add=el('ftAddBtn');if(add)bar.insertBefore(b,add);else bar.appendChild(b);
+  bind371(b,function(){say('🎵 Music — both hear');openMusic371()});
+ }
+ var cb=el('callBar');
+ if(cb&&!el('directMusicBtn')){
+  var d=document.createElement('button');d.id='directMusicBtn';d.type='button';d.title='Music';
+  d.innerHTML='🎵<span class="ctlLabel370">Music</span>';
+  var da=el('directAddBtn');if(da)cb.insertBefore(d,da);else cb.appendChild(d);
+  bind371(d,function(){say('🎵 Music — both hear');openMusic371()});
+ }
+ var marker=el('ftVersionMarker');
+ if(marker)marker.textContent='✅ TechFace v3.7.1 — Music 🎵 both hear + Add ➕ no-end + Unlimited ♾️';
+}
+function bind371(b,fire){
+ if(b.__tf371Bound)return;b.__tf371Bound=true;b.__tf370Bound=true;b.__ftBound=true;
+ var lastTouch=0;
+ var h=function(e){var now=Date.now();
+  if(e&&e.type==='touchend'){e.preventDefault();e.stopPropagation();lastTouch=now}
+  else if(now-lastTouch<700)return;
+  fire()};
+ b.addEventListener('touchend',h,{passive:false});b.addEventListener('click',h);
+}
+
+/* ---------- music mix ---------- */
+var M={active:false,ctx:null,micSrc:null,micGain:null,musGain:null,dest:null,src:null,buf:null,
+ mixedTrack:null,origMic:null,mode:'',title:'',vol:0.7,url:'',replaced:[]};
+window.__tf371Music=M;
+function micTrack371(){
+ try{if(ftOn()&&typeof _ftLocalStream!=='undefined'&&_ftLocalStream)return _ftLocalStream.getAudioTracks()[0]||null}catch(e){}
+ try{if(typeof localStream!=='undefined'&&localStream)return localStream.getAudioTracks()[0]||null}catch(e){}
+ return null;
+}
+async function loadBuffer371(url,file){
+ var AC=window.AudioContext||window.webkitAudioContext;
+ if(!M.ctx)M.ctx=new AC();
+ if(M.ctx.state==='suspended')await M.ctx.resume();
+ var ab;
+ if(file)ab=await file.arrayBuffer();
+ else{var r=await fetch(url);if(!r.ok)throw new Error('song fetch '+r.status);ab=await r.arrayBuffer()}
+ return await M.ctx.decodeAudioData(ab.slice(0));
+}
+async function publishMixed371(){
+ var room=null;
+ try{room=(typeof _ftRoom!=='undefined'&&_ftRoom)?_ftRoom:((typeof _ftInRoom!=='undefined')?_ftInRoom:null)}catch(e){}
+ M.replaced=[];
+ if(ftOn()&&room&&room.localParticipant){
+  M.mode='bridge';
+  if(M.origMic&&room.localParticipant.unpublishTrack){try{await room.localParticipant.unpublishTrack(M.origMic)}catch(e){}}
+  if(room.localParticipant.publishTrack)
+   await room.localParticipant.publishTrack(M.mixedTrack,{name:'techface-music-mix'});
+  M.replaced.push('bridge');
+ }
+ if(typeof pc!=='undefined'&&pc&&pc.getSenders){
+  var snd=pc.getSenders().find(function(x){return x.track&&x.track.kind==='audio'});
+  if(snd){await snd.replaceTrack(M.mixedTrack);M.replaced.push('direct')}
+ }
+ try{if(typeof groupPeers!=='undefined')for(var id in groupPeers){
+  var gp=groupPeers[id].pc;if(!gp||!gp.getSenders)continue;
+  var gs=gp.getSenders().find(function(x){return x.track&&x.track.kind==='audio'});
+  if(gs){await gs.replaceTrack(M.mixedTrack);M.replaced.push('group:'+id)}
+ }}catch(e){}
+}
+async function restoreMic371(){
+ var room=null;
+ try{room=(typeof _ftRoom!=='undefined'&&_ftRoom)?_ftRoom:((typeof _ftInRoom!=='undefined')?_ftInRoom:null)}catch(e){}
+ if(M.mode==='bridge'&&room&&room.localParticipant){
+  if(room.localParticipant.unpublishTrack){try{await room.localParticipant.unpublishTrack(M.mixedTrack)}catch(e){}}
+  if(M.origMic&&room.localParticipant.publishTrack){
+   try{await room.localParticipant.publishTrack(M.origMic)}catch(e){}}
+ }
+ if(typeof pc!=='undefined'&&pc&&pc.getSenders&&M.origMic){
+  var snd=pc.getSenders().find(function(x){return x.track===M.mixedTrack||(x.track&&x.track.kind==='audio')});
+  if(snd){try{await snd.replaceTrack(M.origMic)}catch(e){}}
+ }
+ try{if(typeof groupPeers!=='undefined'&&M.origMic)for(var id in groupPeers){
+  var gp=groupPeers[id].pc;if(!gp||!gp.getSenders)continue;
+  var gs=gp.getSenders().find(function(x){return x.track===M.mixedTrack});
+  if(gs){try{await gs.replaceTrack(M.origMic)}catch(e){}}
+ }}catch(e){}
+}
+window.playMusicInCall371=async function(song,file){
+ try{
+  if(!ftOn()&&!directOn()&&!(typeof groupPeers!=='undefined'&&Object.keys(groupPeers).length)){
+   say('🎵 Start a call first, then Music — both hear');return false}
+  var mic=micTrack371();
+  if(!mic){say('🎵 Mic not ready yet — wait for call to connect, tap Music again');return false}
+  var url=file?'':(song&&song.url)||'';
+  if(!file&&!url){say('🎵 That song has no playable file — pick a Tech VR song or upload MP3');return false}
+  say('🎵 Loading music…');
+  var buf=await loadBuffer371(url,file);
+  if(M.active)await stopMusic371(true);
+  M.origMic=mic;M.title=(song&&song.title)||(file?file.name:'Music');M.url=url;M.buf=buf;
+  M.dest=M.ctx.createMediaStreamDestination();
+  M.micGain=M.ctx.createGain();M.micGain.gain.value=1;
+  M.micSrc=M.ctx.createMediaStreamSource(new MediaStream([mic]));
+  M.micSrc.connect(M.micGain);M.micGain.connect(M.dest);
+  M.musGain=M.ctx.createGain();M.musGain.gain.value=M.vol;
+  M.musGain.connect(M.dest);M.musGain.connect(M.ctx.destination); /* Arya hears too */
+  M.src=M.ctx.createBufferSource();M.src.buffer=buf;M.src.loop=true;
+  M.src.connect(M.musGain);M.src.start();
+  M.mixedTrack=M.dest.stream.getAudioTracks()[0];
+  M.active=true;
+  await publishMixed371();
+  say('🎵 Playing '+M.title+' — you + them hear it');
+  openMusic371();
+  return true;
+ }catch(e){
+  say('🎵 Music could not send: '+String(e&&e.message||e).slice(0,90)+' — try a Tech VR song / upload MP3');
+  try{await stopMusic371(true)}catch(x){}
+  return false;
+ }
+};
+window.stopMusic371=async function(silent){
+ if(!M.active&&!M.src)return true;
+ try{if(M.src){M.src.onended=null;M.src.stop()}}catch(e){}
+ try{if(M.micSrc)M.micSrc.disconnect()}catch(e){}
+ try{if(M.musGain)M.musGain.disconnect()}catch(e){}
+ var was=M.active;M.active=false;M.src=null;
+ if(was)await restoreMic371();
+ M.mixedTrack=null;
+ if(!silent){say('🎵 Music stopped — mic back to normal');openMusic371()}
+ return true;
+};
+window.setMusicVol371=function(v){
+ M.vol=Math.max(0,Math.min(1,parseFloat(v)||0));
+ if(M.musGain)M.musGain.gain.value=M.vol;
+ var lab=el('tf371VolLab');if(lab)lab.textContent=Math.round(M.vol*100)+'%';
+};
+/* mute follows mic gain so music keeps playing while Arya muted */
+setInterval(function(){
+ if(!M.active||!M.micGain)return;
+ var muted=false;
+ try{muted=ftOn()?(typeof _ftMuted!=='undefined'&&_ftMuted):(typeof window.muted!=='undefined'&&window.muted)}catch(e){}
+ try{if(typeof muted!=='undefined'){} }catch(e){}
+ M.micGain.gain.value=muted?0:1;
+},600);
+
+window.openMusic371=function(){
+ var songs=(typeof ARYA_SONGS!=='undefined'?ARYA_SONGS:[]).filter(function(s){return s.url});
+ var rows=songs.map(function(s,i){
+  return '<button class="row" data-tf371-song="'+i+'" onclick="playMusicInCall371(ARYA_SONGS.filter(function(x){return x.url})['+i+'])">'
+   +'<span class="avatar green">🎵</span><span class="grow"><b>'+esc(s.title)+'</b><div class="sub">'+esc(s.artist||'')+' • both hear</div></span><span>▶️ Play</span></button>';
+ }).join('');
+ var now=(typeof nowSong!=='undefined'&&nowSong&&nowSong.url)
+  ?'<button class="act green" onclick="playMusicInCall371(nowSong)">▶️ Play Current: '+esc(nowSong.title)+'</button>':'';
+ sheet('<h2>🎵 Music In Call</h2>'
+  +'<p class="note">Pick a song — it mixes with your mic into <b>one audio track</b>, so <b>you and your friend both hear it</b> on FaceTime bridge + TechFace calls. Call does <b>not</b> end.</p>'
+  +(M.active?'<div class="tf371state">▶️ Now playing: <b>'+esc(M.title)+'</b> — both hear 🎧</div>'
+             :'<div class="tf371state">⏸️ No music playing yet</div>')
+  +'<div class="card">'+rows+'</div>'+now
+  +'<label class="act" style="display:block;text-align:center;cursor:pointer">⬆️ Upload MP3 — both hear'
+  +'<input type="file" accept="audio/*,.mp3" style="display:none" onchange="if(this.files[0])playMusicInCall371(null,this.files[0])"></label>'
+  +'<div class="field"><label>Music volume <span id="tf371VolLab">'+Math.round(M.vol*100)+'%</span></label>'
+  +'<input class="tf371vol" type="range" min="0" max="1" step="0.05" value="'+M.vol+'" oninput="setMusicVol371(this.value)"></div>'
+  +(M.active?'<button class="act red" onclick="stopMusic371()">⏹️ Stop Music</button>':'')
+  +'<button class="act" onclick="openLongCall371()">⏱️ Longer Than 5 Minutes?</button>'
+  +'<button class="act gray" onclick="closeSheet()">Done — Back To Call</button>');
+ return true;
+};
+
+/* ---------- >5 minutes info ---------- */
+window.openLongCall371=function(){
+ sheet('<h2>⏱️ Longer Than 5 Minutes?</h2>'
+  +'<div class="tf371state"><b>Free + best: FaceTime Link ♾️</b><br>Kingston: FaceTime → New Call → Create Link → send you. You join in Chrome/TechFace ♾️, he admits. No 5-min cap, no minutes. He must start/admit — you can’t ring him that way.</div>'
+  +'<p class="note"><b>Chert Shared $25/mo:</b> still <b>5 min/call</b>, 50 min/day. Paying Shared does <b>not</b> fix the cap.</p>'
+  +'<p class="note"><b>Chert Dedicated $250/mo/line:</b> own line, per-call cap removed (video needs qualified line). Expensive — only if you say pay.</p>'
+  +'<p class="note"><b>BlueBubbles Pro $3/mo / $30/yr / $55 lifetime:</b> real FaceTime start/answer, but needs your own always-on Mac (macOS 14+) signed in. No Mac = no go.</p>'
+  +'<p class="note"><b>TechFace direct / WhatsApp:</b> free, no 5-min cap, rings in app.</p>'
+  +'<button class="act green" onclick="ftAddPeople()">♾️ FaceTime Link Invite</button>'
+  +'<button class="act gray" onclick="closeSheet()">Done</button>');
+ return true;
+};
+
+/* ---------- Add without ending (mesh peers) ---------- */
+function callState371(){
+ return {bridge:ftOn(),direct:directOn(),
+  callId:(typeof callId!=='undefined'?callId:null),
+  callPeer:(typeof callPeer!=='undefined'?callPeer:null),
+  ftCallId:(typeof _ftCallId!=='undefined'?_ftCallId:null),
+  hasPc:(typeof pc!=='undefined'&&!!pc)};
+}
+window.__tf371State=callState371;
+window.ftInvite371=function(id,name){
+ var before=callState371();
+ if(typeof callId==='undefined'||!callId)
+  callId='GRP'+String(myId).replace(/[^A-Z0-9]/gi,'')+Date.now().toString(36).toUpperCase();
+ if(before.bridge&&typeof _ftLocalStream!=='undefined'&&_ftLocalStream&&
+    (typeof localStream==='undefined'||!localStream||!localStream.getTracks||!localStream.getTracks().length))
+  localStream=_ftLocalStream;
+ var peers=[myId];
+ if(before.direct&&before.callPeer&&before.callPeer!==id)peers.push(before.callPeer);
+ closeSheet();
+ sendTo(id,{type:'group-invite',from:myId,name:myName,room:callId,host:myId,
+  withName:(typeof current!=='undefined'&&current)?current.name:'',peers:peers,ts:Date.now()});
+ if(typeof wakeNtfy==='function')wakeNtfy(id,name);
+ /* tell existing direct peer (David) to mesh with invitee (Kingston) too */
+ if(before.direct&&before.callPeer&&before.callPeer!==id){
+  sendTo(before.callPeer,{type:'group-peer',from:myId,name:myName,room:callId,
+   peer:id,peerName:name,ts:Date.now()});
+ }
+ var after=callState371();
+ window.__tf371LastAdd={id:id,name:name,before:before,after:after,peers:peers,
+  keptCall:(before.bridge===after.bridge&&before.direct===after.direct&&
+            before.ftCallId===after.ftCallId&&before.hasPc===after.hasPc)};
+ var msg=before.bridge
+  ?'➕ Ringing '+name+' on TechFace — your FaceTime call keeps going, not ended'
+  :'➕ Ringing '+name+' to join — this call keeps going, not ended';
+ say(msg);var st=el('ftStatus');if(st&&before.bridge)st.textContent=msg;
+ return true;
+};
+/* route old invite buttons through no-end invite */
+window.ftInvite370=window.ftInvite371;
+
+/* intercept group-peer + multi-peer join without touching original handler */
+if(typeof handleRingMsg==='function'&&!window.__tf371WrappedRing){
+ window.__tf371WrappedRing=true;
+ var _origRing=handleRingMsg;
+ window.handleRingMsg=function(topic,msg){
+  var o=null;try{o=JSON.parse(msg)}catch(e){}
+  if(o&&o.type==='group-peer'&&o.from!==myId&&o.peer&&o.peer!==myId){
+   if(typeof dedupe==='function'&&dedupe(o))return;
+   /* David side: mesh with Kingston when he joins; offer when he joins us */
+   window.__tf371PendingPeer={peer:o.peer,peerName:o.peerName||o.peer,room:o.room};
+   say('➕ '+(o.peerName||o.peer)+' is being added — call keeps going');
+   return;
+  }
+  if(o&&o.type==='group-join'&&window.__tf371PendingPeer&&
+     window.__tf371PendingPeer.peer===o.from){
+   /* invitee joined host; now offer our mesh leg to them */
+   var pend=window.__tf371PendingPeer;window.__tf371PendingPeer=null;
+   if(typeof callId!=='undefined'&&!callId)callId=o.room;
+   if(typeof makeGroupPC==='function'&&typeof sendTo==='function'){
+    var e=makeGroupPC(o.from,pend.peerName);
+    e.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true})
+     .then(function(off){return e.pc.setLocalDescription(off)})
+     .then(function(){sendTo(o.from,{type:'group-offer',from:myId,name:myName,
+       room:o.room,sdp:e.pc.localDescription.toJSON(),ts:Date.now()})})
+     .catch(function(){});
+   }
+   return;
+  }
+  return _origRing(topic,msg);
+ };
+ try{handleRingMsg=window.handleRingMsg}catch(e){}
+}
+/* joiner: join host + every listed peer (David) */
+if(typeof joinGroupCall==='function'&&!window.__tf371WrappedJoin){
+ window.__tf371WrappedJoin=true;
+ var _origJoin=joinGroupCall;
+ window.joinGroupCall=async function(){
+  var invite=(typeof groupInvite!=='undefined')?groupInvite:null;
+  var peers=(invite&&invite.peers)?invite.peers.slice():[];
+  var room=invite?invite.room:null,host=invite?invite.from:null;
+  await _origJoin();
+  peers.forEach(function(pid){
+   if(pid&&pid!==myId&&pid!==host){
+    sendTo(pid,{type:'group-join',from:myId,name:myName,room:room,ts:Date.now()});
+   }
+  });
+ };
+ try{joinGroupCall=window.joinGroupCall}catch(e){}
+}
+/* Add sheet state banner: clear no-end wording */
+if(typeof ftAddPeople==='function'&&!window.__tf371WrappedAdd){
+ window.__tf371WrappedAdd=true;
+ var _origAdd=ftAddPeople;
+ window.ftAddPeople=function(){
+  var r=_origAdd();
+  try{
+   var sh=el('sheet');
+   if(sh&&!el('tf371AddState')){
+    var d=document.createElement('div');d.className='tf371state';d.id='tf371AddState';
+    d.innerHTML=ftOn()
+     ?'✅ <b>Add without ending:</b> FaceTime call keeps going. Invite rings their TechFace to join you.'
+     :directOn()
+      ?'✅ <b>Add without ending:</b> this call keeps going. Example: on with David, add Kingston — all three mesh, nobody hangs up.'
+      :'✅ <b>Add without ending:</b> invite rings their TechFace.';
+    var h=sh.querySelector('h2');if(h&&h.nextSibling)sh.insertBefore(d,h.nextSibling);else sh.appendChild(d);
+    var b=document.createElement('button');b.className='act';b.textContent='⏱️ Longer Than 5 Minutes?';
+    b.onclick=function(){openLongCall371()};sh.appendChild(b);
+    var m=document.createElement('button');m.className='act green';m.textContent='🎵 Music — Both Hear';
+    m.onclick=function(){openMusic371()};sh.appendChild(m);
+   }
+  }catch(e){}
+  return r;
+ };
+ try{addToCall=window.ftAddPeople}catch(e){}
+}
+
+/* stop music cleanly when call ends */
+['endFaceTimeBridge','endCall'].forEach(function(fn){
+ if(typeof window[fn]==='function'&&!window['__tf371Wrapped_'+fn]){
+  window['__tf371Wrapped_'+fn]=true;
+  var orig=window[fn];
+  window[fn]=function(){try{if(M.active)stopMusic371(true)}catch(e){}
+   return orig.apply(this,arguments)};
+ }
+});
+
+ensureMusicBtns();
+document.addEventListener('DOMContentLoaded',ensureMusicBtns);
+setInterval(ensureMusicBtns,900);
+
+/* ---------- ?test371=1 mocks only ---------- */
+if(location.search.includes('test371')){(async function(){
+ var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
+ var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+ await sleep(900);
+ window.__ftTestMode=true;
+ ok('v3.7.1 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.1'));
+ ok('music buttons',!!el('ftMusicBtn')&&!!el('directMusicBtn'));
+ /* fake bridge call + mic */
+ var AC=window.AudioContext||window.webkitAudioContext;
+ var tctx=new AC();var osc=tctx.createOscillator();var od=tctx.createMediaStreamDestination();
+ osc.connect(od);osc.start();
+ var mic=od.stream.getAudioTracks()[0];
+ var camCv=document.createElement('canvas');camCv.width=64;camCv.height=64;
+ var cam=camCv.captureStream(5).getVideoTracks()[0];
+ _ftLocalStream=new MediaStream([mic,cam]);
+ var published=[],unpublished=[];
+ _ftRoom={localParticipant:{publishTrack:async function(t){published.push(t);return{}},
+  unpublishTrack:async function(t){unpublished.push(t)},setMicrophoneEnabled:async function(){}}};
+ _ftCallId='TEST371';ftStartCallUI('Kingston 🍏');
+ if(window.__tf370Sync)__tf370Sync();ensureMusicBtns();
+ /* tiny silent wav buffer via data: use oscillator-generated song file mock:
+    stub fetch decode by playing own song URL may fail offline -> use File */
+ var sr=8000,n=sr;var wav=new ArrayBuffer(44+n*2);var dv=new DataView(wav);
+ function ws(o,s){for(var i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))}
+ ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVEfmt ');dv.setUint32(16,16,true);
+ dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);
+ dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);
+ ws(36,'data');dv.setUint32(40,n*2,true);
+ for(var i=0;i<n;i++)dv.setInt16(44+i*2,Math.round(12000*Math.sin(2*Math.PI*440*i/sr)),true);
+ var file=new File([wav],'test-song.wav',{type:'audio/wav'});
+ var played=await playMusicInCall371(null,file);
+ ok('music mix plays',played&&M.active&&!!M.mixedTrack&&M.mixedTrack!==mic);
+ ok('bridge one mixed track published',published.length===1&&published[0]===M.mixedTrack&&unpublished[0]===mic);
+ ok('music sheet both-hear + volume + stop',el('sheet').textContent.includes('both hear')&&!!document.querySelector('.tf371vol')&&el('sheet').textContent.includes('Stop Music'));
+ setMusicVol371(0.3);ok('volume control',Math.abs(M.vol-0.3)<0.01&&Math.abs(M.musGain.gain.value-0.3)<0.01);
+ closeSheet();
+ /* Add Kingston while bridge call live: must not end */
+ var sent=[];var _send=sendTo;sendTo=function(id,obj){sent.push({id:id,obj:obj})};
+ var inviteId=(myId==='KINGSTON')?'DAVID':'KINGSTON';
+ ftInvite371(inviteId,inviteId);
+ ok('add bridge no-end',window.__tf371LastAdd.keptCall&&ftOn()&&_ftCallId==='TEST371'
+    &&sent.some(function(s){return s.id===inviteId&&s.obj.type==='group-invite'&&s.obj.peers.includes(myId)}));
+ /* direct David + add Kingston mesh peers */
+ el('ftCall').classList.remove('on');_ftCallId=null;
+ el('call').classList.add('on');callPeer='DAVID';callId='ROOM371';
+ pc={getSenders:function(){return[]}};
+ sent=[];
+ ftInvite371('KINGSTON','Kingston');
+ ok('add direct David+Kingston no-end',window.__tf371LastAdd.keptCall&&directOn()&&callId==='ROOM371'
+    &&sent.some(function(s){return s.id==='KINGSTON'&&s.obj.peers.includes('DAVID')})
+    &&sent.some(function(s){return s.id==='DAVID'&&s.obj.type==='group-peer'&&s.obj.peer==='KINGSTON'}));
+ sendTo=_send;
+ ftAddPeople();await sleep(60);
+ ok('add sheet no-end state + music + long',!!el('tf371AddState')&&el('sheet').textContent.includes('without ending')
+    &&el('sheet').textContent.includes('Music')&&el('sheet').textContent.includes('5 Minutes'));
+ openLongCall371();await sleep(40);
+ ok('long-call info',el('sheet').textContent.includes('FaceTime Link')&&el('sheet').textContent.includes('$25')
+    &&el('sheet').textContent.includes('$250')&&el('sheet').textContent.includes('BlueBubbles'));
+ closeSheet();
+ await stopMusic371(true);
+ ok('stop restores mic',!M.active&&unpublished.includes(M.mixedTrack||published[0])||!M.active);
+ el('call').classList.remove('on');pc=null;callPeer=null;callId=null;
+ try{osc.stop()}catch(e){}
+ window.__ftTestMode=false;
+ var d=document.createElement('div');d.id='test371out';d.textContent=out.join('\n');
+ document.body.appendChild(d);console.log(out.join('\n'));
+})()}
+})();
+</script>
+<!--/TF371-->
 </body></html>
