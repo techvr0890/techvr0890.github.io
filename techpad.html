@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TechPad TCL — TechVR0890</title><link rel="manifest" href="manifest-techpad.webmanifest"><link rel="icon" href="techpad-icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;min-height:100vh;background:linear-gradient(150deg,#123a8f,#6d28d9 45%,#db2777 80%,#f59e0b);background-attachment:fixed;overflow-x:hidden}
+body.wp2{background:linear-gradient(150deg,#042f2e,#0f766e 50%,#22c55e)}body.wp3{background:linear-gradient(150deg,#111827,#374151 55%,#0ea5e9)}body.wp4{background:linear-gradient(150deg,#7c2d12,#ea580c 55%,#facc15)}
+#status{display:flex;justify-content:space-between;padding:10px 18px;font-weight:700;text-shadow:0 1px 4px #0008;font-size:15px}
+#clock{text-align:center;margin:18px 10px 6px;text-shadow:0 2px 14px #0009}#clock b{font-size:64px;letter-spacing:-2px}#clock div{font-size:18px;font-weight:650}
+#honest{max-width:760px;margin:14px auto;background:#0007;border:1px solid #fff5;border-radius:18px;padding:12px 16px;text-align:center;font-size:15px;line-height:1.45}
+#grid{max-width:900px;margin:22px auto 110px;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:22px 14px}
+.app{background:none;border:0;color:#fff;text-align:center;font:inherit;cursor:pointer;padding:0}.ic{width:72px;height:72px;margin:auto;border-radius:19px;display:grid;place-items:center;font-size:36px;box-shadow:0 8px 22px #0006,inset 0 1px 0 #fff8}.app span{display:block;margin-top:7px;font-size:14px;font-weight:650;text-shadow:0 1px 5px #000}
+body.big .ic{width:88px;height:88px;font-size:44px}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;background:#ffffff38;backdrop-filter:blur(18px);border:1px solid #fff6;border-radius:28px;padding:10px 14px;display:flex;gap:16px;z-index:5}#dock .ic{width:60px;height:60px;font-size:30px}#dock span{display:none}
+#panel{position:fixed;inset:0;background:#0b1020f2;z-index:10;display:none;overflow:auto;padding:22px}#panel.open{display:block}
+.card{max-width:820px;margin:20px auto;background:#fff;color:#111827;border-radius:26px;padding:24px;line-height:1.55}.card h1{margin-top:0}.card button,.btn{display:inline-block;background:#2563eb;color:#fff;border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:750;text-decoration:none;margin:6px 6px 6px 0;cursor:pointer}.card button.alt,.btn.alt{background:#e5e7eb;color:#111827}.card li{margin:8px 0}input,textarea,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:13px;font:inherit;margin:6px 0}video{width:100%;border-radius:18px;background:#000}.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calc button{margin:0;background:#e5e7eb;color:#111}.note{background:#fef3c7;border-radius:14px;padding:12px}.good{background:#dcfce7;border-radius:14px;padding:12px}
+@media(max-width:560px){#clock b{font-size:48px}.ic{width:64px;height:64px}}
+</style></head><body>
+<div id="status"><span id="date"></span><span>TechPad TCL • <span id="bat">🔋</span></span></div>
+<div id="clock"><b id="time">--:--</b><div id="day"></div></div>
+<div id="honest"><b>TechPad for TCL 8188X</b> — original tablet-style home screen by TechVR0890.<br>Honest: this is <b>not real iOS/iPadOS and not Apple FaceTime</b>. It cannot sign into Apple ID. Calls use TechFace / FaceTime Link in the browser.</div>
+<main id="grid"></main>
+<nav id="dock"></nav>
+<section id="panel"><div class="card" id="card"></div></section>
+<script>
+const $=s=>document.querySelector(s);
+const apps=[
+['📹','TechFace','#22c55e',()=>openTechFace()],
+['👨‍👩‍👦','Cousin Call','#16a34a',()=>cousin()],
+['💬','WhatsApp','#25d366',()=>native('com.whatsapp','https://web.whatsapp.com')],
+['▶️','YouTube','#ef4444',()=>native('com.google.android.youtube','https://www.youtube.com/@techvr0890')],
+['🎮','Games','#8b5cf6',()=>games()],
+['🎵','Music','#ec4899',()=>music()],
+['📷','Camera','#374151',()=>camera()],
+['🖼️','Photos','#f59e0b',()=>photos()],
+['🌐','Browser','#0ea5e9',()=>browserApp()],
+['📝','Notes','#facc15',()=>notes()],
+['🧮','Calculator','#111827',()=>calc()],
+['⏱️','Timer','#f97316',()=>timerApp()],
+['🎙️','Stream Bot','#7c3aed',()=>location.href='techface.html'],
+['🕹️','PS4','#2563eb',()=>location.href='ps4-alexa.html'],
+['👑','Kingston PS5','#1d4ed8',()=>location.href='kingston-ps5.html'],
+['🚀','Lights Out','#581c87',()=>location.href='lights-out.html'],
+['🏎️','TechFruit','#22c55e',()=>location.href='techfruit.html'],
+['⚙️','Settings','#6b7280',()=>settings()],
+];
+function icon(a){let b=document.createElement('button');b.className='app';b.innerHTML=`<div class="ic" style="background:${a[2]}">${a[0]}</div><span>${a[1]}</span>`;b.onclick=a[3];return b}
+apps.forEach(a=>$('#grid').appendChild(icon(a)));
+[apps[0],apps[2],apps[3],apps[17]].forEach(a=>$('#dock').appendChild(icon(a)));
+function tick(){let d=new Date(),tz='America/Chicago';$('#time').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).replace(/\s?[AP]M/i,'');$('#day').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:tz})+' • Texas time';$('#date').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:tz})}
+tick();setInterval(tick,1000);
+if(navigator.getBattery)navigator.getBattery().then(b=>{let f=()=>$('#bat').textContent='🔋 '+Math.round(b.level*100)+'%';f();b.onlevelchange=f});
+function show(html){$('#card').innerHTML=html+'<p><button class="alt" onclick="closePanel()">🏠 Home</button></p>';$('#panel').classList.add('open');scrollTo(0,0)}
+function closePanel(){let v=$('#cam');if(v&&v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());$('#panel').classList.remove('open')}
+function native(pkg,url){if(window.TechPadBridge&&TechPadBridge.openApp)TechPadBridge.openApp(pkg,url);else location.href=url}
+function openTechFace(){location.href='techface.html'}
+function cousin(){show(`<h1>👨‍👩‍👦 Cousin Call — low-lag mode</h1>
+<p class="note"><b>Real talk:</b> TechPad cannot ring Apple FaceTime by itself. Your cousin in Iran has the iPhone, so the free routes are <b>he sends a FaceTime Link</b> (you join in Chrome) or <b>TechFace guest link</b> if his browser opens it.</p>
+<h2>Before the call — both sides</h2><ul>
+<li>📶 Sit close to Wi-Fi router. 5 GHz if it reaches; if signal is weak, 2.4 GHz can be steadier.</li>
+<li>🔌 Plug both phones/tablets in. Low battery = slower.</li>
+<li>🧹 Close every other app/tab. No downloads, no game updating in background.</li>
+<li>🔁 Restart router + TCL if lag is bad, then wait 2 minutes.</li>
+<li>🎧 Headphones help echo, so you can talk without shouting.</li></ul>
+<h2>If it lags during the call</h2><ul>
+<li>📷 Turn camera <b>off</b> for 30 seconds — audio-only uses way less internet, then turn it back on.</li>
+<li>🐢 In TechFace use low quality / relay mode if shown. Smaller picture = smoother.</li>
+<li>🚫 Don't share screen / watch video together on a weak call — that doubles the load.</li>
+<li>🔇 If voices chop, stop talking over each other; lag makes overlap worse.</li>
+<li>📞 Still bad? End it and rejoin fresh — a new connection often picks a better route.</li></ul>
+<p><button onclick="openTechFace()">📹 Open TechFace</button><button class="alt" onclick="copyGuest()">🔗 Copy TechFace link for cousin</button></p>
+<p id="copied"></p>`)}
+function copyGuest(){let u='https://techvr0890.github.io/techface.html';if(navigator.clipboard)navigator.clipboard.writeText(u);$('#copied').textContent='Copied: '+u+' — send it to your cousin. If Iran blocks the page, FaceTime Link from his iPhone is the backup.'}
+function games(){show(`<h1>🎮 Games</h1><p><a class="btn" href="lights-out.html">🚀 Lights Out</a><a class="btn" href="ps4-alexa.html">🕹️ PS4</a><a class="btn" href="kingston-ps5.html">👑 Kingston PS5</a></p><p><button onclick="native('com.mojang.minecraftpe','https://www.minecraft.net')">⛏️ Minecraft</button><button onclick="native('com.roblox.client','https://www.roblox.com')">🧱 Roblox</button><button onclick="native('com.epicgames.fortnite','https://www.fortnite.com')">🏝️ Fortnite</button></p>`)}
+function music(){show(`<h1>🎵 Music</h1><p>Play your own MP3, or open Spotify. TechPad can't download copyrighted songs.</p><input type="file" accept="audio/*" onchange="playFile(this)"><audio id="aud" controls style="width:100%"></audio><p><button onclick="native('com.spotify.music','https://open.spotify.com')">🟢 Spotify</button><a class="btn alt" href="https://open.spotify.com/album/77cZyNcm9YyOMWXQMD9YPV">💿 Sunlight album</a></p>`)}
+function playFile(i){if(i.files[0]){$('#aud').src=URL.createObjectURL(i.files[0]);$('#aud').play()}}
+async function camera(){show(`<h1>📷 Camera</h1><video id="cam" autoplay playsinline muted></video><p id="cammsg">Starting… allow camera.</p><p><button onclick="native('com.android.camera','https://techvr0890.github.io/techpad.html')">Open TCL Camera app</button></p>`);try{let s=await navigator.mediaDevices.getUserMedia({video:true,audio:false});$('#cam').srcObject=s;$('#cammsg').textContent='Camera preview works ✅'}catch(e){$('#cammsg').textContent='Camera blocked here — use TCL Camera app button.'}}
+function photos(){show(`<h1>🖼️ Photos</h1><input type="file" accept="image/*" onchange="showPhoto(this)"><img id="ph" style="width:100%;border-radius:18px">`)}
+function showPhoto(i){if(i.files[0])$('#ph').src=URL.createObjectURL(i.files[0])}
+function browserApp(){show(`<h1>🌐 Browser</h1><input id="url" placeholder="Type a website, like youtube.com"><button onclick="goUrl()">Go</button><p><a class="btn alt" href="https://www.youtube.com/@techvr0890">Tech VR YouTube</a><a class="btn alt" href="https://techvr0890.github.io">TechVR0890</a></p>`)}
+function goUrl(){let u=$('#url').value.trim();if(u)location.href=/^https?:/.test(u)?u:'https://'+u}
+function notes(){show(`<h1>📝 Notes</h1><textarea id="note" rows="10" placeholder="Type here — saves on this TCL only">${localStorage.techpadNote||''}</textarea><button onclick="localStorage.techpadNote=document.querySelector('#note').value;this.textContent='Saved ✅'">Save</button>`)}
+function calc(){show(`<h1>🧮 Calculator</h1><input id="expr" placeholder="7 × 8"><div class="calc">${'789/456*123-0.+'.split('').map(c=>`<button onclick="document.querySelector('#expr').value+='${c}'">${c}</button>`).join('')}<button onclick="calcGo()">=</button><button onclick="document.querySelector('#expr').value=''">C</button></div><p id="ans"></p>`)}
+function calcGo(){try{let e=$('#expr').value.replace(/[^0-9+\-*/.() ]/g,'');$('#ans').textContent='= '+Function('return('+e+')')()}catch(_){$('#ans').textContent='Try again twin'}}
+let timerInt;function timerApp(){show(`<h1>⏱️ Timer</h1><input id="mins" type="number" value="5" min="1"><button onclick="startTimer()">Start</button><h2 id="tout"></h2>`)}
+function startTimer(){let s=+$('#mins').value*60;clearInterval(timerInt);timerInt=setInterval(()=>{$('#tout').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s--<=0){clearInterval(timerInt);$('#tout').textContent='⏰ Done!'}},1000)}
+function settings(){show(`<h1>⚙️ TechPad Settings</h1>
+<p><b>Wallpaper</b></p><p>${[1,2,3,4].map(n=>`<button class="alt" onclick="setWp(${n})">Wallpaper ${n}</button>`).join('')}</p>
+<p><button class="alt" onclick="document.body.classList.toggle('big');localStorage.techpadBig=document.body.classList.contains('big')">Toggle big icons</button>
+<button onclick="nativeSettings()">Open TCL Android Settings</button></p>
+<div class="good"><b>Make TechPad your home screen:</b> TCL Settings → Apps → Default apps → Home app → TechPad. You can switch back anytime the same way.</div>
+<p class="note"><b>Free-space check before any big download:</b> TCL Settings → Storage. ASoftware-style iOS experiments need ~26.5 GB free while installing, run slow, and still have no Apple ID sign-in / no iOS 16 sound — so no working FaceTime. TechPad is tiny and works now.</p>
+<p>TechPad v1.0 — original app, not Apple, not iOS, not FaceTime.</p>`)}
+function setWp(n){document.body.className=(document.body.classList.contains('big')?'big ':'')+(n>1?'wp'+n:'');localStorage.techpadWp=n}
+function nativeSettings(){if(window.TechPadBridge&&TechPadBridge.openSettings)TechPadBridge.openSettings();else alert('Open TCL Settings from the app drawer')}
+if(localStorage.techpadWp)setWp(+localStorage.techpadWp);if(localStorage.techpadBig=='true')document.body.classList.add('big');
+if(location.search.includes('test=1'))document.title='TEST apps:'+apps.length+' dock:'+$('#dock').children.length;
+</script></body></html>
