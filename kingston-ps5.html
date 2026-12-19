@@ -12,7 +12,7 @@ h1{font-size:30px;margin:8px 0 2px}.sub{opacity:.88;margin:0 0 14px;line-height:
 .big{width:100%;padding:22px;font-size:23px;font-weight:800;border:0;border-radius:16px;background:#00c853;color:#fff;cursor:pointer}
 .big:active{transform:scale(.98)}
 .btn{display:block;width:100%;padding:15px;margin:10px 0;font-size:17px;font-weight:700;border:0;border-radius:14px;background:#fff;color:#0a2a6b;text-align:center;text-decoration:none;cursor:pointer}
-.btn.blue{background:#2979ff;color:#fff}
+.btn.blue{background:#2979ff;color:#fff}.btn.dark{background:rgba(255,255,255,.15);color:#fff}
 input{width:100%;padding:13px;margin:6px 0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-size:16px}
 label{font-size:14px;opacity:.92}
 #status{background:rgba(0,0,0,.42);border-radius:12px;padding:12px;min-height:52px;white-space:pre-wrap;font-size:15px;line-height:1.45}
@@ -21,15 +21,25 @@ ol li{margin:8px 0;line-height:1.5}.note{font-size:14px;opacity:.9;line-height:1
 .pad button{padding:18px 0;font-size:22px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(4,12,32,.96);display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
 nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}nav button span{display:block;font-size:22px}
-.tab{display:none}.tab.on{display:block}.ver{opacity:.65;font-size:12px;text-align:center}
+.power{display:grid;grid-template-columns:1fr 1fr;gap:10px}.power button{padding:17px 6px;font-size:17px;font-weight:800;border:0;border-radius:14px;color:#fff;cursor:pointer}.p-on{background:#00c853}.p-rest{background:#fb8c00}.p-re{background:#2979ff}.p-off{background:#d32f2f}.game{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);border-radius:14px;padding:12px;margin:9px 0}.game b{flex:1;font-size:17px}.game button{border:0;border-radius:11px;padding:11px 12px;font-size:16px;font-weight:700;cursor:pointer;background:#fff;color:#0a2a6b}.game .fav{background:rgba(255,255,255,.16);color:#ffd54f}.game .del{background:rgba(255,255,255,.16);color:#fff}.tab{display:none}.tab.on{display:block}.ver{opacity:.65;font-size:12px;text-align:center}
 </style></head><body><div class="wrap">
-<h1>🎮 Kingston PS5</h1><p class="sub">For Kingston: wake your PS5, jump into Remote Play, and play from your phone.</p>
+<h1>🎮 Kingston PS5</h1><p class="sub">For Kingston: power controls, games, and Remote Play from your phone.</p>
 
 <section id="tab-home" class="tab on">
  <div class="card">
   <button class="big" onclick="wake()">⏻ WAKE MY PS5</button>
   <p class="note" id="modeNote"></p>
   <div id="status">Ready. Same Wi-Fi as the PS5 works best.</div>
+ </div>
+ <div class="card"><h3>🔌 Power controls</h3>
+  <div class="power">
+   <button class="p-on" onclick="wake()">⏻ Turn On / Wake</button>
+   <button class="p-rest" onclick="powerAction('rest')">🌙 Rest Mode</button>
+   <button class="p-re" onclick="powerAction('restart')">🔄 Restart</button>
+   <button class="p-off" onclick="powerAction('off')">⛔ Power Off</button>
+  </div>
+  <button class="btn dark" onclick="discover()">📡 Check PS5 status</button>
+  <p class="note"><b>Honest Sony limits:</b> Wake works from Rest Mode. Rest Mode can be sent from this app only in the Android app with a saved registration credential + IP; without that, Sony requires PS Remote Play / PlayStation App. Sony blocks third-party LAN <b>Restart</b> and full <b>Power Off</b>, so those buttons open Remote Play with the exact menu steps — no fake “done”. ⚠️ After full Power Off, Wake will NOT work until someone presses the PS5 power button.</p>
  </div>
  <div class="card">
   <button class="btn blue" onclick="discover()">🔎 Find my PS5 on Wi-Fi</button>
@@ -41,9 +51,20 @@ nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}nav
  </div>
  <div class="card">
   <button class="btn blue" onclick="remotePlay()">▶️ Open PS Remote Play</button>
+  <button class="btn" onclick="psApp()">🎮 Open PlayStation App</button>
   <a class="btn" href="https://apps.apple.com/app/ps-remote-play/id1436192460">⬇️ Get PS Remote Play (iPhone)</a>
   <a class="btn" href="https://play.google.com/store/apps/details?id=com.playstation.remoteplay">⬇️ Get PS Remote Play (Android)</a>
   <p class="note">Remote Play is Sony's official app — it streams your PS5 to your phone and can wake it after you pair once: PS5 Settings → System → Remote Play → Link Device, then type the code in the app.</p>
+ </div>
+</section>
+
+<section id="tab-games" class="tab">
+ <div class="card"><h3>🎮 Games</h3>
+ <p class="note">Tap ▶️ Play to jump into PS Remote Play, then pick the game on your PS5. <b>Honest:</b> Sony blocks other apps from directly launching games without pairing inside Remote Play / PlayStation App, so Play opens Remote Play — it does not fake-launch. 🛒 opens the real PlayStation Store search.</p>
+ <input id="gameSearch" placeholder="🔎 Search games…" oninput="renderGames()">
+ <label>Add your game</label><input id="gameAdd" placeholder="Game name, e.g. Fortnite">
+ <button class="btn blue" onclick="addGame()">➕ Add game</button>
+ <div id="gameList"></div>
  </div>
 </section>
 
@@ -68,10 +89,11 @@ nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}nav
  </ol>
  <p class="note">If wake doesn't work: check the Rest Mode settings above, confirm the MAC is typed right, and try PS Remote Play's built-in wake after pairing. Some routers block broadcast packets between Wi-Fi bands — put phone + PS5 on the same band. Don't cut PS5 power with a smart plug — that can corrupt saves.</p></div>
 </section>
-<p class="ver">Kingston PS5 v1.0 — TechVR0890</p>
+<p class="ver">Kingston PS5 v1.1 — TechVR0890</p>
 </div>
 <nav>
  <button onclick="show('home')"><span>⏻</span>Wake</button>
+ <button onclick="show('games')"><span>🎮</span>Games</button>
  <button onclick="show('pad')"><span>🎮</span>Controller</button>
  <button onclick="show('setup')"><span>⚙️</span>Setup</button>
 </nav>
@@ -107,5 +129,67 @@ function remotePlay(){
  if(native){try{PS5Bridge.openRemotePlay();return}catch(e){}}
  location.href=ios?'https://apps.apple.com/app/ps-remote-play/id1436192460':'https://play.google.com/store/apps/details?id=com.playstation.remoteplay';
 }
-if(location.search.indexOf('test=1')>-1){document.title='TEST';var t=[];t.push('tabs:'+document.querySelectorAll('.tab').length);t.push('wake:'+(typeof wake));t.push('native:'+native);t.push('ios:'+ios);document.body.setAttribute('data-test',t.join(' '))}
+
+window.onPowerResult=function(m){say(m)};
+function psApp(){
+ if(native){try{PS5Bridge.openPsApp();return}catch(e){}}
+ location.href=ios?'https://apps.apple.com/app/playstation-app/id410896080':'https://play.google.com/store/apps/details?id=com.scee.psxandroid';
+}
+function powerAction(kind){
+ var name=$('name').value||'your PS5',ip=$('ip').value.trim(),cred=$('cred').value.trim();
+ if(kind==='rest'){
+  if(!confirm('Put '+name+' in Rest Mode?\n\nGames/apps will suspend. Wake still works after.'))return;
+  if(native&&cred&&ip){say('Sending Rest Mode (standby) packet to '+name+'… watch the light turn orange. Then tap 📡 Check status.');try{PS5Bridge.standby(ip,cred)}catch(e){say('Rest Mode packet failed: '+e)}return}
+  say('Sony needs pairing for Rest Mode 😅\nNo saved credential/IP for a direct packet, so opening PS Remote Play: connect → hold PS button / power menu → Enter Rest Mode.\nTip: PlayStation App can also send Rest Mode after sign-in.');
+  setTimeout(remotePlay,900);return;
+ }
+ if(kind==='restart'){
+  if(!confirm('Restart '+name+'?\n\nSony blocks third-party LAN restart. This opens PS Remote Play so you can restart from the real power menu. Unsaved progress can be lost.'))return;
+  say('Opening PS Remote Play 🔄\nConnect → PS/power menu → Power → Restart PS5.\nNo fake restart was sent from here.');
+  setTimeout(remotePlay,900);return;
+ }
+ if(kind==='off'){
+  if(!confirm('Power OFF '+name+' completely?\n\n⚠️ Wake will NOT work after full power off — someone must press the PS5 power button to turn it back on. Unsaved progress can be lost.'))return;
+  if(!confirm('Really power off completely? Rest Mode is safer if you want Wake later.'))return;
+  say('Opening PS Remote Play ⛔\nConnect → PS/power menu → Power → Turn Off PS5.\nSony blocks third-party LAN power-off, so no fake off was sent.');
+  setTimeout(remotePlay,900);return;
+ }
+}
+var PRESET_GAMES=['Fortnite','GTA V','Minecraft','Roblox','Rocket League','Call of Duty','EA Sports FC','Astro Bot','Marvel\'s Spider-Man 2','God of War Ragnarök','Gran Turismo 7','Helldivers 2'];
+function loadJSON(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function allGames(){return PRESET_GAMES.concat(loadJSON('kps5_games',[]))}
+function addGame(){
+ var n=$('gameAdd').value.trim();if(!n){alert('Type a game name first 🎮');return}
+ var g=loadJSON('kps5_games',[]);g.push(n);localStorage.setItem('kps5_games',JSON.stringify(g));$('gameAdd').value='';renderGames();
+}
+function toggleFav(n){
+ var f=loadJSON('kps5_favs',[]),i=f.indexOf(n);if(i>-1)f.splice(i,1);else f.push(n);
+ localStorage.setItem('kps5_favs',JSON.stringify(f));renderGames();
+}
+function removeGame(n){
+ if(!confirm('Remove '+n+' from your list?'))return;
+ var g=loadJSON('kps5_games',[]).filter(function(x){return x!==n});
+ localStorage.setItem('kps5_games',JSON.stringify(g));renderGames();
+}
+function playGame(n){
+ say('Opening PS Remote Play ▶️\nConnect to your PS5, then launch '+n+' from your library/home screen. Sony blocks direct launch from this app.');
+ show('home');setTimeout(remotePlay,900);
+}
+function storeGame(n){location.href='https://store.playstation.com/en-us/search/'+encodeURIComponent(n)}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function renderGames(){
+ var q=($('gameSearch').value||'').toLowerCase(),favs=loadJSON('kps5_favs',[]),custom=loadJSON('kps5_games',[]);
+ var list=allGames().filter(function(n){return n.toLowerCase().indexOf(q)>-1});
+ list.sort(function(a,b){return (favs.indexOf(b)>-1)-(favs.indexOf(a)>-1)||a.localeCompare(b)});
+ $('gameList').innerHTML=list.length?list.map(function(n){
+  var fav=favs.indexOf(n)>-1,js=JSON.stringify(n);
+  return '<div class="game"><button class="fav" title="Favorite" onclick=\'toggleFav('+js+')\'>'+(fav?'★':'☆')+'</button><b>'+esc(n)+'</b>'
+   +'<button onclick=\'playGame('+js+')\'>▶️ Play</button>'
+   +'<button onclick=\'storeGame('+js+')\'>🛒</button>'
+   +(custom.indexOf(n)>-1?'<button class="del" onclick=\'removeGame('+js+')\'>✕</button>':'')
+   +'</div>';
+ }).join(''):'<p class="note">No games match. Add it above ➕</p>';
+}
+renderGames();
+if(location.search.indexOf('test=1')>-1){document.title='TEST';var t=[];t.push('tabs:'+document.querySelectorAll('.tab').length);t.push('wake:'+(typeof wake));t.push('native:'+native);t.push('power:'+document.querySelectorAll('.power button').length);t.push('games:'+document.querySelectorAll('.game').length);t.push('powerAction:'+(typeof powerAction));t.push('renderGames:'+(typeof renderGames));t.push('ios:'+ios);document.body.setAttribute('data-test',t.join(' '))}
 </script></body></html>
