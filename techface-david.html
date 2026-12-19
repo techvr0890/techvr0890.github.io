@@ -5139,4 +5139,289 @@ if(location.search.includes('test373')){(async function(){
 })();
 </script>
 <!--/TF373-->
+<!-- TF374 TechFace v3.7.4: Stream AI Bot tab (voice/text talk-back, stream helper, YouTube live chat helper) -->
+<style>
+#view-stream .tfcard{margin-bottom:12px}
+#tf374log{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px}
+.tf374msg{max-width:88%;padding:10px 13px;border-radius:18px;font-size:16px;line-height:1.35;white-space:pre-wrap}
+.tf374msg.me{align-self:flex-end;background:#34c759;color:#fff;border-bottom-right-radius:5px}
+.tf374msg.bot{align-self:flex-start;background:#e9e9ee;color:#000;border-bottom-left-radius:5px}
+@media(prefers-color-scheme:dark){.tf374msg.bot{background:#2c2c2e;color:#fff}}
+#tf374row{display:flex;gap:8px;margin-top:10px}
+#tf374input{flex:1;font-size:17px;padding:13px;border-radius:16px;border:1px solid #c7c7cc;background:transparent;color:inherit}
+.tf374btn{background:#34c759;color:#fff;border:0;border-radius:16px;padding:13px 16px;font-weight:800;font-size:16px}
+.tf374btn.gray{background:#8e8e93}.tf374btn.red{background:#ff3b30}.tf374btn.blue{background:#0a84ff}
+.tf374chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tf374chips button{border:0;border-radius:999px;padding:9px 13px;font-weight:700;background:rgba(52,199,89,.16);color:inherit}
+#tf374mic.listening{background:#ff3b30;animation:tf374pulse 1s infinite}
+@keyframes tf374pulse{50%{transform:scale(1.07)}}
+#tf374yt{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:14px;border:1px solid #c7c7cc;background:transparent;color:inherit}
+.tf374grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+</style>
+<script>
+/* v3.7.4 Stream Bot (Arya Dec 18 11:42pm: "AI bot that helps me with streams,
+   talk to it and it talks to me, everything on TechFace").
+   Honest scope: on-device stream helper brain (no cloud AI key in the app),
+   browser SpeechRecognition + speechSynthesis where the device supports them,
+   YouTube live-chat helper links/reply ideas only — NOT connected to YouTube,
+   no OAuth, it does not post to chat, no fake viewers/donations/engagement. */
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+function esc374(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var B={speak:true,listening:false,rec:null,timerStart:0,timerInt:null,breakMin:30,lastBreak:0,started:false};
+window.__tf374=B;
+
+function marker374(){var m=el('ftVersionMarker');
+ if(m)m.textContent='✅ TechFace v3.7.4 — Stream Bot 🤖🎙️ + Sound 🔊 fix'}
+setInterval(marker374,1500);marker374();
+
+/* ---------- build tab UI ---------- */
+function build374(){
+ if(el('view-stream'))return;
+ var main=document.querySelector('main');var nav=document.querySelector('nav');
+ if(!main||!nav)return;
+ var sec=document.createElement('section');sec.className='view';sec.id='view-stream';
+ sec.innerHTML=
+ '<div class="tfcard"><h2>🤖 Stream Bot</h2>'+
+ '<p class="sub">Talk to me 🎙️ or type — I talk back 🔊 and help your stream. '+
+ 'I run on this phone (no cloud AI key). I do <b>not</b> fake viewers, donations or chat.</p>'+
+ '<div id="tf374log"></div>'+
+ '<div id="tf374row"><button class="tf374btn" id="tf374mic" title="Talk">🎙️</button>'+
+ '<input id="tf374input" placeholder="Ask me… title ideas, poll, shoutout" autocomplete="off">'+
+ '<button class="tf374btn" id="tf374send">Send</button></div>'+
+ '<div class="sub" id="tf374voiceStatus" style="margin-top:8px"></div>'+
+ '<div class="tf374chips">'+
+  '<button data-q="!help">!help</button><button data-q="title ideas">🎬 Title ideas</button>'+
+  '<button data-q="make a poll">📊 Poll</button><button data-q="shoutout">📣 Shoutout</button>'+
+  '<button data-q="chat is quiet">💬 Chat quiet?</button><button data-q="stream checklist">✅ Checklist</button>'+
+  '<button data-q="what do I say at the end">👋 Ending</button><button data-q="give me a tip">💡 Tip</button>'+
+ '</div>'+
+ '<div class="tf374grid"><button class="tf374btn gray" id="tf374speakToggle">🔊 Voice: ON</button>'+
+ '<button class="tf374btn gray" id="tf374stopSpeak">🤐 Stop talking</button>'+
+ '<button class="tf374btn blue" id="tf374timer">⏱️ Start stream timer</button>'+
+ '<button class="tf374btn gray" id="tf374break">💧 Break reminder</button></div>'+
+ '<div class="sub" id="tf374timerOut" style="margin-top:8px"></div></div>'+
+ '<div class="tfcard"><h2>▶️ YouTube Live Chat Helper</h2>'+
+ '<p class="sub">Paste your live stream link. I open your real live chat and help you reply. '+
+ '<b>Not connected to YouTube</b> — no sign-in/OAuth here, I cannot post for you. You tap send in YouTube.</p>'+
+ '<input id="tf374yt" placeholder="Paste youtube.com/watch?v=… or live link">'+
+ '<div class="tf374grid"><button class="tf374btn red" id="tf374openChat">💬 Open live chat</button>'+
+ '<button class="tf374btn gray" id="tf374openStudio">🎛️ Open YouTube Studio</button>'+
+ '<button class="tf374btn blue" id="tf374replyIdea">✍️ Reply idea</button>'+
+ '<button class="tf374btn gray" id="tf374copyReply">📋 Copy last reply</button></div>'+
+ '<div class="sub" id="tf374ytStatus" style="margin-top:8px"></div></div>';
+ main.appendChild(sec);
+ var btn=document.createElement('button');btn.dataset.v='stream';
+ btn.innerHTML='<span class="ic">🤖</span>Stream Bot';
+ btn.onclick=function(){show374()};
+ var settings=nav.querySelector('[data-v="settings"]');
+ if(settings)nav.insertBefore(btn,settings);else nav.appendChild(btn);
+ /* wire */
+ el('tf374send').onclick=function(){send374()};
+ el('tf374input').addEventListener('keydown',function(e){if(e.key==='Enter')send374()});
+ el('tf374mic').onclick=function(){toggleMic374()};
+ sec.querySelectorAll('.tf374chips button').forEach(function(c){
+   c.onclick=function(){ask374(c.dataset.q)}});
+ el('tf374speakToggle').onclick=function(){B.speak=!B.speak;
+   el('tf374speakToggle').textContent=B.speak?'🔊 Voice: ON':'🔇 Voice: OFF';
+   if(!B.speak)stopSpeak374()};
+ el('tf374stopSpeak').onclick=stopSpeak374;
+ el('tf374timer').onclick=toggleTimer374;
+ el('tf374break').onclick=function(){bot374('💧 Break time twin! Stand up, drink water, stretch 1 minute. Tell chat: "BRB 1 minute, don\'t go anywhere!"')};
+ el('tf374openChat').onclick=openChat374;
+ el('tf374openStudio').onclick=function(){window.open('https://studio.youtube.com','_blank')};
+ el('tf374replyIdea').onclick=replyIdea374;
+ el('tf374copyReply').onclick=function(){if(B.lastReply){try{navigator.clipboard.writeText(B.lastReply)}catch(e){}
+   el('tf374ytStatus').textContent='📋 Copied: '+B.lastReply}else el('tf374ytStatus').textContent='No reply yet — tap ✍️ Reply idea first.'};
+ voiceStatus374();
+ bot374('Yo twin! 🤖 I\'m your Stream Bot. Tap 🎙️ and talk, or type. Try: "title ideas", "make a poll", or "!help".',true);
+}
+function show374(){
+ document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on')});
+ el('view-stream').classList.add('on');
+ document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='stream')});
+ var t=el('title');if(t)t.textContent='Stream Bot 🤖';
+ window.scrollTo(0,0);
+}
+window.showStreamBot374=show374;
+
+/* ---------- chat ---------- */
+function add374(text,who){
+ var log=el('tf374log');if(!log)return;
+ var d=document.createElement('div');d.className='tf374msg '+who;d.textContent=text;
+ log.appendChild(d);log.scrollTop=log.scrollHeight;
+}
+function bot374(text,silent){
+ add374(text,'bot');B.lastBot=text;
+ if(B.speak&&!silent)speak374(text);
+}
+function send374(){var i=el('tf374input');var q=i.value.trim();if(!q)return;i.value='';ask374(q)}
+function ask374(q){add374(q,'me');bot374(brain374(q))}
+
+var TIPS=['Say what you\'re doing out loud — silent streams lose people. Narrate like a sports commentator! 🎙️',
+ 'Ask chat a question every few minutes: "W or L chat?" People love voting. 📊',
+ 'Read usernames out loud when someone chats. Hearing their name makes them stay. 📣',
+ 'First 30 seconds matter: say hi, say the game, say the goal. "Today we beat level 5!" 🎯',
+ 'Pin a comment with your schedule so new people know when to come back. 📌',
+ 'Clip your funniest moment after stream and post it as a Short — that brings tomorrow\'s viewers. ✂️',
+ 'Drink water on camera and remind chat too. Healthy streamer = longer streams. 💧',
+ 'End every stream telling people the NEXT stream day/time. 🔁'];
+var tipIx=0;
+function brain374(qRaw){
+ var q=' '+String(qRaw||'').toLowerCase()+' ';
+ if(/!help|help|commands|what can you do/.test(q))
+  return '🤖 I can do:\n• "title ideas" 🎬\n• "make a poll" 📊\n• "shoutout NAME" 📣\n• "chat is quiet" 💬\n• "stream checklist" ✅\n• "tip" 💡\n• "timer" ⏱️\n• Paste a viewer message in the YouTube box → ✍️ Reply idea\nNo fake viewers/donations — real growth only twin.';
+ if(/title/.test(q)){
+  var game=(qRaw.replace(/.*title( ideas?)?( for)?/i,'').trim())||'the game';
+  return '🎬 Title ideas for '+game+':\n1. 🔴 LIVE: Can I Beat '+game+' Today?!\n2. '+game+' but Chat Controls Me 😱\n3. I Tried '+game+' for the FIRST Time…\n4. '+game+' Wins Only Challenge 🏆\n5. Playing '+game+' With YOU — Join Up!\nPick one, twin. Short + exciting wins.'}
+ if(/poll|vote/.test(q))
+  return '📊 Poll idea — ask chat:\n"W or L stream so far? Type W or L!"\nOr: "Next game: 1️⃣ Racing 2️⃣ Shooter 3️⃣ Horror — vote!"\nRead the votes out loud and do the winner. That\'s the trick.';
+ if(/shoutout|shout out/.test(q)){
+  var name=qRaw.replace(/.*shout ?out/i,'').trim()||'friend';
+  return '📣 Say this: "Big shoutout to '+name+'! Thanks for being here twin, you\'re a real one. Everybody drop a W for '+name+' in chat!"'}
+ if(/quiet|no one|nobody|boring|dead chat/.test(q))
+  return '💬 Chat quiet? Do this:\n1. Ask an easy question: "Where\'s everybody from?"\n2. Narrate everything you do.\n3. Start a poll (ask me "make a poll").\n4. Talk like 100 people are watching — clips from quiet streams still blow up later. Keep going twin! 💪';
+ if(/checklist|before|start|setup|ready/.test(q))
+  return '✅ Stream checklist:\n☐ Title + thumbnail set\n☐ Mic test — say a sentence, watch levels\n☐ Water nearby 💧\n☐ Phone on Do Not Disturb\n☐ Say hi + today\'s goal in first 30s\n☐ Pin your schedule comment\nYou got this twin. Hit GO LIVE 🔴';
+ if(/end|bye|finish|outro/.test(q))
+  return '👋 Ending script: "That\'s the stream twin! Thanks everybody who watched and chatted — you\'re the real ones. Next stream is [day/time], don\'t miss it. Drop a W in chat if you had fun. See you next time!" Then end, and clip your best moment. ✂️';
+ if(/timer|how long/.test(q))
+  return B.timerStart?('⏱️ You\'ve been streaming '+fmt374(Date.now()-B.timerStart)+'. '+(Date.now()-B.lastBreak>25*60000?'Time for a water break soon 💧':'Keep going twin!'))
+   :'⏱️ Tap "Start stream timer" below and I\'ll track your stream + break reminders.';
+ if(/tip|advice|grow|viewers|subs/.test(q)){var t=TIPS[tipIx%TIPS.length];tipIx++;return '💡 '+t}
+ if(/donat|money|super ?chat/.test(q))
+  return '💰 Real talk twin: I can\'t make donations happen and fake ones are a scam. Thank every real supporter by name on stream, keep a goal on screen ("Goal: new controller 🎮"), and grow the real audience first.';
+ if(/hello|hi |hey|yo |sup|wasup/.test(q))
+  return 'Yo twin! 🤖 Ready to stream? Ask me "title ideas", "make a poll", or tap 🎙️ and just talk to me.';
+ if(/thank/.test(q))return 'Anytime twin! 💪 Now go make that stream a W.';
+ if(/joke|funny/.test(q))return '😂 Why did the streamer bring a ladder? To reach the high scores! …Okay I\'m a bot, not a comedian. Back to the stream twin.';
+ if(/kingston/.test(q))return '👑 Kingston! Shout him out on stream twin: "Shoutout my boss Kingston!" Want a poll or title next?';
+ if(/who are you|your name/.test(q))return '🤖 I\'m Stream Bot, inside TechFace. I live on your phone — talk to me, I talk back, and I help your stream. No fake anything.';
+ return '🤖 Got it twin. I\'m best at stream stuff — try "title ideas", "make a poll", "chat is quiet", "tip", or "!help".';
+}
+function fmt374(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
+ return (h?h+'h ':'')+m+'m '+ss+'s'}
+
+/* ---------- voice out (TTS) ---------- */
+function speak374(text){
+ try{
+  if(!('speechSynthesis' in window))return;
+  var clean=text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}☐]/gu,'').replace(/\n+/g,'. ');
+  var u=new SpeechSynthesisUtterance(clean);u.rate=1.02;u.pitch=1;
+  var vs=speechSynthesis.getVoices()||[];
+  var v=vs.find(function(x){return/^en/i.test(x.lang)&&/male|david|daniel|guy/i.test(x.name)})||vs.find(function(x){return/^en/i.test(x.lang)});
+  if(v)u.voice=v;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+ }catch(e){}
+}
+function stopSpeak374(){try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- voice in (recognition) ---------- */
+function recog374(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function voiceStatus374(){
+ var s=el('tf374voiceStatus');if(!s)return;
+ var hasRec=!!recog374(),hasTts=('speechSynthesis' in window);
+ s.textContent=(hasRec?'🎙️ Voice talk: ready — tap the mic and speak (phone will ask mic permission).'
+   :'🎙️ Voice talk: not supported in this browser/app view — typing works, or open TechFace in Chrome for mic talk.')
+  +(hasTts?' 🔊 I can talk back.':' 🔊 Voice-back not supported here — I\'ll reply in text.');
+}
+function toggleMic374(){
+ if(B.listening){try{B.rec.stop()}catch(e){}return}
+ var SR=recog374();
+ if(!SR){bot374('🎙️ Mic talk isn\'t supported in this app view twin. Type to me here, or open TechFace in Chrome and the mic button works there. I can still talk back 🔊.');return}
+ stopSpeak374();
+ var rec=new SR();B.rec=rec;rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=1;
+ var mic=el('tf374mic'),inp=el('tf374input');
+ rec.onstart=function(){B.listening=true;mic.classList.add('listening');mic.textContent='⏹️';
+   el('tf374voiceStatus').textContent='🎙️ Listening… talk twin, tap ⏹️ when done.'};
+ rec.onresult=function(ev){
+   var final='',interim='';
+   for(var i=ev.resultIndex;i<ev.results.length;i++){
+     if(ev.results[i].isFinal)final+=ev.results[i][0].transcript;
+     else interim+=ev.results[i][0].transcript;}
+   inp.value=final||interim;
+   if(final){try{rec.stop()}catch(e){}inp.value='';ask374(final.trim())}
+ };
+ rec.onerror=function(ev){
+   var msg=ev&&ev.error==='not-allowed'?'🎙️ Mic permission blocked twin. Allow microphone for TechFace/Chrome in Settings, then tap 🎙️ again.'
+     :ev&&ev.error==='no-speech'?'🎙️ I didn\'t hear anything twin — tap 🎙️ and talk closer.'
+     :'🎙️ Mic hiccup ('+(ev&&ev.error||'unknown')+'). Type to me or tap 🎙️ again.';
+   bot374(msg)};
+ rec.onend=function(){B.listening=false;mic.classList.remove('listening');mic.textContent='🎙️';voiceStatus374()};
+ try{rec.start()}catch(e){bot374('🎙️ Couldn\'t start the mic twin — type to me instead.')}
+}
+
+/* ---------- timer ---------- */
+function toggleTimer374(){
+ var btn=el('tf374timer'),out=el('tf374timerOut');
+ if(B.timerStart){clearInterval(B.timerInt);var total=fmt374(Date.now()-B.timerStart);
+   B.timerStart=0;btn.textContent='⏱️ Start stream timer';
+   out.textContent='🏁 Stream time: '+total+'. Great work twin!';
+   bot374('🏁 Stream done — '+total+'! Clip your best moment and tell chat the next stream time.');return}
+ B.timerStart=Date.now();B.lastBreak=Date.now();btn.textContent='⏹️ Stop timer';
+ bot374('⏱️ Timer started twin! I\'ll remind you to drink water every '+B.breakMin+' minutes. GO LIVE 🔴');
+ B.timerInt=setInterval(function(){
+   out.textContent='⏱️ Streaming: '+fmt374(Date.now()-B.timerStart);
+   if(Date.now()-B.lastBreak>=B.breakMin*60000){B.lastBreak=Date.now();
+     bot374('💧 Break reminder twin! Water + stretch 1 minute. Tell chat BRB.')}
+ },1000);
+}
+
+/* ---------- YouTube helper ---------- */
+function ytId374(v){
+ v=String(v||'').trim();if(!v)return'';
+ var m=v.match(/[?&]v=([A-Za-z0-9_-]{6,})/)||v.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/)
+      ||v.match(/\/live\/([A-Za-z0-9_-]{6,})/)||v.match(/^([A-Za-z0-9_-]{11})$/);
+ return m?m[1]:'';
+}
+function openChat374(){
+ var id=ytId374(el('tf374yt').value);
+ if(!id){el('tf374ytStatus').textContent='Paste your live link first twin (youtube.com/watch?v=…).';return}
+ el('tf374ytStatus').textContent='💬 Opening your REAL live chat — you read + send there. I\'m not connected to it.';
+ window.open('https://www.youtube.com/live_chat?v='+encodeURIComponent(id),'_blank');
+}
+function replyIdea374(){
+ var raw=el('tf374yt').value.trim();
+ var replies=[
+  'Yo welcome in twin! 🔥 Thanks for pulling up — drop a W in chat!',
+  'W question! Let me show you real quick 👀',
+  'Appreciate you being here! Next stream is coming soon, don\'t miss it 🔁',
+  'Haha W in the chat 😂 thanks for watching twin!',
+  'Thanks for the support! Tell me what game I should play next 🎮'];
+ var r=replies[Math.floor(Math.random()*replies.length)];
+ if(/when|next stream|schedule/i.test(raw))r='Next stream soon twin! Turn on notifications 🔔 so you don\'t miss it!';
+ if(/hi|hello|hey|sup/i.test(raw))r='Yoooo welcome in twin! 🔥 How\'s your day going?';
+ if(/good|nice|cool|fire|w\b/i.test(raw))r='W twin!! 🔥 Appreciate you — drop a W in chat!';
+ B.lastReply=r;
+ el('tf374ytStatus').textContent='✍️ Reply idea (copy + paste into YouTube chat yourself): '+r;
+ bot374('✍️ Reply idea: "'+r+'" — tap 📋 Copy, paste it in your live chat.');
+}
+
+build374();
+window.__tf374Brain=brain374;window.__tf374YtId=ytId374;
+
+/* ---------- tests ---------- */
+if(/[?&]test374=1/.test(location.search)){
+ var out=[];function ok(n,c){out.push((c?'PASS ':'FAIL ')+n)}
+ show374();
+ ok('stream tab exists',!!el('view-stream')&&!!document.querySelector('nav [data-v="stream"]'));
+ ok('marker v3.7.4',el('ftVersionMarker').textContent.includes('v3.7.4'));
+ ok('help brain',/title ideas/i.test(brain374('!help')));
+ ok('title brain',/LIVE/.test(brain374('title ideas for Fortnite')));
+ ok('poll brain',/W or L/.test(brain374('make a poll')));
+ ok('shoutout brain',/Kingston/.test(brain374('shoutout Kingston')));
+ ok('quiet brain',/question/i.test(brain374('chat is quiet')));
+ ok('no fake viewers note',/fake/i.test(el('view-stream').textContent));
+ ok('youtube not-connected note',/Not connected to YouTube/.test(el('view-stream').textContent));
+ ok('yt id parse',ytId374('https://www.youtube.com/watch?v=abcDEF123_-')==='abcDEF123_-');
+ ok('yt live parse',ytId374('https://youtube.com/live/abcDEF123_-?x=1')==='abcDEF123_-');
+ ok('voice status honest',/Voice talk/.test(el('tf374voiceStatus').textContent));
+ ask374('tip');ok('ask adds bot reply',el('tf374log').children.length>=3);
+ var d=document.createElement('div');d.id='test374out';d.textContent=out.join('\n');
+ document.body.appendChild(d);console.log(out.join('\n'));
+}
+})();
+</script>
+<!--/TF374-->
 </body></html>
