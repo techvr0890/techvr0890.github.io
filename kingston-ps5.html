@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kingston PS5 — TechVR0890</title><link rel="icon" href="kingston-ps5-icon-192.png">
+<link rel="apple-touch-icon" href="kingston-ps5-icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kingston PS5">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#06122e">
+<link rel="manifest" href="manifest-kingston-ps5.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#050a1c,#0a2a6b 60%,#123);color:#fff;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 90px}
+h1{font-size:30px;margin:8px 0 2px}.sub{opacity:.88;margin:0 0 14px;line-height:1.45}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px;margin:14px 0}
+.big{width:100%;padding:22px;font-size:23px;font-weight:800;border:0;border-radius:16px;background:#00c853;color:#fff;cursor:pointer}
+.big:active{transform:scale(.98)}
+.btn{display:block;width:100%;padding:15px;margin:10px 0;font-size:17px;font-weight:700;border:0;border-radius:14px;background:#fff;color:#0a2a6b;text-align:center;text-decoration:none;cursor:pointer}
+.btn.blue{background:#2979ff;color:#fff}
+input{width:100%;padding:13px;margin:6px 0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-size:16px}
+label{font-size:14px;opacity:.92}
+#status{background:rgba(0,0,0,.42);border-radius:12px;padding:12px;min-height:52px;white-space:pre-wrap;font-size:15px;line-height:1.45}
+ol li{margin:8px 0;line-height:1.5}.note{font-size:14px;opacity:.9;line-height:1.55}
+.pad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+.pad button{padding:18px 0;font-size:22px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(4,12,32,.96);display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}nav button span{display:block;font-size:22px}
+.tab{display:none}.tab.on{display:block}.ver{opacity:.65;font-size:12px;text-align:center}
+</style></head><body><div class="wrap">
+<h1>🎮 Kingston PS5</h1><p class="sub">For Kingston: wake your PS5, jump into Remote Play, and play from your phone.</p>
+
+<section id="tab-home" class="tab on">
+ <div class="card">
+  <button class="big" onclick="wake()">⏻ WAKE MY PS5</button>
+  <p class="note" id="modeNote"></p>
+  <div id="status">Ready. Same Wi-Fi as the PS5 works best.</div>
+ </div>
+ <div class="card">
+  <button class="btn blue" onclick="discover()">🔎 Find my PS5 on Wi-Fi</button>
+  <label>PS5 name</label><input id="name" placeholder="Kingston PS5">
+  <label>PS5 IP address (PS5 Settings → Network → Connection Status → View Connection Status)</label><input id="ip" placeholder="192.168.1.50" inputmode="decimal">
+  <label>PS5 MAC address (same screen — needed for Android wake)</label><input id="mac" placeholder="AA:BB:CC:DD:EE:FF">
+  <label>Wake credential (optional, advanced — from PS5 registration)</label><input id="cred" placeholder="Leave blank if you don't have one">
+  <button class="btn" onclick="save()">💾 Save PS5</button>
+ </div>
+ <div class="card">
+  <button class="btn blue" onclick="remotePlay()">▶️ Open PS Remote Play</button>
+  <a class="btn" href="https://apps.apple.com/app/ps-remote-play/id1436192460">⬇️ Get PS Remote Play (iPhone)</a>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=com.playstation.remoteplay">⬇️ Get PS Remote Play (Android)</a>
+  <p class="note">Remote Play is Sony's official app — it streams your PS5 to your phone and can wake it after you pair once: PS5 Settings → System → Remote Play → Link Device, then type the code in the app.</p>
+ </div>
+</section>
+
+<section id="tab-pad" class="tab">
+ <div class="card"><h3>Controller / play</h3>
+ <p class="note">Real control happens inside PS Remote Play (Sony blocks other apps from sending controller input). Pair a DualSense to your phone with Bluetooth for the best feel, or use Remote Play's on-screen pad.</p>
+ <div class="pad">
+  <button onclick="remotePlay()">△</button><button onclick="remotePlay()">○</button><button onclick="remotePlay()">✕</button>
+  <button onclick="remotePlay()">□</button><button onclick="remotePlay()">⏯</button><button onclick="remotePlay()">PS</button>
+ </div>
+ <button class="btn blue" onclick="remotePlay()">▶️ Open Remote Play controller</button></div>
+</section>
+
+<section id="tab-setup" class="tab">
+ <div class="card"><h3>⚙️ PS5 settings so wake works</h3>
+ <ol>
+  <li>PS5 <b>Settings → System → Power Saving → Features Available in Rest Mode</b> → turn ON <b>Stay Connected to the Internet</b> and <b>Enable Turning On PS5 from Network</b>.</li>
+  <li><b>Settings → System → Remote Play</b> → turn ON <b>Enable Remote Play</b>, then <b>Link Device</b> and pair the PS Remote Play app once.</li>
+  <li>Put the PS5 in <b>Rest Mode</b> (orange light), not fully off — wake only works from Rest Mode.</li>
+  <li>Phone on the <b>same Wi-Fi</b> as the PS5. Wired PS5 = most reliable.</li>
+  <li><b>iPhone:</b> Apple doesn't let web apps send wake packets, so on iPhone the ⏻ button opens PS Remote Play — tap your PS5 there and it wakes. <b>Android app:</b> ⏻ sends the real wake packet right from the phone (needs the MAC saved above).</li>
+ </ol>
+ <p class="note">If wake doesn't work: check the Rest Mode settings above, confirm the MAC is typed right, and try PS Remote Play's built-in wake after pairing. Some routers block broadcast packets between Wi-Fi bands — put phone + PS5 on the same band. Don't cut PS5 power with a smart plug — that can corrupt saves.</p></div>
+</section>
+<p class="ver">Kingston PS5 v1.0 — TechVR0890</p>
+</div>
+<nav>
+ <button onclick="show('home')"><span>⏻</span>Wake</button>
+ <button onclick="show('pad')"><span>🎮</span>Controller</button>
+ <button onclick="show('setup')"><span>⚙️</span>Setup</button>
+</nav>
+<script>
+var $=function(id){return document.getElementById(id)};
+function show(t){document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on')});$('tab-'+t).classList.add('on');window.scrollTo(0,0)}
+function say(m){$('status').textContent=m}
+['name','ip','mac','cred'].forEach(function(k){var v=localStorage.getItem('kps5_'+k);if(v)$(k).value=v});
+function save(){['name','ip','mac','cred'].forEach(function(k){localStorage.setItem('kps5_'+k,$(k).value.trim())});say('Saved ✅ Now put PS5 in Rest Mode and tap ⏻ WAKE.')}
+var native=!!(window.PS5Bridge);
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+$('modeNote').textContent=native?'Android app mode: wake packets are sent right from your phone.':(ios?'iPhone mode: Apple blocks web wake packets, so ⏻ opens PS Remote Play — tap your PS5 there to wake it. Pair once in Setup.':'Web mode: browsers can\'t send wake packets — install the Android app for the ⏻ button, or use PS Remote Play wake.');
+function wake(){
+ var mac=$('mac').value.trim(),ip=$('ip').value.trim(),cred=$('cred').value.trim();
+ if(!native){say('Opening PS Remote Play — tap your PS5 there and it wakes from Rest Mode 🎮');setTimeout(remotePlay,600);return}
+ if(!mac&&!cred){say('Add your PS5 MAC address first (Setup tab shows where), tap Save, then WAKE.');return}
+ say('Sending wake to '+($('name').value||'your PS5')+'… watch the PS5 light turn white.');
+ try{PS5Bridge.wake(mac,ip,cred)}catch(e){say('Wake failed: '+e)}
+}
+function discover(){
+ if(!native){say(ios?'Finding PS5 needs the Android app (iPhone web can\'t scan Wi-Fi). Type IP + MAC manually — Setup tab shows where. Remote Play finds it automatically after pairing.':'Finding PS5 needs the Android app (browsers can\'t scan Wi-Fi). Type IP + MAC manually — Setup tab shows where.');return}
+ say('Searching Wi-Fi for PS5… (few seconds)');try{PS5Bridge.discover()}catch(e){say('Search failed: '+e)}
+}
+window.onPs5Found=function(json){
+ try{var d=JSON.parse(json);
+  if(d.error){say('No PS5 answered 😕 Check: PS5 in Rest Mode, same Wi-Fi, “Enable Turning On PS5 from Network” ON.');return}
+  if(d.ip)$('ip').value=d.ip; if(d.mac)$('mac').value=d.mac; if(d.name)$('name').value=d.name;
+  save();say('Found 🎮 '+(d.name||'PS5')+(d.type?' ('+d.type+')':'')+'\nIP: '+(d.ip||'?')+'  MAC: '+(d.mac||'?')+'\nStatus: '+(d.status||'?')+'\nTap ⏻ WAKE!');
+ }catch(e){say('Found something but could not read it: '+json)}
+};
+window.onWakeResult=function(m){say(m)};
+function remotePlay(){
+ if(native){try{PS5Bridge.openRemotePlay();return}catch(e){}}
+ location.href=ios?'https://apps.apple.com/app/ps-remote-play/id1436192460':'https://play.google.com/store/apps/details?id=com.playstation.remoteplay';
+}
+if(location.search.indexOf('test=1')>-1){document.title='TEST';var t=[];t.push('tabs:'+document.querySelectorAll('.tab').length);t.push('wake:'+(typeof wake));t.push('native:'+native);t.push('ios:'+ios);document.body.setAttribute('data-test',t.join(' '))}
+</script></body></html>
