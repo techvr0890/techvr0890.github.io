@@ -199,7 +199,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.7.2 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.7.3 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -3839,7 +3839,7 @@ function ensureMusicBtns(){
   bind371(d,function(){say('🎵 Music — both hear');openMusic371()});
  }
  var marker=el('ftVersionMarker');
- if(marker)marker.textContent='✅ TechFace v3.7.2 — Declined ❌ + Watch ▶️ + Spotify 🎵 + Share 🖥️';
+ if(marker)marker.textContent='✅ TechFace v3.7.3 — Declined ❌ + Watch ▶️ + Spotify 🎵 + Share 🖥️';
 }
 function bind371(b,fire){
  if(b.__tf371Bound)return;b.__tf371Bound=true;b.__tf370Bound=true;b.__ftBound=true;
@@ -4202,7 +4202,7 @@ if(location.search.includes('test371')){(async function(){
 })();
 </script>
 <!--/TF371-->
-<!-- TF372 TechFace v3.7.2: declined/busy/no-answer + Watch Together sync + Spotify search in call + native share + Kingston inbound clarity -->
+<!-- TF372 TechFace v3.7.3: declined/busy/no-answer + Watch Together sync + Spotify search in call + native share + Kingston inbound clarity -->
 <style>
 #outgoing.finished372 .callbtns,#outgoing.finished372 #smsFallback{display:none!important}
 #tf372OutBtns{display:none;gap:14px;justify-content:center;margin-top:26px;flex-wrap:wrap}
@@ -4215,7 +4215,7 @@ if(location.search.includes('test371')){(async function(){
 #ytFrame{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
 </style>
 <script>
-/* v3.7.2 (Arya Dec 18 11:03pm): 1) Decline stops ringing + "[Name] declined"
+/* v3.7.3 (Arya Dec 18 11:03pm): 1) Decline stops ringing + "[Name] declined"
    screen (busy/no-answer/unavailable distinct), decline tombstone+repeats+ack
    so ring repeats can never resurrect a declined call. 2) Watch YouTube
    together: search/paste, synced load/play/pause/seek, call PiP.
@@ -4238,7 +4238,7 @@ function sendPeers372(obj){peers372().forEach(function(id){try{sendTo(id,Object.
 
 /* ---------- version marker + Kingston inbound status card ---------- */
 function marker372(){var m=el('ftVersionMarker');
- if(m)m.textContent='✅ TechFace v3.7.2 — Declined ❌ + Watch ▶️ + Spotify 🎵 + Share 🖥️'}
+ if(m)m.textContent='✅ TechFace v3.7.3 — Declined ❌ + Watch ▶️ + Spotify 🎵 + Share 🖥️'}
 function inboundCard372(){
  var st=el('ftInboundStatus');if(!st||el('tf372InboundCard'))return;
  var d=document.createElement('div');d.id='tf372InboundCard';d.className='tf372state';
@@ -4669,7 +4669,7 @@ window.shareScreen=async function(){
   return window.questShareToggle();
  if(typeof __tf370Share!=='undefined'&&__tf370Share.active)return tf370StopShare(false);
  if(window.AndroidShare&&AndroidShare.startScreenShare)return nativeShare372('direct');
- if(window.AndroidShare){say('🖥️ Update TechFace APK (v3.7.2) for in-app screen share — call keeps going');return false}
+ if(window.AndroidShare){say('🖥️ Update TechFace APK (v3.7.3) for in-app screen share — call keeps going');return false}
  if(typeof screenStream!=='undefined'&&screenStream&&typeof stopShare==='function')return stopShare();
  if(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia){
   try{
@@ -4691,7 +4691,7 @@ window.ftShareScreen=async function(){
   return window.questShareToggle();
  if(typeof __tf370Share!=='undefined'&&__tf370Share.active)return tf370StopShare(false);
  if(window.AndroidShare&&AndroidShare.startScreenShare)return nativeShare372('ft');
- if(window.AndroidShare){say('🖥️ Update TechFace APK (v3.7.2) for in-app screen share — call keeps going');return false}
+ if(window.AndroidShare){say('🖥️ Update TechFace APK (v3.7.3) for in-app screen share — call keeps going');return false}
  if(typeof _ftScreenTrack!=='undefined'&&_ftScreenTrack){
   var st=_ftScreenTrack;_ftScreenTrack=null;
   try{if(typeof _ftCamTrack!=='undefined'&&_ftCamTrack&&_ftCamTrack.readyState!=='ended')
@@ -4721,7 +4721,7 @@ if(location.search.includes('test372')){(async function(){
  await sleep(1000);
  window.__ftTestMode=true;
  var OTHER=(myId==='KINGSTON')?'TECHVR0890':'KINGSTON';var ONAME=(OTHER==='KINGSTON')?'Kingston':'Arya';
- ok('v3.7.2 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.2'));
+ ok('v3.7.3 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.3'));
  ok('kingston inbound card honest',!!el('tf372InboundCard')
   &&el('tf372InboundCard').textContent.includes('pops up full-screen')
   &&el('tf372InboundCard').textContent.includes('not proven'));
@@ -4831,4 +4831,312 @@ if(location.search.includes('test372')){(async function(){
 })();
 </script>
 <!--/TF372-->
+<!-- TF373 TechFace v3.7.3: call audio fix (mic ensure + remote audio unlock + watchdog + diagnostics) -->
+<style>
+#tf373diag{position:absolute;left:12px;top:12px;z-index:7;display:none;background:rgba(28,28,30,.88);color:#fff;border-radius:14px;padding:8px 11px;font:700 13px -apple-system,system-ui,sans-serif;max-width:86%}
+#tf373diag.on{display:block}
+#tf373fix{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:60;display:none;background:#34c759;color:#fff;border:0;border-radius:20px;padding:18px 26px;font:900 22px -apple-system,system-ui,sans-serif;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+#tf373fix.on{display:block}
+#call.minimized #tf373diag,#call.minimized #tf373fix{display:none}
+</style>
+<script>
+/* v3.7.3 (Arya+Kingston Dec 18 11:36pm: direct call, neither hears the other).
+   Suspects fixed here:
+   1) rebuildRemoteSplit() built a NEW MediaStream every call and always
+      reassigned #remoteAudio.srcObject -> iOS/Android can re-block unmuted
+      autoplay after each reassignment. Now: stable stream, assign only when
+      the audio track set actually changes, play-retry ladder, and a big
+      "Tap for sound" button if play() is rejected (real user gesture unlock).
+   2) getMedia() returned a cached localStream even with a dead/disabled mic
+      track, and its last fallback was video-only (no mic at all). Now mic is
+      ensured live+enabled (unless user muted) on call start, on connect, on
+      watchdog ticks and on peer 'audio-request'; missing mic is re-acquired
+      audio-only and replaceTrack/addTrack + renegotiate.
+   3) No feedback when audio bytes never flow. Watchdog reads getStats
+      inbound/outbound audio bytes, shows a visible diagnostics chip
+      (mic / speaker / receiving / sending), and asks the peer to fix its mic
+      (audio-request) when nothing arrives; peer does the same back.
+   4) Music-mix mute interval read window.muted (never set; `muted` is a let)
+      -> toggleMute now mirrors window.muted. Cleanup stops music mix first
+      so a stale mixed track cannot replace the mic on the next call. */
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+function say(m){try{toast(m)}catch(e){}}
+var A={ctx:null,unlocked:false,stableAudio:null,stableKey:'',lastIn:0,lastOut:0,
+ inFlow:false,outFlow:false,connectedAt:0,lastReq:0,fixShown:false,ensuring:false};
+window.__tf373=A;
+
+function marker373(){var m=el('ftVersionMarker');
+ if(m)m.textContent='✅ TechFace v3.7.3 — Sound 🔊 fix (v3.7.2 declined/watch/spotify/share)'}
+setInterval(marker373,1500);marker373();
+
+/* ---------- audio unlock (user gesture) ---------- */
+function unlockAudio373(){
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(AC){if(!A.ctx)A.ctx=new AC();if(A.ctx.state==='suspended')A.ctx.resume()}
+ }catch(e){}
+ A.unlocked=true;
+ playRemote373('unlock');
+}
+document.addEventListener('pointerdown',function(){unlockAudio373()},true);
+document.addEventListener('touchend',function(){unlockAudio373()},true);
+
+/* ---------- stable remote audio ---------- */
+function fixBtn373(show){
+ var b=el('tf373fix');
+ if(!b){b=document.createElement('button');b.id='tf373fix';b.type='button';
+  b.textContent='🔊 Tap for sound';
+  b.onclick=function(){unlockAudio373();speakerOn=true;applySpeaker(false);playRemote373('fix-tap')};
+  var st=el('callStage');if(st)st.appendChild(b)}
+ b.classList.toggle('on',!!show);A.fixShown=!!show;
+}
+function playRemote373(reason){
+ try{
+  var v=el('remoteVid'),a=el('remoteAudio');if(!a)return Promise.resolve(false);
+  if(v){v.muted=true;v.play&&v.play().catch(function(){})}
+  a.muted=!speakerOn;a.volume=speakerOn?1:0;
+  if(!a.srcObject||!a.srcObject.getAudioTracks||!a.srcObject.getAudioTracks().length)
+   return Promise.resolve(false);
+  var p=a.play();
+  if(p&&p.catch)return p.then(function(){fixBtn373(false);return true})
+   .catch(function(){if(speakerOn)fixBtn373(true);return false});
+  return Promise.resolve(true);
+ }catch(e){return Promise.resolve(false)}
+}
+window.playRemote373=playRemote373;
+/* override split rebuild: stable streams, assign only on track-set change */
+var _origRebuild=(typeof rebuildRemoteSplit==='function')?rebuildRemoteSplit:null;
+window.rebuildRemoteSplit=function(){
+ try{
+  var v=el('remoteVid'),a=el('remoteAudio');if(!remoteStream||!v||!a)return;
+  var vt=remoteStream.getVideoTracks(),at=remoteStream.getAudioTracks();
+  var vkey=vt.map(function(t){return t.id}).join(',');
+  if(v.__tf373key!==vkey){v.__tf373key=vkey;v.srcObject=new MediaStream(vt)}
+  var akey=at.map(function(t){return t.id}).join(',');
+  if(at.length&&A.stableKey!==akey){
+   A.stableKey=akey;A.stableAudio=new MediaStream(at);a.srcObject=A.stableAudio;
+  }
+  v.style.display=(current&&current.audio)?'none':'block';
+  if(vt.length&&vt.some(function(t){return t.readyState==='live'&&!t.muted})&&!(current&&current.audio)){
+   var av=el('callAvatar');if(av)av.style.display='none'}
+  playRemote373('split');
+ }catch(e){if(_origRebuild)_origRebuild()}
+};
+try{rebuildRemoteSplit=window.rebuildRemoteSplit}catch(e){}
+
+/* ---------- mic ensure ---------- */
+function micState373(){
+ var t=null;try{t=localStream&&localStream.getAudioTracks()[0]}catch(e){}
+ return {track:t||null,live:!!(t&&t.readyState==='live'),
+  enabled:!!(t&&t.enabled),muted:!!(typeof muted!=='undefined'&&muted)};
+}
+async function ensureMic373(reason){
+ if(A.ensuring)return false;A.ensuring=true;
+ try{
+  var st=micState373();
+  if(st.live){
+   if(!st.muted&&!st.enabled)st.track.enabled=true;
+   /* sender must carry this exact live track (not a stale music mix) */
+   if(pc&&pc.getSenders&&!(window.__tf371Music&&window.__tf371Music.active)){
+    var snd=pc.getSenders().find(function(x){return x.track&&x.track.kind==='audio'})
+      ||pc.getSenders().find(function(x){return !x.track});
+    if(snd&&snd.track!==st.track){try{await snd.replaceTrack(st.track)}catch(e){}}
+    else if(!snd&&localStream){try{pc.addTrack(st.track,localStream);await renegotiate()}catch(e){}}
+   }
+   return true;
+  }
+  /* mic missing/ended: re-acquire audio-only (never video-only fallback) */
+  var ms=await navigator.mediaDevices.getUserMedia(
+   {audio:{echoCancellation:true,noiseSuppression:true},video:false});
+  var nt=ms.getAudioTracks()[0];if(!nt)return false;
+  nt.enabled=!st.muted;
+  if(!localStream)localStream=new MediaStream();
+  localStream.getAudioTracks().forEach(function(t){try{t.stop()}catch(e){}localStream.removeTrack(t)});
+  localStream.addTrack(nt);
+  if(pc&&pc.getSenders){
+   var s2=pc.getSenders().find(function(x){return x.track&&x.track.kind==='audio'})
+     ||pc.getSenders().find(function(x){return !x.track});
+   if(s2){try{await s2.replaceTrack(nt)}catch(e){}}
+   else{try{pc.addTrack(nt,localStream)}catch(e){}}
+   try{await renegotiate()}catch(e){}
+  }
+  say('🎤 Mic fixed — they should hear you');
+  return true;
+ }catch(e){
+  say('🎤 Mic blocked — allow Microphone for TechFace in Settings');
+  return false;
+ }finally{A.ensuring=false}
+}
+window.ensureMic373=ensureMic373;
+
+/* getMedia: drop cached stream whose mic died, so a fresh one is acquired */
+if(typeof getMedia==='function'){
+ var _origGetMedia=getMedia;
+ window.getMedia=async function(audio){
+  try{
+   if(localStream&&localStream.getTracks().length){
+    var at=localStream.getAudioTracks();
+    if(!at.length||at.every(function(t){return t.readyState!=='live'})){
+     localStream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+     localStream=null;
+    }
+   }
+  }catch(e){}
+  var s=await _origGetMedia(audio);
+  ensureMic373('getMedia');
+  return s;
+ };
+ try{getMedia=window.getMedia}catch(e){}
+}
+
+/* toggleMute: mirror window.muted for the v3.7.1 music-mix interval */
+if(typeof toggleMute==='function'){
+ var _origToggleMute=toggleMute;
+ window.toggleMute=function(){_origToggleMute();
+  try{window.muted=muted}catch(e){}
+  if(!muted)ensureMic373('unmute');diag373()};
+ try{toggleMute=window.toggleMute}catch(e){}
+}
+
+/* cleanup: stop music mix before tracks are stopped */
+if(typeof cleanupCall==='function'){
+ var _origCleanup=cleanupCall;
+ window.cleanupCall=function(){
+  try{if(window.__tf371Music&&window.__tf371Music.active&&window.stopMusic371)stopMusic371(true)}catch(e){}
+  A.stableAudio=null;A.stableKey='';A.inFlow=A.outFlow=false;A.connectedAt=0;
+  fixBtn373(false);var d=el('tf373diag');if(d)d.classList.remove('on');
+  _origCleanup();
+ };
+ try{cleanupCall=window.cleanupCall}catch(e){}
+}
+
+/* peer asks us to fix mic / we ask peer */
+if(typeof handleRingMsg==='function'){
+ var _origHandle=handleRingMsg;
+ window.handleRingMsg=function(topic,msg){
+  var o=null;try{o=JSON.parse(msg)}catch(e){}
+  if(o&&o.type==='audio-request'&&o.room===callId&&o.from!==myId){
+   ensureMic373('peer-request');playRemote373('peer-request');return;
+  }
+  return _origHandle(topic,msg);
+ };
+ try{handleRingMsg=window.handleRingMsg}catch(e){}
+}
+
+/* ---------- diagnostics chip + watchdog ---------- */
+function diag373(){
+ var d=el('tf373diag');
+ if(!d){d=document.createElement('div');d.id='tf373diag';
+  var st=el('callStage');if(st)st.appendChild(d)}
+ var on=el('call')&&el('call').classList.contains('on');
+ d.classList.toggle('on',!!on);if(!on)return;
+ var ms=micState373();
+ d.textContent='🎤 '+(ms.muted?'muted':(ms.live&&ms.enabled?'mic on':'mic OFF'))
+  +' • 🔊 '+(speakerOn?'speaker':'earpiece')
+  +' • ⬇️ '+(A.inFlow?'hearing them':'no sound yet')
+  +' • ⬆️ '+(A.outFlow?'they hear you':'not sending yet');
+}
+window.diag373=diag373;
+setInterval(async function(){
+ try{
+  var on=el('call')&&el('call').classList.contains('on');
+  if(!on||!pc)return;
+  if(pc.connectionState==='connected'&&!A.connectedAt)A.connectedAt=Date.now();
+  ensureMic373('watchdog');
+  var a=el('remoteAudio');
+  if(a&&a.srcObject&&a.paused&&speakerOn)playRemote373('watchdog');
+  if(pc.getStats){
+   var stats=await pc.getStats(),inB=0,outB=0;
+   stats.forEach(function(r){
+    if(r.type==='inbound-rtp'&&r.kind==='audio')inB+=r.bytesReceived||0;
+    if(r.type==='outbound-rtp'&&r.kind==='audio')outB+=r.bytesSent||0;
+   });
+   A.inFlow=inB>A.lastIn&&A.lastIn>0||inB>2000;
+   A.outFlow=outB>A.lastOut&&A.lastOut>0||outB>2000;
+   A.lastIn=inB;A.lastOut=outB;
+   /* connected 6s+ but no inbound audio: ask peer to fix their mic */
+   if(A.connectedAt&&Date.now()-A.connectedAt>6000&&!A.inFlow&&
+      Date.now()-A.lastReq>8000&&callPeer&&typeof sendTo==='function'){
+    A.lastReq=Date.now();
+    sendTo(callPeer,{type:'audio-request',from:myId,room:callId,ts:Date.now()});
+   }
+  }
+  diag373();
+ }catch(e){}
+},2000);
+/* call start / answer: unlock + mic + speaker, immediately */
+if(typeof showCallUI==='function'){
+ var _origShow=showCallUI;
+ window.showCallUI=function(n,a,s){_origShow(n,a,s);
+  speakerOn=true;try{applySpeaker(false)}catch(e){}
+  unlockAudio373();ensureMic373('showCallUI');diag373();
+  [400,1200,3000].forEach(function(ms){setTimeout(function(){
+   ensureMic373('retry');playRemote373('retry');diag373()},ms)});
+ };
+ try{showCallUI=window.showCallUI}catch(e){}
+}
+
+/* ---------- ?test373=1 mocks only ---------- */
+if(location.search.includes('test373')){(async function(){
+ var out=[],ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
+ var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+ marker373();
+ ok('v3.7.3 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.3'));
+ /* stable remote audio: same srcObject across rebuilds */
+ var AC=window.AudioContext||window.webkitAudioContext;
+ var ctx=new AC(),dest=ctx.createMediaStreamDestination();
+ var osc=ctx.createOscillator();osc.connect(dest);osc.start();
+ remoteStream=new MediaStream(dest.stream.getAudioTracks());
+ current={code:'KINGSTON',name:'Kingston',audio:false};
+ el('call').classList.add('on');speakerOn=true;
+ rebuildRemoteSplit();var first=el('remoteAudio').srcObject;
+ rebuildRemoteSplit();rebuildRemoteSplit();
+ ok('stable remoteAudio srcObject',!!first&&el('remoteAudio').srcObject===first);
+ ok('remote audio track present',first.getAudioTracks().length===1);
+ /* play rejection shows tap-for-sound, tap unlock hides it */
+ await sleep(900);speakerOn=true;el('call').classList.add('on');
+ var a=el('remoteAudio'),_play=a.play.bind(a),reject=true;
+ Object.defineProperty(a,'play',{configurable:true,value:function(){return reject?Promise.reject(new Error('blocked')):_play()}});
+ await playRemote373('test');await sleep(30);
+ ok('tap-for-sound shown on blocked play',el('tf373fix').classList.contains('on'));
+ reject=false;Object.defineProperty(a,'play',{configurable:true,value:function(){return Promise.resolve()}});
+ el('tf373fix').click();await sleep(30);
+ ok('tap unlock hides button',!el('tf373fix').classList.contains('on'));
+ Object.defineProperty(a,'play',{configurable:true,value:_play});
+ /* mic ensure: disabled track re-enabled unless muted */
+ var mt=dest.stream.getAudioTracks()[0];
+ localStream=new MediaStream([mt]);muted=false;mt.enabled=false;
+ pc=null;await ensureMic373('test');
+ ok('mic re-enabled',mt.enabled===true);
+ muted=true;mt.enabled=false;await ensureMic373('test');
+ ok('user mute respected',mt.enabled===false);
+ muted=false;mt.enabled=true;
+ /* sender stale track replaced with live mic */
+ var sender={track:{kind:'audio',id:'stale'},replaceTrack:async function(t){this.track=t}};
+ pc={getSenders:function(){return[sender]},connectionState:'connected',
+     getStats:async function(){return new Map()}};
+ await ensureMic373('test');
+ ok('sender carries live mic',sender.track===mt);
+ /* diagnostics chip */
+ A.inFlow=true;A.outFlow=false;diag373();
+ ok('diagnostics visible',el('tf373diag').classList.contains('on')
+   &&el('tf373diag').textContent.includes('mic on')
+   &&el('tf373diag').textContent.includes('hearing them'));
+ /* audio-request handler triggers mic ensure without breaking signaling */
+ callId='R373';callPeer='KINGSTON';
+ var handled=true;try{handleRingMsg('t',JSON.stringify(
+   {type:'audio-request',from:'KINGSTON',room:'R373'}))}catch(e){handled=false}
+ ok('audio-request handled',handled);
+ /* toggleMute mirrors window.muted */
+ toggleMute();ok('window.muted mirrored',window.muted===true&&muted===true);
+ toggleMute();ok('unmute mirrored',window.muted===false&&muted===false);
+ osc.stop();el('call').classList.remove('on');current=null;pc=null;
+ var d=document.createElement('div');d.id='test373out';d.textContent=out.join('\n');
+ document.body.appendChild(d);console.log(out.join('\n'));
+})()}
+})();
+</script>
+<!--/TF373-->
 </body></html>
