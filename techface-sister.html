@@ -199,7 +199,7 @@ main{max-width:620px}
   <div class="card" id="homeRecents"></div>
   <div class="section">Contacts</div>
   <div class="card" id="homeContacts"></div>
-  <p class="note">TechFace v3.7.1 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
+  <p class="note">TechFace v3.7.2 now <b>rings</b>: save a friend's TechFace ID in Contacts, tap 📹, and their phone rings full-screen — if TechFace is open (or in the background) on their phone. It is not Apple FaceTime and cannot ring an iPhone's FaceTime. In TechFace it rings full-screen. For other apps/closed, tap Out-of-App Call Alerts once (free ntfy app) — then a tap on the alert opens TechFace to answer.</p>
  </section>
  <!-- CONTACTS -->
  <section class="view" id="view-contacts">
@@ -1065,7 +1065,7 @@ function enableOutOfAppAlerts(){enableNotifications();const topic=wakeTopic(myId
  ${nat?'':'<button class="act" onclick="window.open(\'https://ntfy.sh/'+topic+'\',\'_blank\')">Open My Alert Topic &amp; Subscribe</button>'}
  <button class="act" onclick="copyText('${topic}')">Copy Topic</button>
  <button class="act gray" onclick="closeSheet()">Done</button>
- <p class="note">Caller must use TechFace 📹 call. Wake sends instantly now (was 20s delay — fixed v3.7.1).</p>`)}
+ <p class="note">Caller must use TechFace 📹 call. Wake sends instantly.</p>`)}
 function smsFallback(){if(!outgoing)return;const name=outgoing.name,id=outgoing.id;
  let c=contacts.find(x=>(x.tfid||x.code)===id);let phone=c&&c.phone?String(c.phone).replace(/[^0-9+]/g,''):'';
  if(!phone){phone=prompt('Text '+name+' — type their phone number (saved only on this phone):','')||'';phone=phone.replace(/[^0-9+]/g,'');
@@ -2613,7 +2613,7 @@ document.addEventListener('DOMContentLoaded',ftRenderStatus);setTimeout(ftRender
 /* ?test363=1 self-test: mock bridge+LiveKit, no real call/keys */
 if(location.search.includes('test363')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.'));
  ok('app key field',!!$('ftAppKey'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');ftRenderStatus();
  ok('bridge mode status',ftCfg().mode==='chert'&&$('ftBridgeStatus').textContent.includes('bridge server'));
@@ -2752,7 +2752,7 @@ setTimeout(ftJoinInbound,2500);
 /* ?test364=1 self-test: mock bridge, no real call/keys */
 if(location.search.includes('test364')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.'));
  ok('inbound note Kingston number',document.body.innerHTML.includes('628-224-4223'));
  LS.set('ftBridgeUrl','https://bridge.example.test');LS.set('ftBridgeMode','chert');LS.set('ftAppKey','test-app-key');
  window.__ftTestMode=true;var calls=[],origFetch=window.fetch;
@@ -2771,7 +2771,7 @@ if(location.search.includes('test364')){(async function(){var out=[];var ok=func
 /* ?test365=1 self-test: camera failure -> audio+avatar fallback, inbound release */
 if(location.search.includes('test365')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.'));
  window.__ftTestMode=true;
  var disconnected=false;
  _ftInRoom={disconnect:async function(){disconnected=true}};_ftInState='waiting';
@@ -2794,7 +2794,7 @@ if(location.search.includes('test365')){(async function(){var out=[];var ok=func
 /* ?test366=1 self-test: unlimited link validation/save/join, no real call */
 if(location.search.includes('test366')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,600)});
- ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.'));
  ok('unlimited in marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('Unlimited'));
  window.__ftTestMode=true;
  var good='https://facetime.apple.com/join#v=1&p=test&k=test';
@@ -3069,7 +3069,7 @@ async function imSend(){
 /* ?test367=1 self-test: numpad + iMessage payloads + bottom controls */
 if(location.search.includes('test367')){(async function(){var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
  await new Promise(function(r){setTimeout(r,700)});
- ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.1'));
+ ok('v3.7.1 marker',!!$('ftVersionMarker')&&$('ftVersionMarker').textContent.includes('v3.7.'));
  window.__ftTestMode=true;
  /* numpad */
  go('keypad');dialRender();
@@ -3705,7 +3705,7 @@ if(location.search.includes('test370')){(async function(){
  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
  await sleep(800);
  window.__ftTestMode=true;
- ok('v3.7.1 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.1'));
+ ok('v3.7.1 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.'));
  ok('add button + labels',!!el('ftAddBtn')&&el('ftAddBtn').textContent.includes('Add')&&el('ftEnd').textContent.includes('End'));
  var ctl=getComputedStyle(el('ftControls')),sh=getComputedStyle(el('sheetWrap')),tst=getComputedStyle(el('toast'));
  ok('controls above sheet/nav, toast no-block',parseInt(ctl.zIndex)>parseInt(sh.zIndex)&&ctl.pointerEvents==='auto'&&tst.pointerEvents==='none'&&parseInt(sh.zIndex)>200);
@@ -3839,7 +3839,7 @@ function ensureMusicBtns(){
   bind371(d,function(){say('🎵 Music — both hear');openMusic371()});
  }
  var marker=el('ftVersionMarker');
- if(marker)marker.textContent='✅ TechFace v3.7.1 — Music 🎵 both hear + Add ➕ no-end + Unlimited ♾️';
+ if(marker)marker.textContent='✅ TechFace v3.7.2 — Declined ❌ + Watch ▶️ + Spotify 🎵 + Share 🖥️';
 }
 function bind371(b,fire){
  if(b.__tf371Bound)return;b.__tf371Bound=true;b.__tf370Bound=true;b.__ftBound=true;
@@ -4137,7 +4137,7 @@ if(location.search.includes('test371')){(async function(){
  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
  await sleep(900);
  window.__ftTestMode=true;
- ok('v3.7.1 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.1'));
+ ok('v3.7.1 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.'));
  ok('music buttons',!!el('ftMusicBtn')&&!!el('directMusicBtn'));
  /* fake bridge call + mic */
  var AC=window.AudioContext||window.webkitAudioContext;
@@ -4202,4 +4202,633 @@ if(location.search.includes('test371')){(async function(){
 })();
 </script>
 <!--/TF371-->
+<!-- TF372 TechFace v3.7.2: declined/busy/no-answer + Watch Together sync + Spotify search in call + native share + Kingston inbound clarity -->
+<style>
+#outgoing.finished372 .callbtns,#outgoing.finished372 #smsFallback{display:none!important}
+#tf372OutBtns{display:none;gap:14px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+#outgoing.finished372 #tf372OutBtns{display:flex}
+#tf372OutBtns button{border:0;border-radius:999px;padding:16px 26px;font-size:18px;font-weight:800;color:#fff;background:#34c759}
+#tf372OutBtns button.gray{background:#48484a}
+#tf372WatchBtn .ic{background:#ff3b30!important;color:#fff;box-shadow:0 0 0 2px #fff,0 6px 18px rgba(255,59,48,.5)}
+.tf372state{background:#e8f7ee;border:1px solid #34c759;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px}
+.tf372warn{background:#fff4e5;border:1px solid #ff9500;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px}
+#ytFrame{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+</style>
+<script>
+/* v3.7.2 (Arya Dec 18 11:03pm): 1) Decline stops ringing + "[Name] declined"
+   screen (busy/no-answer/unavailable distinct), decline tombstone+repeats+ack
+   so ring repeats can never resurrect a declined call. 2) Watch YouTube
+   together: search/paste, synced load/play/pause/seek, call PiP.
+   3) Spotify search inside in-call Music: preview both-hear (mixed when
+   fetchable, else synced playback), Spotify embed for links/IDs, honest
+   Premium/full limit. Own MP3 (v3.7.1) preserved. 4) Share screen routes
+   native Android MediaProjection in app — no browser-only message in app.
+   5) Kingston inbound clarity: direct KINGSTON ring pops full-screen;
+   FaceTime bridge inbound only if webhook/plan active (trial ended). */
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+function say(m){try{toast(m)}catch(e){}}
+function ftOn(){var c=el('ftCall');return !!(c&&c.classList.contains('on'))}
+function directOn(){var c=el('call');return !!(c&&c.classList.contains('on'))}
+function peers372(){var p=[];try{if(typeof callPeer!=='undefined'&&callPeer)p.push(callPeer)}catch(e){}
+ try{if(typeof groupPeers!=='undefined')Object.keys(groupPeers).forEach(function(id){if(p.indexOf(id)<0)p.push(id)})}catch(e){}
+ return p}
+function sendPeers372(obj){peers372().forEach(function(id){try{sendTo(id,Object.assign({},obj,{from:myId,ts:Date.now()}))}catch(e){}})}
+
+/* ---------- version marker + Kingston inbound status card ---------- */
+function marker372(){var m=el('ftVersionMarker');
+ if(m)m.textContent='✅ TechFace v3.7.2 — Declined ❌ + Watch ▶️ + Spotify 🎵 + Share 🖥️'}
+function inboundCard372(){
+ var st=el('ftInboundStatus');if(!st||el('tf372InboundCard'))return;
+ var d=document.createElement('div');d.id='tf372InboundCard';d.className='tf372state';
+ d.innerHTML='📹 <b>Kingston calls you:</b> Kingston taps 📹 on <b>TECHVR0890</b> in his TechFace → '
+  +'it <b>pops up full-screen here</b>, green 📹 answers. Keep TechFace open/background + '
+  +'🚨 Ring Me Out Of App on so it buzzes closed/other apps.<br>'
+  +'🍏 <b>Kingston FaceTimes +1 628-224-4223:</b> only rings here if the Chert webhook saved '
+  +'<b>and</b> a plan is active. Free trial ended ~11:08pm Dec 18 and the webhook never saved — '
+  +'so FaceTime inbound is <b>not proven/on</b> right now. Direct TechFace ring above is the way.';
+ st.parentNode.insertBefore(d,st.nextSibling);
+}
+
+/* ---------- 1) Declined / busy / no-answer / unavailable ---------- */
+var declinedRooms={},declineAcked={},finished372=null;
+window.__tf372DeclinedRooms=declinedRooms;
+function prune372(){var now=Date.now();Object.keys(declinedRooms).forEach(function(r){
+ if(now-declinedRooms[r].t>120000)delete declinedRooms[r]})}
+function sendDecline372(to,room){try{sendTo(to,{type:'decline',manual:true,from:myId,room:room,ts:Date.now()})}catch(e){}}
+function rememberDecline372(to,room){
+ declinedRooms[room]={to:to,t:Date.now()};prune372();
+ /* repeats until caller acks — one lost packet must not keep them ringing */
+ [700,1600,3200,6500].forEach(function(ms){setTimeout(function(){
+  if(declinedRooms[room]&&!declineAcked[room])sendDecline372(to,room)},ms)});
+}
+function outcomeText372(status,name){
+ if(status==='declined')return '❌ '+name+' declined';
+ if(status==='busy')return '📵 '+name+' is busy';
+ if(status==='noanswer')return '⏰ No answer — '+name+' did not pick up';
+ if(status==='unavailable')return '⚪ '+name+' unavailable — TechFace not open there';
+ return name+' — call ended';
+}
+function ensureOutBtns372(){
+ var out=el('outgoing');if(!out||el('tf372OutBtns'))return;
+ var d=document.createElement('div');d.id='tf372OutBtns';
+ d.innerHTML='<button type="button" id="tf372CallAgain">📹 Call Again</button>'
+  +'<button type="button" class="gray" id="tf372OutDone">Done</button>';
+ out.appendChild(d);
+ el('tf372OutDone').onclick=function(){out.classList.remove('on','finished372');finished372=null};
+ el('tf372CallAgain').onclick=function(){var f=finished372;out.classList.remove('finished372');
+  if(f)ringId(f.id,f.name,f.audio)};
+}
+function finishOutgoing372(status){
+ var out=null;try{out=(typeof outgoing!=='undefined')?outgoing:null}catch(e){}
+ if(!out){return false}
+ var name=out.name||out.id,id=out.id,audio=!!out.audio,room=out.room;
+ finished372={status:status,name:name,id:id,audio:audio,room:room,t:Date.now()};
+ window.__tf372LastOutcome=finished372;
+ try{clearInterval(ringTimer)}catch(e){}
+ try{clearTimeout(outTimer);clearTimeout(smsTimer);clearTimeout(wakeTimer)}catch(e){}
+ try{outgoing=null}catch(e){}
+ try{stopRingSelf()}catch(e){}
+ try{if(typeof localStream!=='undefined'&&localStream&&!(typeof current!=='undefined'&&current)){
+  localStream.getTracks().forEach(function(t){t.stop()});localStream=null}}catch(e){}
+ try{addRecent({name:name,code:id,audio:audio,dir:'outgoing',status:status})}catch(e){}
+ ensureOutBtns372();
+ var ov=el('outgoing');if(ov){ov.classList.add('on','finished372')}
+ var nm=el('outName');if(nm)nm.textContent=name;
+ var sub=el('outSub');if(sub)sub.textContent=outcomeText372(status,name);
+ var wake=el('wakeSub');if(wake)wake.textContent=status==='declined'
+  ?'They tapped the red ✕ — ringing stopped. Tap Call Again or Done.'
+  :status==='busy'?'They are on another call. Try again in a bit.'
+  :status==='noanswer'?'60 seconds, no pickup. Text them to open TechFace, or Call Again.'
+  :'Their TechFace is not reachable right now.';
+ say(outcomeText372(status,name));
+ try{if(navigator.vibrate)navigator.vibrate([120,80,120])}catch(e){}
+ try{if(typeof dingTone==='function'){dingTone(392,0,.22,.07);dingTone(294,.24,.3,.07)}}catch(e){}
+ return true;
+}
+window.__tf372FinishOutgoing=finishOutgoing372;
+/* recents labels for busy/unavailable */
+try{var _rl=recentLabel;recentLabel=function(r){
+ return r.status==='busy'?'Busy':r.status==='unavailable'?'Unavailable':_rl(r)}}catch(e){}
+/* wrap decline actions: tombstone + repeats (original sends first decline) */
+if(typeof declineIncoming==='function'&&!window.__tf372WrapDecline){
+ window.__tf372WrapDecline=true;var _di=declineIncoming;
+ window.declineIncoming=function(){var o=null;try{o=incoming}catch(e){}
+  var r=_di();if(r&&o)rememberDecline372(o.from,o.room);return r};
+ try{declineIncoming=window.declineIncoming}catch(e){}
+}
+if(typeof declineWaiting==='function'&&!window.__tf372WrapDeclineW){
+ window.__tf372WrapDeclineW=true;var _dw=declineWaiting;
+ window.declineWaiting=function(){var o=null;try{o=waiting}catch(e){}
+  var r=_dw();if(r&&o)rememberDecline372(o.from,o.room);return r};
+ try{declineWaiting=window.declineWaiting}catch(e){}
+}
+/* wrap ringId: clear finished screen + own 60s no-answer outcome */
+if(typeof ringId==='function'&&!window.__tf372WrapRing){
+ window.__tf372WrapRing=true;var _ring=ringId;
+ window.ringId=async function(id,name,audio){
+  var ov=el('outgoing');if(ov)ov.classList.remove('finished372');finished372=null;
+  var r=await _ring(id,name,audio);
+  try{if(outgoing&&outgoing.id===id){var room=outgoing.room;
+   clearTimeout(outTimer);
+   outTimer=setTimeout(function(){
+    if(typeof outgoing!=='undefined'&&outgoing&&outgoing.room===room){
+     try{sendTo(id,{type:'cancel',from:myId,room:room,ts:Date.now()})}catch(e){}
+     finishOutgoing372('noanswer')}},60000)}}catch(e){}
+  return r};
+ try{ringId=window.ringId}catch(e){}
+}
+/* outermost signaling intercept (after v3.7.1 group-peer wrapper) */
+if(typeof handleRingMsg==='function'&&!window.__tf372WrapMsg){
+ window.__tf372WrapMsg=true;var _origMsg=handleRingMsg;
+ window.handleRingMsg=function(topic,msg){
+  var o=null;try{o=JSON.parse(msg)}catch(e){}
+  if(o&&o.from&&o.from!==myId){
+   if(o.type==='ring'&&o.room&&declinedRooms[o.room]&&declinedRooms[o.room].to===o.from){
+    /* ring repeat after we declined: never re-ring, resend decline */
+    sendDecline372(o.from,o.room);return}
+   if(o.type==='decline-ack'&&o.room){declineAcked[o.room]=Date.now();return}
+   if(o.type==='decline'&&o.manual&&o.room){
+    var out=null;try{out=outgoing}catch(e){}
+    if(out&&out.room===o.room){
+     try{sendTo(o.from,{type:'decline-ack',from:myId,room:o.room,ts:Date.now()})}catch(e){}
+     finishOutgoing372('declined');return}
+    if(finished372&&finished372.room===o.room){
+     try{sendTo(o.from,{type:'decline-ack',from:myId,room:o.room,ts:Date.now()})}catch(e){}
+     return}
+   }
+   if((o.type==='busy'||o.type==='unavailable')&&o.room){
+    var out2=null;try{out2=outgoing}catch(e){}
+    if(out2&&out2.room===o.room){finishOutgoing372(o.type);return}
+   }
+   if(o.type==='music-sync372'){receiveMusic372(o);return}
+   if(o.type==='tf-sync'&&o.kind==='yt372'){receiveYt372(o.data||{});return}
+  }
+  return _origMsg(topic,msg);
+ };
+ try{handleRingMsg=window.handleRingMsg}catch(e){}
+}
+
+/* ---------- 2) Watch YouTube together (synced) ---------- */
+var YT={id:'',time:0,dur:0,playing:false,applyingUntil:0,lastPoll:0,lastTime:0,query:''};
+window.__tf372Yt=YT;
+function ytStatus372(t){var s=el('tf372YtStatus');if(s)s.textContent=t}
+function ytFrame372(){return el('ytFrame')}
+function ytCmd372(act,t){
+ var f=ytFrame372();if(!f||!f.contentWindow)return;
+ var func=act==='play'?'playVideo':act==='pause'?'pauseVideo':'seekTo';
+ var args=act==='seek'?[Math.max(0,+t||0),true]:[];
+ try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args}),'*')}catch(e){}
+ try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'ytFrame'}),'*')}catch(e){}
+}
+function ytBroadcast372(data){
+ var p=peers372();
+ if(p.length)sendPeers372({type:'tf-sync',kind:'yt372',data:data});
+ ytStatus372(p.length?'▶️ Synced with '+p.join(', ')+' — play/pause/seek together, call stays PiP'
+  :ftOn()?'▶️ YouTube here — FaceTime person can’t see this sync (not TechFace). Direct TechFace call syncs both.'
+  :'▶️ Solo preview — start a TechFace call, then Watch syncs both phones.');
+}
+function ytLoad372(id,sync,at,t,playing){
+ if(!id)return false;
+ YT.id=id;try{ytId=id}catch(e){}
+ var f=ytFrame372();
+ if(f)f.src='https://www.youtube-nocookie.com/embed/'+id
+  +'?enablejsapi=1&rel=0&playsinline=1&autoplay='+(playing===false?0:1)
+  +'&origin='+encodeURIComponent(location.origin);
+ [600,1400,2600].forEach(function(ms){setTimeout(function(){
+  ytCmd372('seek',(t||0)+Math.max(0,(Date.now()-(at||Date.now()))/1000));
+  if(playing!==false)ytCmd372('play')},ms)});
+ if(sync)ytBroadcast372({act:'load',id:id,at:at||Date.now(),t:t||0,playing:playing!==false});
+ return true;
+}
+function receiveYt372(d){
+ YT.applyingUntil=Date.now()+2500;
+ if(d.act==='search'&&d.query){YT.query=d.query;
+  var f=ytFrame372();if(f)f.src='https://www.youtube-nocookie.com/embed?listType=search&list='
+   +encodeURIComponent(d.query)+'&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+  ytStatus372('🔍 Friend searched “'+d.query+'” — tap same video, or they paste link to sync exact');
+  if(directOn())minimizeCall();try{go('watch')}catch(e){}return}
+ if(d.id&&d.id!==YT.id){ytLoad372(d.id,false,d.at,d.t,d.playing)}
+ else{
+  var elapsed=d.playing?Math.max(0,(Date.now()-(d.at||Date.now()))/1000):0;
+  if(d.act==='seek'||d.act==='load')ytCmd372('seek',(d.t||0)+elapsed);
+  if(d.act==='play'||(d.act==='load'&&d.playing!==false))setTimeout(function(){ytCmd372('play')},350);
+  if(d.act==='pause')ytCmd372('pause');
+ }
+ if(directOn())minimizeCall();else if(ftOn()&&typeof ftMinimize==='function')ftMinimize();
+ try{go('watch')}catch(e){}
+ ytStatus372('▶️ Friend synced YouTube — same video/time, call PiP');
+}
+window.ytLoadId=function(id,sync){return ytLoad372(id,sync,Date.now(),0,true)};
+window.ytLoad=function(sync){
+ var v=(el('ytInput')||{}).value||'';v=v.trim();
+ var id=(typeof ytExtract==='function')?ytExtract(v):'';
+ if(id){ytLoad372(id,sync!==false,Date.now(),0,true);say('▶️ Watching together')}
+ else window.ytSearch();
+};
+window.ytSearch=function(){
+ var q=((el('ytInput')||{}).value||'').trim()||'basketball highlights';
+ var id=(typeof ytExtract==='function')?ytExtract(q):'';
+ if(id){ytLoad372(id,true,Date.now(),0,true);return}
+ YT.query=q;
+ var f=ytFrame372();if(f)f.src='https://www.youtube-nocookie.com/embed?listType=search&list='
+  +encodeURIComponent(q)+'&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ ytBroadcast372({act:'search',query:q});
+ say('🔍 YouTube search — tap a video; paste its link for exact sync');
+};
+window.ytSync=function(act,t){
+ var at=Date.now()+700;
+ if(act==='seek'){YT.time=+t||0;ytCmd372('seek',YT.time)}
+ else if(act==='play'){YT.playing=true;setTimeout(function(){ytCmd372('play')},700)}
+ else if(act==='pause'){YT.playing=false;ytCmd372('pause')}
+ ytBroadcast372({act:act,id:YT.id,at:at,t:act==='seek'?YT.time:YT.time,playing:act!=='pause'});
+};
+window.ytSeekBy372=function(sec){window.ytSync('seek',Math.max(0,YT.time+sec))};
+window.openWatch=function(){
+ if(ftOn()&&typeof ftMinimize==='function')ftMinimize();
+ else if(directOn())minimizeCall();
+ try{go('watch')}catch(e){}
+ ytStatus372(peers372().length?'▶️ Watch Together — search or paste link, both sync, call PiP'
+  :ftOn()?'▶️ YouTube here — FaceTime person can’t see sync. Direct TechFace call syncs both.'
+  :'▶️ Search or paste a YouTube link. On a TechFace call it syncs both phones.');
+ return true;
+};
+try{openWatch=window.openWatch}catch(e){}
+/* YouTube iframe info: track time/state, detect in-player seek/play/pause */
+window.addEventListener('message',function(e){
+ if(!/youtube(-nocookie)?\.com$/.test(String(e.origin||'').replace(/^https?:\/\//,'')))return;
+ var d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}
+ if(!d||d.event!=='infoDelivery'||!d.info)return;
+ var info=d.info,now=Date.now();
+ if(typeof info.currentTime==='number'){
+  var jump=Math.abs(info.currentTime-YT.lastTime-(now-YT.lastPoll)/1000);
+  YT.time=info.currentTime;
+  var seek=el('ytSeek');
+  if(seek&&document.activeElement!==seek){seek.value=Math.floor(YT.time)}
+  if(YT.lastPoll&&jump>3&&now>YT.applyingUntil&&YT.id&&peers372().length)
+   ytBroadcast372({act:'seek',id:YT.id,at:now,t:YT.time,playing:YT.playing});
+  YT.lastTime=info.currentTime;YT.lastPoll=now;
+ }
+ if(typeof info.duration==='number'&&info.duration>0){YT.dur=info.duration;
+  var sk=el('ytSeek');if(sk)sk.max=Math.floor(YT.dur)}
+ if(typeof info.playerState==='number'){
+  var playing=info.playerState===1;
+  if(playing!==YT.playing&&now>YT.applyingUntil&&YT.id&&peers372().length){
+   YT.playing=playing;
+   ytBroadcast372({act:playing?'play':'pause',id:YT.id,at:now,t:YT.time,playing:playing});
+  }else YT.playing=playing;
+ }
+ if(info.videoData&&info.videoData.video_id&&info.videoData.video_id!==YT.id){
+  YT.id=info.videoData.video_id;try{ytId=YT.id}catch(x){}
+  if(now>YT.applyingUntil&&peers372().length)
+   ytBroadcast372({act:'load',id:YT.id,at:now,t:YT.time,playing:YT.playing});
+ }
+});
+function ensureWatchUI372(){
+ var view=el('view-watch');if(!view||el('tf372YtStatus'))return;
+ var card=view.querySelector('.tfcard');if(!card)return;
+ var sub=card.querySelector('.sub');
+ if(sub)sub.textContent='Search or paste a YouTube link — play, pause and seek sync with your TechFace call partner. Call shrinks to PiP.';
+ var inp=el('ytInput');if(inp){inp.placeholder='Search YouTube or paste link…';
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')window.ytLoad(true)})}
+ var d=document.createElement('div');d.id='tf372YtStatus';d.className='tf372state';
+ d.textContent='▶️ On a TechFace call: search/paste here and both phones watch together.';
+ card.appendChild(d);
+ var row=document.createElement('div');
+ row.innerHTML='<button class="tfbtn gray" onclick="ytSeekBy372(-10)">⏪ -10s</button>'
+  +'<button class="tfbtn gray" onclick="ytSeekBy372(10)">+10s ⏩</button>'
+  +'<button class="tfbtn blue" onclick="openMusic371()">🎵 Spotify / Music</button>';
+ card.appendChild(row);
+ /* Watch button in FaceTime pill too */
+ var bar=el('ftControls');
+ if(bar&&!el('tf372WatchBtn')){
+  var b=document.createElement('button');b.className='ftCtl';b.id='tf372WatchBtn';b.type='button';
+  b.title='Watch YouTube together';b.setAttribute('aria-label','Watch YouTube together');
+  b.innerHTML='<span class="ic">▶️</span>Watch';
+  var add=el('ftAddBtn');if(add)bar.insertBefore(b,add);else bar.appendChild(b);
+  var last=0;b.addEventListener('touchend',function(e){e.preventDefault();last=Date.now();say('▶️ Watch');window.openWatch()},{passive:false});
+  b.addEventListener('click',function(){if(Date.now()-last<700)return;say('▶️ Watch');window.openWatch()});
+ }
+}
+
+/* ---------- 3) Spotify search inside in-call Music ---------- */
+var SP={results:[]};window.__tf372Spotify=SP;
+function spotifyId372(s){
+ var m=String(s||'').match(/spotify\.com\/(?:intl-[a-z]+\/)?track\/([A-Za-z0-9]+)/)
+  ||String(s||'').match(/spotify:track:([A-Za-z0-9]+)/);
+ return m?m[1]:'';
+}
+function musicStatus372(t){var s=el('tf372SpStatus');if(s)s.textContent=t;say(t)}
+async function searchSpotify372(){
+ var q=((el('tf372SpInput')||{}).value||'').trim();
+ if(!q){musicStatus372('🎵 Type a song or paste a Spotify link');return false}
+ var sid=spotifyId372(q);
+ if(sid){showSpotifyEmbed372(sid,q,true);return true}
+ var box=el('tf372SpResults');if(box)box.innerHTML='<div class="empty">Searching 🎵…</div>';
+ SP.results=[];
+ try{
+  var tok=(typeof spotifyToken==='function')?spotifyToken():'';
+  if(tok){
+   var r=await fetch('https://api.spotify.com/v1/search?type=track&limit=15&q='+encodeURIComponent(q),
+    {headers:{Authorization:'Bearer '+tok}});
+   var d=await r.json();
+   SP.results=((d.tracks&&d.tracks.items)||[]).map(function(t){return{
+    title:t.name,artist:(t.artists||[]).map(function(a){return a.name}).join(', '),
+    url:t.preview_url||'',spotify:t.id,
+    art:t.album&&t.album.images&&t.album.images[2]&&t.album.images[2].url}});
+   musicStatus372('🟢 Spotify results — Play = both hear preview; Embed = Spotify player');
+  }else{
+   /* No Spotify login/token: Spotify search API needs auth. Free 30s
+      previews of the same songs via iTunes, clearly labelled, plus
+      Open Spotify for the exact catalog / paste link for embed. */
+   var r2=await fetch('https://itunes.apple.com/search?media=music&limit=20&term='+encodeURIComponent(q));
+   var d2=await r2.json();
+   SP.results=(d2.results||[]).filter(function(x){return x.previewUrl}).map(function(x){return{
+    title:x.trackName,artist:x.artistName,url:x.previewUrl,art:x.artworkUrl100,preview:true}});
+   musicStatus372('🎵 Free 30s previews below — full Spotify needs your Spotify login + Premium (Connect in TechMusic), or paste a Spotify link for the embed');
+  }
+ }catch(e){musicStatus372('🎵 Search failed — check internet, or paste a Spotify link')}
+ renderSpotify372(q);
+ return true;
+}
+window.searchSpotify372=searchSpotify372;
+function renderSpotify372(q){
+ var box=el('tf372SpResults');if(!box)return;
+ box.innerHTML=(SP.results.length?SP.results.map(function(s,i){
+  return '<div class="row songrow">'
+   +(s.art?'<img src="'+esc(s.art)+'" style="width:44px;height:44px;border-radius:8px">':'<span class="avatar green">🎵</span>')
+   +'<span class="grow"><b>'+esc(s.title)+'</b><div class="sub">'+esc(s.artist||'')
+   +(s.preview?' • 30s preview':'')+(s.spotify&&!s.url?' • embed only':'')+'</div></span>'
+   +'<button class="vidbtn" data-tf372-play="'+i+'" title="Play both hear">▶️</button>'
+   +(s.spotify?'<button class="vidbtn" data-tf372-embed="'+i+'" title="Spotify embed">🟢</button>':'')
+   +'</div>'}).join('')
+  :'<div class="empty">No previews found — tap Open Spotify Search</div>')
+  +'<button class="act" onclick="window.open(\'https://open.spotify.com/search/'
+  +encodeURIComponent(q||'')+'\',\'_blank\')">🟢 Open Spotify Search</button>';
+ box.querySelectorAll('[data-tf372-play]').forEach(function(b){
+  b.onclick=function(){playSpotify372(+b.getAttribute('data-tf372-play'))}});
+ box.querySelectorAll('[data-tf372-embed]').forEach(function(b){
+  b.onclick=function(){var s=SP.results[+b.getAttribute('data-tf372-embed')];
+   if(s&&s.spotify)showSpotifyEmbed372(s.spotify,s.title+' — '+s.artist,true)}});
+}
+function showSpotifyEmbed372(sid,label,sync){
+ var box=el('tf372SpResults');
+ var html='<div class="tf372warn">🟢 <b>Spotify embed:</b> '+esc(label||sid)
+  +'<br>Tap ▶️ in the player. Full song plays if logged into Spotify Premium in this browser/app; otherwise Spotify gives a preview. Both phones get this embed — tap play together.</div>'
+  +'<iframe src="https://open.spotify.com/embed/track/'+sid+'" width="100%" height="152" '
+  +'allow="encrypted-media;autoplay" style="border:0;border-radius:14px"></iframe>';
+ if(box)box.innerHTML=html;
+ else sheet('<h2>🎵 Spotify</h2>'+html+'<button class="act gray" onclick="closeSheet()">Done — Back To Call</button>');
+ if(sync&&peers372().length)sendPeers372({type:'music-sync372',act:'embed',spotify:sid,label:label||sid});
+ musicStatus372('🟢 Spotify embed ready — tap play in player');
+ return true;
+}
+window.showSpotifyEmbed372=showSpotifyEmbed372;
+async function playSpotify372(i){
+ var s=SP.results[i];if(!s)return false;
+ if(!s.url&&s.spotify)return showSpotifyEmbed372(s.spotify,s.title+' — '+s.artist,true);
+ if(!s.url){musicStatus372('🎵 No preview for that one — use 🟢 embed / Open Spotify');return false}
+ /* First try v3.7.1 mix (mic+music one track: FaceTime + TechFace hear).
+    Preview hosts may block fetch/CORS — then synced element playback:
+    both TechFace phones play same preview at same time. */
+ var mixed=false;
+ try{mixed=await playMusicInCall371(s)}catch(e){mixed=false}
+ if(mixed){musicStatus372('🎵 '+s.title+' — mixed in, both hear');return true}
+ var at=Date.now()+1200;
+ playPreview372(s,at);
+ if(peers372().length)sendPeers372({type:'music-sync372',act:'preview',
+  title:s.title,artist:s.artist,url:s.url,at:at});
+ musicStatus372(peers372().length
+  ?'🎵 '+s.title+' — playing together on both phones (preview)'
+  :ftOn()?'🎵 Preview playing here — FaceTime person hears only mixed/uploaded songs, not previews'
+  :'🎵 Preview playing here — call a friend to play together');
+ return true;
+}
+window.playSpotify372=playSpotify372;
+function playPreview372(s,at){
+ var a=el('musicAudio');if(!a)return;
+ try{nowSong=s}catch(e){}
+ var delay=Math.max(0,(at||Date.now())-Date.now());
+ setTimeout(function(){a.src=s.url;a.play().catch(function(){
+  musicStatus372('🎵 Tap ▶️ in TechMusic to hear '+s.title)})},delay);
+ var st=el('musicStatus');if(st)st.textContent='▶️ '+s.title+' — '+(s.artist||'');
+}
+function receiveMusic372(o){
+ if(o.act==='embed'&&o.spotify){
+  try{openMusic371()}catch(e){}
+  setTimeout(function(){showSpotifyEmbed372(o.spotify,o.label||'Spotify',false)},250);
+  say('🟢 Friend sent Spotify song — tap play in player');return}
+ if(o.act==='stop'){var a=el('musicAudio');if(a)a.pause();say('🎵 Music stopped');return}
+ if(o.act==='preview'&&o.url){
+  playPreview372({title:o.title,artist:o.artist,url:o.url},o.at);
+  say('🎵 Playing together: '+o.title)}
+}
+/* inject Spotify search into v3.7.1 music sheet */
+if(typeof openMusic371==='function'&&!window.__tf372WrapMusic){
+ window.__tf372WrapMusic=true;var _om=openMusic371;
+ window.openMusic371=function(){
+  var r=_om();
+  try{
+   var sh=el('sheet');
+   if(sh&&!el('tf372SpBox')){
+    var d=document.createElement('div');d.id='tf372SpBox';
+    d.innerHTML='<div class="section">🟢 Search Spotify — play on call</div>'
+     +'<div class="field"><label>Song name, or paste Spotify link</label>'
+     +'<input id="tf372SpInput" placeholder="e.g. Zombie Cranberries / open.spotify.com/track/…" autocomplete="off"></div>'
+     +'<button class="act green" id="tf372SpGo">🔍 Search Spotify</button>'
+     +'<div id="tf372SpStatus" class="tf372state">▶️ Play = both hear (30s preview, mixed when possible). Full Spotify = your login + Premium, or paste link for embed. Upload MP3 below = full song both hear.</div>'
+     +'<div id="tf372SpResults"></div>'
+     +'<button class="act blue" onclick="openWatch()">▶️ Watch YouTube Together</button>';
+    var h=sh.querySelector('h2');
+    if(h&&h.nextSibling)sh.insertBefore(d,h.nextSibling);else sh.appendChild(d);
+    el('tf372SpGo').onclick=searchSpotify372;
+    el('tf372SpInput').addEventListener('keydown',function(e){if(e.key==='Enter')searchSpotify372()});
+   }
+  }catch(e){}
+  return r;
+ };
+}
+/* stop syncs preview stop too */
+if(typeof stopMusic371==='function'&&!window.__tf372WrapStop){
+ window.__tf372WrapStop=true;var _sm=stopMusic371;
+ window.stopMusic371=async function(silent){
+  var a=el('musicAudio');if(a&&!a.paused)a.pause();
+  if(!silent&&peers372().length)sendPeers372({type:'music-sync372',act:'stop'});
+  return _sm(silent)};
+}
+
+/* ---------- 4) Share screen: native in app, never browser-only ---------- */
+function nativeShare372(mode){
+ say('🖥️ Android will ask to capture — tap Start now');
+ return tf370StartNativeShare(mode);
+}
+window.shareScreen=async function(){
+ if(window.AndroidQuest&&AndroidQuest.startScreenShare
+  &&typeof isQuestMode==='function'&&isQuestMode()&&window.questShareToggle)
+  return window.questShareToggle();
+ if(typeof __tf370Share!=='undefined'&&__tf370Share.active)return tf370StopShare(false);
+ if(window.AndroidShare&&AndroidShare.startScreenShare)return nativeShare372('direct');
+ if(window.AndroidShare){say('🖥️ Update TechFace APK (v3.7.2) for in-app screen share — call keeps going');return false}
+ if(typeof screenStream!=='undefined'&&screenStream&&typeof stopShare==='function')return stopShare();
+ if(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia){
+  try{
+   screenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+   var t=screenStream.getVideoTracks()[0];t.onended=function(){stopShare()};
+   if(typeof pc!=='undefined'&&pc){
+    var snd=pc.getSenders().find(function(x){return x.track&&x.track.kind==='video'});
+    if(snd)await snd.replaceTrack(t);
+    else{pc.addTrack(t,screenStream);if(typeof renegotiate==='function')await renegotiate()}}
+   var lv=el('localVid');if(lv){lv.srcObject=screenStream;lv.style.display='block'}
+   say('🖥️ Sharing screen — tap Screen again to stop');return true;
+  }catch(e){say('🖥️ Screen share cancelled — call keeps going');return false}
+ }
+ say('🖥️ Screen share needs the TechFace Android app here — call keeps going');return false;
+};
+window.ftShareScreen=async function(){
+ if(window.AndroidQuest&&AndroidQuest.startScreenShare
+  &&typeof isQuestMode==='function'&&isQuestMode()&&window.questShareToggle)
+  return window.questShareToggle();
+ if(typeof __tf370Share!=='undefined'&&__tf370Share.active)return tf370StopShare(false);
+ if(window.AndroidShare&&AndroidShare.startScreenShare)return nativeShare372('ft');
+ if(window.AndroidShare){say('🖥️ Update TechFace APK (v3.7.2) for in-app screen share — call keeps going');return false}
+ if(typeof _ftScreenTrack!=='undefined'&&_ftScreenTrack){
+  var st=_ftScreenTrack;_ftScreenTrack=null;
+  try{if(typeof _ftCamTrack!=='undefined'&&_ftCamTrack&&_ftCamTrack.readyState!=='ended')
+   await ftRepublishVideo(_ftCamTrack,'🖥️ Screen share stopped — camera back')}catch(e){}
+  try{st.stop()}catch(e){}return false}
+ if(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia){
+  try{
+   var ds=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+   var dt=ds.getVideoTracks()[0];if(!dt)throw new Error('no track');
+   try{if(_ftLocalStream)_ftCamTrack=_ftLocalStream.getVideoTracks()[0]||_ftCamTrack}catch(e){}
+   _ftScreenTrack=dt;dt.onended=function(){window.ftShareScreen()};
+   await ftRepublishVideo(dt,'🖥️ Sharing your screen');return true;
+  }catch(e){_ftScreenTrack=null;say('🖥️ Screen share cancelled — call keeps going');return false}
+ }
+ say('🖥️ Screen share needs the TechFace Android app here — call keeps going');return false;
+};
+
+function init372(){marker372();inboundCard372();ensureWatchUI372();ensureOutBtns372()}
+init372();
+document.addEventListener('DOMContentLoaded',init372);
+setInterval(init372,900);
+
+/* ---------- ?test372=1 mocks only, no real call/keys ---------- */
+if(location.search.includes('test372')){(async function(){
+ var out=[];var ok=function(n,c){out.push((c?'PASS ':'FAIL ')+n)};
+ var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+ await sleep(1000);
+ window.__ftTestMode=true;
+ var OTHER=(myId==='KINGSTON')?'TECHVR0890':'KINGSTON';var ONAME=(OTHER==='KINGSTON')?'Kingston':'Arya';
+ ok('v3.7.2 marker',!!el('ftVersionMarker')&&el('ftVersionMarker').textContent.includes('v3.7.2'));
+ ok('kingston inbound card honest',!!el('tf372InboundCard')
+  &&el('tf372InboundCard').textContent.includes('pops up full-screen')
+  &&el('tf372InboundCard').textContent.includes('not proven'));
+ var sent=[];var _send=sendTo;sendTo=function(id,obj){sent.push({id:id,obj:obj})};
+ /* callee declines: tombstone + ring repeat resends decline, no re-ring */
+ showIncoming({from:OTHER,name:ONAME,room:'R372DEC',audio:false,ts:Date.now()});
+ ok('kingston ring full-screen',el('incoming').classList.contains('on'));
+ var dec=declineIncoming();
+ ok('decline sent + tombstone',dec===true&&!!declinedRooms['R372DEC']
+  &&sent.some(function(s){return s.id===OTHER&&s.obj.type==='decline'&&s.obj.manual&&s.obj.room==='R372DEC'}));
+ sent=[];
+ handleRingMsg('techface/'+myId,JSON.stringify({type:'ring',from:OTHER,name:ONAME,
+  room:'R372DEC',audio:false,ts:Date.now(),mid:'r372-repeat-1'}));
+ ok('ring repeat after decline: no re-ring, decline resent',
+  !el('incoming').classList.contains('on')
+  &&sent.some(function(s){return s.obj.type==='decline'&&s.obj.room==='R372DEC'}));
+ /* caller gets decline: ringing stops, declined screen, ack sent */
+ outgoing={id:OTHER,name:ONAME,audio:false,room:'R372OUT',t:Date.now()};
+ el('outgoing').classList.add('on');el('outSub').textContent='Ringing '+ONAME;
+ sent=[];
+ handleRingMsg('techface/'+myId,JSON.stringify({type:'decline',manual:true,from:OTHER,
+  room:'R372OUT',ts:Date.now(),mid:'d372-1'}));
+ ok('caller declined screen stops ringing',!outgoing
+  &&el('outgoing').classList.contains('finished372')
+  &&el('outSub').textContent.includes(ONAME+' declined')
+  &&window.__tf372LastOutcome.status==='declined'
+  &&sent.some(function(s){return s.obj.type==='decline-ack'}));
+ ok('call again + done buttons',!!el('tf372CallAgain')&&!!el('tf372OutDone'));
+ el('tf372OutDone').click();
+ ok('done hides declined screen',!el('outgoing').classList.contains('on'));
+ /* busy + no-answer distinct */
+ outgoing={id:'DAVID',name:'David',audio:false,room:'R372BUSY',t:Date.now()};
+ el('outgoing').classList.add('on');
+ handleRingMsg('techface/'+myId,JSON.stringify({type:'busy',from:'DAVID',
+  room:'R372BUSY',ts:Date.now(),mid:'b372-1'}));
+ ok('busy distinct',el('outSub').textContent.includes('David is busy')
+  &&window.__tf372LastOutcome.status==='busy');
+ outgoing={id:'DAVID',name:'David',audio:false,room:'R372NO',t:Date.now()};
+ finishOutgoing372('noanswer');
+ ok('no-answer distinct',el('outSub').textContent.includes('No answer'));
+ el('outgoing').classList.remove('on','finished372');
+ /* Watch sync: load/play/seek broadcast + receive */
+ callPeer='KINGSTON';callId='R372WATCH';
+ el('call').classList.add('on');
+ sent=[];
+ ytLoad372('dQw4w9WgXcQ',true,Date.now(),5,true);
+ ok('yt load sync sent',sent.some(function(s){return s.obj.kind==='yt372'
+  &&s.obj.data.act==='load'&&s.obj.data.id==='dQw4w9WgXcQ'})
+  &&el('ytFrame').src.includes('dQw4w9WgXcQ'));
+ sent=[];YT.time=42;window.ytSync('pause');
+ ok('yt pause sync sent',sent.some(function(s){return s.obj.data.act==='pause'&&s.obj.data.t===42}));
+ sent=[];window.ytSync('seek',90);
+ ok('yt seek sync sent',sent.some(function(s){return s.obj.data.act==='seek'&&s.obj.data.t===90}));
+ receiveYt372({act:'load',id:'abc123XYZ09',at:Date.now(),t:10,playing:true});
+ ok('yt receive loads + PiP + watch view',el('ytFrame').src.includes('abc123XYZ09')
+  &&el('call').classList.contains('minimized')&&el('view-watch').classList.contains('on'));
+ ok('watch status + seek buttons',!!el('tf372YtStatus')&&document.body.innerHTML.includes('ytSeekBy372'));
+ /* Spotify search in music sheet (mock fetch preview + embed) */
+ openMusic371();await sleep(60);
+ ok('spotify search in music sheet',!!el('tf372SpInput')&&!!el('tf372SpGo')
+  &&el('sheet').textContent.includes('Search Spotify')
+  &&el('sheet').textContent.includes('Upload MP3'));
+ var _fetch=window.fetch;
+ window.fetch=async function(u){
+  if(String(u).includes('itunes.apple.com'))return{ok:true,json:async function(){return{results:[
+   {trackName:'Zombie',artistName:'The Cranberries',previewUrl:'https://example.test/zombie.m4a',artworkUrl100:''}]}}};
+  throw new Error('mock fetch '+u)};
+ try{sessionStorage.removeItem('tfSpotifyToken')}catch(e){}
+ el('tf372SpInput').value='Zombie Cranberries';
+ await searchSpotify372();await sleep(60);
+ ok('spotify/preview search results',SP.results.length===1&&SP.results[0].title==='Zombie'
+  &&el('tf372SpResults').textContent.includes('Zombie'));
+ /* preview play fallback: mix fails (no mic) -> synced preview to peer */
+ sent=[];
+ var played=await playSpotify372(0);await sleep(60);
+ ok('preview synced both-hear fallback',played===true
+  &&sent.some(function(s){return s.obj.type==='music-sync372'&&s.obj.act==='preview'}));
+ window.fetch=_fetch;
+ el('tf372SpInput').value='https://open.spotify.com/track/3iReoKG2YFsHXUfjzJ5ykU';
+ sent=[];
+ await searchSpotify372();await sleep(60);
+ ok('spotify link embed + sync',el('tf372SpResults').innerHTML.includes('open.spotify.com/embed/track/3iReoKG2YFsHXUfjzJ5ykU')
+  &&sent.some(function(s){return s.obj.act==='embed'}));
+ closeSheet();
+ /* native share routing: AndroidShare mock, no browser-only toast */
+ var nativeStarted=false;
+ window.AndroidShare={startScreenShare:function(){nativeStarted=true;
+   window.__tfFrame('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',1,1);return true},
+  stopScreenShare:function(){}};
+ el('call').classList.remove('minimized');
+ var shareOk=await window.shareScreen();await sleep(250);
+ ok('direct share routes native',nativeStarted&&shareOk===true&&__tf370Share.active);
+ await window.shareScreen();await sleep(120);
+ ok('direct share stop native',!__tf370Share.active);
+ /* old app shell: update message, not browser-only */
+ window.AndroidShare={};
+ var oldOk=await window.shareScreen();
+ ok('old shell honest update msg',oldOk===false
+  &&el('toast').textContent.includes('Update TechFace APK')
+  &&!el('toast').textContent.includes('only works in browser'));
+ delete window.AndroidShare;
+ sendTo=_send;callPeer=null;callId=null;el('call').classList.remove('on','minimized');
+ window.__ftTestMode=false;
+ var d=document.createElement('div');d.id='test372out';d.textContent=out.join('\n');
+ document.body.appendChild(d);console.log(out.join('\n'));
+})()}
+})();
+</script>
+<!--/TF372-->
 </body></html>
