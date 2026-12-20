@@ -5424,4 +5424,97 @@ if(/[?&]test374=1/.test(location.search)){
 })();
 </script>
 <!--/TF374-->
+<!-- TF375 TechFace v3.7.5: out-of-app ringing fix (Mom outside app got no call) -->
+<script>
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+function diag375(){
+ var d={native:!!window.AndroidShare,notif:(typeof notifState==='function'?notifState():'?'),wake:'web',battery:'?',fullscreen:'?'};
+ try{if(window.AndroidShare&&AndroidShare.wakeDiagnostics)d=Object.assign(d,JSON.parse(AndroidShare.wakeDiagnostics()))}catch(e){}
+ try{if(window.AndroidShare&&AndroidShare.wakeStatus)d.wake=AndroidShare.wakeStatus()}catch(e){}
+ return d;
+}
+window.__tf375Diag=diag375;
+function problems375(d){
+ var p=[];
+ if(!d.native)p.push('Open the TechFace app (not browser) — browser/iPhone web clip cannot ring when closed');
+ if(d.notif!=='granted')p.push('Allow notifications');
+ if(d.native&&d.wake!=='listening')p.push('Listener not running — tap Fix below / reopen app');
+ if(d.battery==='restricted')p.push('Battery: set TechFace to Unrestricted');
+ if(d.fullscreen==='denied')p.push('Allow full-screen call popups');
+ return p;
+}
+function banner375(){
+ var d=diag375(),p=problems375(d),b=el('tf375banner');
+ if(!b){b=document.createElement('button');b.id='tf375banner';
+  b.style.cssText='display:block;width:calc(100% - 32px);margin:10px 16px;padding:14px;border:0;border-radius:16px;font-size:16px;font-weight:700;text-align:left;cursor:pointer';
+  var home=el('view-home')||document.body;home.insertBefore(b,home.firstChild);
+  b.onclick=function(){fix375()};}
+ if(p.length){b.style.background='#ff9500';b.style.color='#000';
+  b.textContent='🚨 Ring outside app: NOT READY — '+p[0]+'  •  Tap to fix';}
+ else{b.style.background='#34c759';b.style.color='#fff';
+  b.textContent='✅ Ring outside app: ON — calls ring full-screen even closed. Tap to test';}
+ return d;
+}
+window.__tf375Banner=banner375;
+function fix375(){
+ try{registerWake()}catch(e){}
+ try{enableNotifications()}catch(e){}
+ var d=diag375();
+ if(window.sheet)sheet('<h2>🚨 Ring Outside App</h2>'+
+ '<p class="note">Status: notifications <b>'+d.notif+'</b> • listener <b>'+d.wake+'</b> • battery <b>'+d.battery+'</b> • full-screen <b>'+d.fullscreen+'</b></p>'+
+ (d.native?'<p class="note"><b>Do all 3 once on this phone:</b><br>1) Allow notifications.<br>2) Battery → Unrestricted (so phone does not kill listener).<br>3) Allow full-screen call popups.<br>Then Test Wake, close TechFace (do NOT force-stop), wait for ring.</p>'+
+ '<button class="act green" onclick="__tf375Native(\'battery\')">🔋 Battery Unrestricted</button>'+
+ '<button class="act" onclick="__tf375Native(\'fullscreen\')">📱 Full-Screen Popups</button>'+
+ '<button class="act" onclick="__tf375Native(\'notif\')">🔔 Notification Settings</button>'
+ :'<p class="note"><b>iPhone/web honest limit:</b> Apple blocks a web clip ringing when fully closed. Keep TechFace open/background, or set up free ntfy alerts below — ntfy buzzes, tap opens TechFace to answer. Android app rings full-screen closed.</p>')+
+ '<button class="act green" onclick="testWake()">🔔 Test Wake — Ring Me Now</button>'+
+ '<button class="act" onclick="closeSheet();__tf375Banner()">Done — Check Again</button>');
+ setTimeout(banner375,1200);
+}
+window.__tf375Fix=fix375;
+window.__tf375Native=function(k){try{
+ if(k==='battery'&&AndroidShare.openBatterySettings)AndroidShare.openBatterySettings();
+ if(k==='fullscreen'&&AndroidShare.openFullScreenSettings)AndroidShare.openFullScreenSettings();
+ if(k==='notif'&&AndroidShare.openNotificationSettings)AndroidShare.openNotificationSettings();
+}catch(e){}};
+var _enableOut=window.enableOutOfAppAlerts;
+window.enableOutOfAppAlerts=function(){fix375()};
+/* Caller side: keep waking every 15s while ringing (was 0s+20s only,
+   easy to miss / listener reconnecting). */
+var _ringId=window.ringId;
+if(typeof _ringId==='function'&&!_ringId.__tf375){
+ var wrapped=async function(id,name,audio){
+  var r=await _ringId(id,name,audio);
+  var n=0,iv=setInterval(function(){
+   n++;if((typeof outgoing==='undefined'||!outgoing)||n>4){clearInterval(iv);return}
+   try{wakeNtfy(id,name)}catch(e){}
+  },15000);
+  return r;};
+ wrapped.__tf375=true;window.ringId=wrapped;
+}
+function build375(){
+ var m=el('ftVersionMarker');
+ if(m)m.textContent='✅ TechFace v3.7.5 — Ring Outside App 🚨 fix + Stream Bot 🤖';
+ try{registerWake()}catch(e){}
+ banner375();setTimeout(banner375,2500);setTimeout(banner375,8000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(banner375,600)});
+}
+build375();
+if(/[?&]test375=1/.test(location.search)){
+ var out=[];function ok(n,c){out.push((c?'PASS ':'FAIL ')+n)}
+ ok('banner exists',!!el('tf375banner'));
+ ok('banner text',/Ring outside app/.test(el('tf375banner').textContent));
+ ok('marker v3.7.5',el('ftVersionMarker').textContent.includes('v3.7.5'));
+ ok('diag shape',typeof diag375().notif==='string');
+ ok('problems fn',Array.isArray(problems375(diag375())));
+ ok('fix fn',typeof window.__tf375Fix==='function');
+ ok('wake topic fn',typeof wakeTopic==='function'&&/^techface-[a-f0-9]{16}$/.test(wakeTopic(myId)));
+ var d=document.createElement('div');d.id='test375out';d.textContent=out.join('\n');
+ document.body.appendChild(d);console.log(out.join('\n'));
+}
+})();
+</script>
+<!--/TF375-->
 </body></html>
