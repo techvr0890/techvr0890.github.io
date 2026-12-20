@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TechWorld Call — TechVR0890</title><link rel="manifest" href="manifest-techworld-call.webmanifest"><link rel="icon" href="techworld-call-icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#06121f,#0b2a4a 55%,#073b3a);color:#fff;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:16px 14px 40px}h1{margin:4px 0 2px;font-size:30px}.sub{opacity:.85;margin:0 0 12px}
+.card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:14px;margin:12px 0;backdrop-filter:blur(8px)}
+.honest{background:#fff3cd;color:#4a3500;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45}
+label{font-size:13px;opacity:.9;display:block;margin:10px 0 5px}input,select,textarea{width:100%;padding:13px;border-radius:13px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-size:17px}
+textarea{min-height:74px}select option{color:#000}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.preset{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:15px;padding:10px 2px;font-size:14px;cursor:pointer}
+.preset b{display:block;font-size:24px}.preset.on{border-color:#2ee66b;background:rgba(46,230,107,.25)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+button.act{border:0;border-radius:15px;padding:15px 8px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:#2563eb}
+button.green{background:#16a34a}button.wa{background:#128c4a}button.purple{background:#7c3aed}button.gray{background:#475569}button.red{background:#dc2626}button.orange{background:#ea580c}
+button:active{transform:scale(.98)}#status{font-size:14px;min-height:20px;margin-top:9px;line-height:1.4}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pad button{padding:15px;font-size:22px;border-radius:15px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.contact{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.28);border-radius:14px;padding:10px;margin:8px 0}.contact .who{flex:1;min-width:0}.contact small{opacity:.8;word-break:break-all}
+.mini{border:0;border-radius:11px;padding:10px 11px;font-size:16px;cursor:pointer;color:#fff;background:#2563eb}.mini.g{background:#16a34a}.mini.w{background:#128c4a}.mini.d{background:#dc2626}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:8px 11px;cursor:pointer;font-size:14px}
+audio{width:100%;margin-top:10px}.big{font-size:18px}footer{opacity:.7;text-align:center;font-size:13px;margin-top:18px}
+@media(max-width:520px){.presets{grid-template-columns:repeat(5,1fr)}.preset{font-size:11px}.preset b{font-size:20px}.row3{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="wrap">
+<h1>🌍 TechWorld Call</h1><p class="sub">Call &amp; message anyone in the world — TechVR0890</p>
+<div class="honest"><b>Real talk:</b> this is not FaceTime and not a free phone company. 📞 <b>Call/SMS</b> use your real phone number and your carrier — international charges can apply, check your plan first. 💬 <b>WhatsApp</b> is usually free on Wi-Fi if they have WhatsApp. Your caller ID is always your real verified number/email in those apps — nobody can change or fake it, and this app never spoofs it. iPhone people see your email only when you email them (or iMessage from an Apple device).</div>
+
+<div class="card"><div class="big"><b>1. Pick country</b></div>
+<div class="presets" id="presets"></div>
+<label>All countries</label><select id="country"></select>
+<label>Their phone number (without country code is OK)</label>
+<input id="number" inputmode="tel" autocomplete="tel" placeholder="e.g. 912 345 6789">
+<label>Or their email (for iPhone/email people)</label>
+<input id="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+<div id="preview" style="margin-top:9px;font-size:15px"></div>
+<div class="pad" id="pad"></div>
+</div>
+
+<div class="card"><div class="big"><b>2. Call or message</b></div>
+<label>Message (for SMS / WhatsApp / email)</label>
+<textarea id="msg" placeholder="Hi! It's Arya 👋"></textarea>
+<div class="chips" style="margin:8px 0">
+<button class="chip" onclick="setMsg('Hi! It\\'s Arya 👋 Can we talk?')">👋 Say hi</button>
+<button class="chip" onclick="setMsg('سلام! آریا هستم 👋 می‌تونیم صحبت کنیم؟')">🇮🇷 Persian hi</button>
+<button class="chip" onclick="setMsg('Can I call you now?')">📞 Call now?</button>
+<button class="chip" onclick="setMsg('I sent you a voice note 🎙️')">🎙️ Voice note</button>
+</div>
+<div class="row">
+<button class="act green" onclick="doCall()">📞 Call number</button>
+<button class="act wa" onclick="doWhatsApp()">💬 WhatsApp chat</button>
+<button class="act" onclick="doSMS()">✉️ Send SMS</button>
+<button class="act purple" onclick="doEmail()">📧 Email them</button>
+</div>
+<p style="font-size:13px;opacity:.85;line-height:1.45">WhatsApp opens the chat — then tap the 📞 phone icon inside WhatsApp to voice-call them free on Wi-Fi. Call opens your phone dialer with the full international number ready; you press call.</p>
+<div id="status"></div></div>
+
+<div class="card"><div class="big"><b>🎙️ Voice note</b></div>
+<p style="font-size:14px;opacity:.9;line-height:1.45">Record, listen, then Share it to WhatsApp/Messages/email. If sharing is blocked, Download it and attach it in the chat.</p>
+<div class="row3">
+<button class="act red" id="recBtn" onclick="toggleRec()">● Record</button>
+<button class="act orange" onclick="shareVoice()">↗ Share voice note</button>
+<button class="act gray" onclick="downloadVoice()">⬇ Download</button>
+</div><div id="recStatus" style="margin-top:8px;font-size:14px"></div><audio id="player" controls style="display:none"></audio></div>
+
+<div class="card"><div class="big"><b>👥 My world contacts</b></div>
+<label>Name</label><input id="cname" placeholder="Cousin / Kingston / Mom">
+<div class="row" style="margin-top:10px">
+<button class="act green" onclick="saveContact()">⭐ Save contact</button>
+<button class="act gray" onclick="importContacts()">📇 Import from phone</button>
+</div><div id="contacts"></div>
+<p style="font-size:13px;opacity:.8">Contacts save only on this device. Import works only where the browser/phone allows it — otherwise type the number once and Save.</p></div>
+
+<div class="card"><div class="big"><b>✅ Before an international call</b></div>
+<ul style="line-height:1.65;font-size:15px;margin:8px 0;padding-left:20px">
+<li>Number starts with the right country code (Iran +98, UK +44, Switzerland +41, Japan +81, Germany +49, USA +1).</li>
+<li>Drop the first 0 after the country code (UK 07123… → +44 7123…).</li>
+<li>WhatsApp first on Wi-Fi = usually free. Carrier call = check international plan/rates.</li>
+<li>Check their time zone — don't ring them at 3am 😴</li>
+<li>Only call people who know you / said it's OK.</li></ul></div>
+<footer>TechWorld Call v1.0 — real dialer, SMS, WhatsApp &amp; email links. No fake carrier, no spoofing.</footer>
+</div>
+<script>
+var PRESETS=[["🇮🇷","Iran","+98"],["🇬🇧","UK","+44"],["🇨🇭","Switzerland","+41"],["🇯🇵","Japan","+81"],["🇩🇪","Germany","+49"]];
+var COUNTRIES=[["United States","+1"],["Iran","+98"],["United Kingdom","+44"],["Switzerland","+41"],["Japan","+81"],["Germany","+49"],["Canada","+1"],["Mexico","+52"],["France","+33"],["Italy","+39"],["Spain","+34"],["Netherlands","+31"],["Belgium","+32"],["Austria","+43"],["Sweden","+46"],["Norway","+47"],["Denmark","+45"],["Finland","+358"],["Poland","+48"],["Portugal","+351"],["Greece","+30"],["Turkey","+90"],["UAE","+971"],["Saudi Arabia","+966"],["Qatar","+974"],["Kuwait","+965"],["Iraq","+964"],["Afghanistan","+93"],["Pakistan","+92"],["India","+91"],["Bangladesh","+880"],["China","+86"],["South Korea","+82"],["Thailand","+66"],["Vietnam","+84"],["Philippines","+63"],["Indonesia","+62"],["Malaysia","+60"],["Singapore","+65"],["Australia","+61"],["New Zealand","+64"],["Brazil","+55"],["Argentina","+54"],["Chile","+56"],["Colombia","+57"],["Peru","+51"],["South Africa","+27"],["Nigeria","+234"],["Egypt","+20"],["Morocco","+212"],["Kenya","+254"],["Russia","+7"],["Ukraine","+380"],["Ireland","+353"],["Iceland","+354"],["Czechia","+420"],["Hungary","+36"],["Romania","+40"],["Israel","+972"],["Lebanon","+961"],["Jordan","+962"],["Armenia","+374"],["Azerbaijan","+994"],["Georgia","+995"],["Kazakhstan","+7"],["Uzbekistan","+998"],["Tajikistan","+992"]];
+var $=function(id){return document.getElementById(id)};
+function status(t){$("status").textContent=t}
+function buildPresets(){$("presets").innerHTML=PRESETS.map(function(p){return '<button class="preset" data-code="'+p[2]+'" onclick="pickCode(\''+p[2]+'\')"><b>'+p[0]+'</b>'+p[1]+'<br>'+p[2]+'</button>'}).join("")}
+function buildCountries(){$("country").innerHTML=COUNTRIES.map(function(c){return '<option value="'+c[1]+'">'+c[0]+' '+c[1]+'</option>'}).join("")}
+function pickCode(code){$("country").value=code;refresh()}
+function digits(s){return (s||"").replace(/\D/g,"")}
+function fullNumber(){var code=$("country").value,raw=($("number").value||"").trim(),d=digits(raw),cd=digits(code);
+ if(raw.indexOf("+")===0)return "+"+d;
+ if(d.indexOf("00")===0)return "+"+d.slice(2);
+ if(d.indexOf(cd)===0&&d.length>cd.length+6)return "+"+d;
+ if(d.indexOf("0")===0)d=d.slice(1);
+ return code+d}
+function validNum(){var d=digits(fullNumber());return d.length>=8&&d.length<=15}
+function refresh(){var code=$("country").value;
+ document.querySelectorAll(".preset").forEach(function(b){b.classList.toggle("on",b.dataset.code===code)});
+ var n=$("number").value.trim();
+ $("preview").innerHTML=n?("Full number: <b>"+fullNumber()+"</b>"+(validNum()?" ✅":" ⚠️ check digits")):"Pick a country, type their number.";
+}
+function bridge(){return window.TechWorldBridge||null}
+function openURL(url){var b=bridge();if(b&&b.openUrl){b.openUrl(url);return}window.location.href=url}
+function needNum(){if(!$("number").value.trim()||!validNum()){status("⚠️ Type a real phone number first, with the right country picked.");return false}return true}
+function logRecent(kind){try{var r=JSON.parse(localStorage.getItem("twc_recent")||"[]");r.unshift({kind:kind,num:fullNumber(),at:Date.now()});localStorage.setItem("twc_recent",JSON.stringify(r.slice(0,20)))}catch(e){}}
+function doCall(){if(!needNum())return;logRecent("call");status("📞 Opening dialer: "+fullNumber()+" — carrier charges may apply.");openURL("tel:"+fullNumber())}
+function doSMS(){if(!needNum())return;logRecent("sms");var m=encodeURIComponent($("msg").value||"");openURL("sms:"+fullNumber()+(m?"?&body="+m:""))}
+function doWhatsApp(){if(!needNum())return;logRecent("whatsapp");var m=encodeURIComponent($("msg").value||"");status("💬 Opening WhatsApp chat — tap 📞 inside WhatsApp to call free on Wi-Fi.");openURL("https://wa.me/"+digits(fullNumber())+(m?"?text="+m:""))}
+function doEmail(){var e=$("email").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){status("⚠️ Type their email first — that's how iPhone/email people see your email.");return}
+ openURL("mailto:"+e+"?subject="+encodeURIComponent("Hi from Arya")+"&body="+encodeURIComponent($("msg").value||"Hi!"))}
+function setMsg(t){$("msg").value=t}
+function buildPad(){$("pad").innerHTML=["1","2","3","4","5","6","7","8","9","+","0","⌫"].map(function(k){return '<button onclick="padKey(\''+k+'\')">'+k+'</button>'}).join("")}
+function padKey(k){var v=$("number").value;if(k==="⌫")$("number").value=v.slice(0,-1);else $("number").value=v+k;refresh()}
+/* contacts */
+function getContacts(){try{return JSON.parse(localStorage.getItem("twc_contacts")||"[]")}catch(e){return[]}}
+function setContacts(c){localStorage.setItem("twc_contacts",JSON.stringify(c));renderContacts()}
+function saveContact(){var name=$("cname").value.trim();if(!name){status("⚠️ Type a name first.");return}
+ if(!$("number").value.trim()&&!$("email").value.trim()){status("⚠️ Type their number or email first.");return}
+ var c=getContacts();c.unshift({name:name,code:$("country").value,number:$("number").value.trim(),full:$("number").value.trim()?fullNumber():"",email:$("email").value.trim()});setContacts(c);status("⭐ Saved "+name+" on this device.")}
+function loadContact(i){var c=getContacts()[i];if(!c)return;$("cname").value=c.name;$("country").value=c.code||"+1";$("number").value=c.number||"";$("email").value=c.email||"";refresh();window.scrollTo({top:0,behavior:"smooth"})}
+function delContact(i){var c=getContacts();c.splice(i,1);setContacts(c)}
+function esc(s){return (s||"").replace(/[&<>"]/g,function(ch){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})}
+function renderContacts(){var c=getContacts();$("contacts").innerHTML=c.length?c.map(function(x,i){
+ return '<div class="contact"><div class="who"><b>'+esc(x.name)+'</b><br><small>'+esc(x.full||x.email||"")+'</small></div>'+
+ '<button class="mini" onclick="loadContact('+i+')">Open</button>'+
+ (x.full?'<button class="mini g" onclick="quickCall('+i+')">📞</button><button class="mini w" onclick="quickWA('+i+')">💬</button>':"")+
+ '<button class="mini d" onclick="delContact('+i+')">✕</button></div>'}).join(""):'<p style="opacity:.8;font-size:14px">No saved contacts yet.</p>'}
+function quickCall(i){loadContact(i);setTimeout(doCall,50)}
+function quickWA(i){loadContact(i);setTimeout(doWhatsApp,50)}
+function importContacts(){if(!navigator.contacts||!navigator.contacts.select){status("📇 Import isn't allowed here — type the number once and tap Save contact.");return}
+ navigator.contacts.select(["name","tel","email"],{multiple:true}).then(function(list){var c=getContacts();
+  list.forEach(function(p){c.unshift({name:(p.name&&p.name[0])||"Contact",code:$("country").value,number:(p.tel&&p.tel[0])||"",full:(p.tel&&p.tel[0])||"",email:(p.email&&p.email[0])||""})});
+  setContacts(c);status("📇 Imported "+list.length+" contact(s).")}).catch(function(){status("📇 Import cancelled or blocked.")})}
+/* voice notes */
+var recorder=null,chunks=[],voiceBlob=null,voiceUrl=null,recStart=0,recTimer=null;
+function toggleRec(){if(recorder&&recorder.state==="recording"){recorder.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){$("recStatus").textContent="🎙️ Recording isn't supported here — use WhatsApp's mic button in the chat.";return}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){chunks=[];recorder=new MediaRecorder(stream);
+  recorder.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});clearInterval(recTimer);
+   voiceBlob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});if(voiceUrl)URL.revokeObjectURL(voiceUrl);
+   voiceUrl=URL.createObjectURL(voiceBlob);var p=$("player");p.src=voiceUrl;p.style.display="block";
+   $("recBtn").textContent="● Record";$("recStatus").textContent="✅ Voice note ready — listen, then Share or Download."};
+  recorder.start();recStart=Date.now();$("recBtn").textContent="■ Stop";
+  recTimer=setInterval(function(){$("recStatus").textContent="🔴 Recording… "+Math.round((Date.now()-recStart)/1000)+"s"},250);
+ }).catch(function(){$("recStatus").textContent="🎙️ Mic blocked — allow microphone permission, then try again."})}
+function voiceFile(){if(!voiceBlob)return null;var ext=(voiceBlob.type.indexOf("mp4")>-1||voiceBlob.type.indexOf("aac")>-1)?"m4a":"webm";
+ return new File([voiceBlob],"techworld-voice-note."+ext,{type:voiceBlob.type})}
+function shareVoice(){var f=voiceFile();if(!f){$("recStatus").textContent="🎙️ Record a voice note first.";return}
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Voice note from Arya"}).catch(function(){})}
+ else{$("recStatus").textContent="↗ Sharing files isn't allowed here — Download it, then attach it in WhatsApp/Messages."}}
+function downloadVoice(){var f=voiceFile();if(!f){$("recStatus").textContent="🎙️ Record a voice note first.";return}
+ var a=document.createElement("a");a.href=voiceUrl;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+buildPresets();buildCountries();buildPad();renderContacts();refresh();
+$("country").addEventListener("change",refresh);$("number").addEventListener("input",refresh);
+if(location.search.indexOf("test=1")>-1){var out=[];
+ out.push("presets:"+document.querySelectorAll(".preset").length);
+ pickCode("+98");$("number").value="09123456789";refresh();out.push("iran:"+fullNumber());
+ pickCode("+44");$("number").value="07123456789";refresh();out.push("uk:"+fullNumber());
+ pickCode("+41");$("number").value="0791234567";refresh();out.push("ch:"+fullNumber());
+ pickCode("+81");$("number").value="09012345678";refresh();out.push("jp:"+fullNumber());
+ pickCode("+49");$("number").value="015112345678";refresh();out.push("de:"+fullNumber());
+ out.push("countries:"+COUNTRIES.length);out.push("honest:"+(document.body.textContent.indexOf("never spoofs")>-1));
+ document.title="TEST "+out.join(" ");var d=document.createElement("div");d.id="testout";d.textContent="TEST "+out.join(" ");document.body.appendChild(d)}
+</script></body></html>
