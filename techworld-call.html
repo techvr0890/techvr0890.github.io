@@ -2,7 +2,7 @@
 <title>TechWorld Call — TechVR0890</title><link rel="manifest" href="manifest-techworld-call.webmanifest"><link rel="icon" href="techworld-call-icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#06121f,#0b2a4a 55%,#073b3a);color:#fff;min-height:100vh}
-.wrap{max-width:760px;margin:auto;padding:16px 14px 40px}h1{margin:4px 0 2px;font-size:30px}.sub{opacity:.85;margin:0 0 12px}
+.wrap{max-width:760px;margin:auto;padding:16px 14px 110px}.sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(4,18,32,.96);border-top:2px solid rgba(46,230,107,.55)}.sticky button{border:0;border-radius:16px;padding:17px 6px;font-size:18px;font-weight:800;color:#fff;cursor:pointer}.sticky .c{background:#16a34a}.sticky .w{background:#128c4a}.sticky small{display:block;font-size:11px;font-weight:600;opacity:.92;margin-top:2px}h1{margin:4px 0 2px;font-size:30px}.sub{opacity:.85;margin:0 0 12px}
 .card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:14px;margin:12px 0;backdrop-filter:blur(8px)}
 .honest{background:#fff3cd;color:#4a3500;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45}
 label{font-size:13px;opacity:.9;display:block;margin:10px 0 5px}input,select,textarea{width:100%;padding:13px;border-radius:13px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-size:17px}
@@ -32,6 +32,7 @@ audio{width:100%;margin-top:10px}.big{font-size:18px}footer{opacity:.7;text-alig
 <label>Or their email (for iPhone/email people)</label>
 <input id="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
 <div id="preview" style="margin-top:9px;font-size:15px"></div>
+<div class="row" style="margin-top:11px"><button class="act green" style="font-size:19px;padding:18px 6px" onclick="doCall()">📞 CALL</button><button class="act wa" style="font-size:19px;padding:18px 6px" onclick="doWhatsApp()">💬 WhatsApp call</button></div><p style="font-size:13px;opacity:.88;margin:8px 0 0">Green CALL = your carrier, charges can apply. WhatsApp call = free on Wi-Fi, opens chat then tap 📞 at the top.</p>
 <div class="pad" id="pad"></div>
 </div>
 
@@ -76,8 +77,8 @@ audio{width:100%;margin-top:10px}.big{font-size:18px}footer{opacity:.7;text-alig
 <li>WhatsApp first on Wi-Fi = usually free. Carrier call = check international plan/rates.</li>
 <li>Check their time zone — don't ring them at 3am 😴</li>
 <li>Only call people who know you / said it's OK.</li></ul></div>
-<footer>TechWorld Call v1.0 — real dialer, SMS, WhatsApp &amp; email links. No fake carrier, no spoofing.</footer>
-</div>
+<footer>TechWorld Call v1.1 — big CALL button always on screen — real dialer, SMS, WhatsApp &amp; email links. No fake carrier, no spoofing.</footer>
+</div><div class="sticky"><button class="c" onclick="doCall()">📞 CALL<small>carrier • may charge</small></button><button class="w" onclick="doWhatsApp()">💬 WhatsApp call<small>free on Wi-Fi</small></button></div>
 <script>
 var PRESETS=[["🇮🇷","Iran","+98"],["🇬🇧","UK","+44"],["🇨🇭","Switzerland","+41"],["🇯🇵","Japan","+81"],["🇩🇪","Germany","+49"]];
 var COUNTRIES=[["United States","+1"],["Iran","+98"],["United Kingdom","+44"],["Switzerland","+41"],["Japan","+81"],["Germany","+49"],["Canada","+1"],["Mexico","+52"],["France","+33"],["Italy","+39"],["Spain","+34"],["Netherlands","+31"],["Belgium","+32"],["Austria","+43"],["Sweden","+46"],["Norway","+47"],["Denmark","+45"],["Finland","+358"],["Poland","+48"],["Portugal","+351"],["Greece","+30"],["Turkey","+90"],["UAE","+971"],["Saudi Arabia","+966"],["Qatar","+974"],["Kuwait","+965"],["Iraq","+964"],["Afghanistan","+93"],["Pakistan","+92"],["India","+91"],["Bangladesh","+880"],["China","+86"],["South Korea","+82"],["Thailand","+66"],["Vietnam","+84"],["Philippines","+63"],["Indonesia","+62"],["Malaysia","+60"],["Singapore","+65"],["Australia","+61"],["New Zealand","+64"],["Brazil","+55"],["Argentina","+54"],["Chile","+56"],["Colombia","+57"],["Peru","+51"],["South Africa","+27"],["Nigeria","+234"],["Egypt","+20"],["Morocco","+212"],["Kenya","+254"],["Russia","+7"],["Ukraine","+380"],["Ireland","+353"],["Iceland","+354"],["Czechia","+420"],["Hungary","+36"],["Romania","+40"],["Israel","+972"],["Lebanon","+961"],["Jordan","+962"],["Armenia","+374"],["Azerbaijan","+994"],["Georgia","+995"],["Kazakhstan","+7"],["Uzbekistan","+998"],["Tajikistan","+992"]];
